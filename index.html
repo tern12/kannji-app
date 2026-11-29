@@ -76,12 +76,24 @@
   .popup { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100; display: flex; justify-content: center; align-items: flex-start; padding: 20vh 16px 0; background: rgba(0, 0, 0, 0.4); }
   .card { width: 100%; max-width: 360px; padding: 20px 16px 16px; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
   .card h2 { margin: 0 0 12px; padding: 0; border: 0; font-size: 18px; }
-  .card input { width: 100%; padding: 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; }
+  .card input[type="text"] { width: 100%; padding: 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; }
   .card p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
   .card .error { margin-top: 6px; }                                   /* 入力欄のすぐ下 */
   .card-buttons { display: flex; gap: 8px; margin-top: 16px; }
   .card-buttons button { flex: 1; padding: 10px 14px; border: 1px solid #999; background: none; border-radius: 8px; }
-  .card-buttons .primary { background: #333; border-color: #333; color: #fff; } /* 「保存」「はい」は濃いベタ */
+  .card-buttons .primary { background: #333; border-color: #333; color: #fff; } /* 「保存」「はい」「フォルダを消す」は濃いベタ */
+  /* 漢字の画面の「フォルダに追加」: 同じカード。見出しと「✓」の行と「＋」は固定、一覧の中だけがスクロール(カード全体は画面の6割まで) */
+  .folders-card { display: flex; flex-direction: column; max-height: 60vh; padding: 0; overflow: hidden; }
+  .folders-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid #eee; }
+  .folders-head h2 { margin: 0; }
+  #kanji-folder-done { flex: none; min-width: 44px; min-height: 44px; font-size: 18px; }
+  #kanji-folder-error { flex: none; margin: 0; padding: 8px 16px 0; }
+  #kanji-folder-checks { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #kanji-folder-checks label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 16px; overflow-wrap: anywhere; cursor: pointer; }
+  #kanji-folder-checks label + label { border-top: 1px solid #eee; }
+  #kanji-folder-checks input { flex: none; width: 20px; height: 20px; margin: 0; }
+  #kanji-folder-checks p { padding: 12px 16px; font-size: 14px; color: #888; }
+  .new-folder { flex: none; width: 100%; min-height: 48px; padding: 12px 16px; border: 0; border-top: 1px solid #eee; background: none; text-align: left; font-size: 14px; }
   html.locked, html.locked body { overflow: hidden; }                 /* 開いている間は、後ろを動かさない */
 
   .kanji-list { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; }
@@ -111,18 +123,6 @@
   /* ===== 画面2: 漢字の画面 ===== */
   .back { border: 0; background: none; padding: 8px 0; color: #2a62c9; }
   .kanji-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  /* 「フォルダに追加」を押すと出る、右上の「✓」と、チェックの一覧(多いときは中でスクロール)と「＋ 新しいフォルダ」 */
-  #folder-btn { position: relative; z-index: 11; }  /* 一覧が開いている間も、もう一度押せるように */
-  .kanji-folders { position: relative; z-index: 11; margin: 4px 0 12px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; } /* 透明な幕より手前 */
-  .kanji-folders-top { display: flex; justify-content: flex-end; padding: 4px 8px; border-bottom: 1px solid #eee; }
-  #kanji-folder-done { min-width: 44px; min-height: 44px; font-size: 18px; }
-  #kanji-folder-checks { max-height: 220px; overflow-y: auto; border-bottom: 1px solid #eee; }
-  .kanji-folders label { display: flex; align-items: center; gap: 10px; padding: 10px 14px; overflow-wrap: anywhere; }
-  .kanji-folders label + label { border-top: 1px solid #eee; }
-  .kanji-folders input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 0; }
-  #kanji-folder-checks p { margin: 0; padding: 10px 14px; font-size: 14px; color: #888; }
-  .new-folder { display: block; width: 100%; padding: 10px 14px; border: 0; background: none; text-align: left; font-size: 14px; }
-  #kanji-folder-error { padding: 8px 14px 0; }
   .head { margin: 4px 0 12px; }
   .meaning { font-size: 20px; font-weight: bold; }
   .reading { color: #555; margin-top: 4px; }
@@ -236,15 +236,8 @@
 <div id="kanji-screen" class="screen hidden">
   <div class="kanji-top">
     <button class="back" id="back-btn"></button>
-    <button type="button" class="small" id="folder-btn" aria-expanded="false" aria-controls="kanji-folders"></button>
+    <button type="button" class="small" id="folder-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="folders-popup"></button>
   </div>
-  <div class="kanji-folders hidden" id="kanji-folders">
-    <div class="kanji-folders-top"><button type="button" class="small" id="kanji-folder-done">✓</button></div>
-    <p class="error hidden" id="kanji-folder-error"></p>
-    <div id="kanji-folder-checks"></div>
-    <button type="button" class="new-folder" id="kanji-folder-add"></button>
-  </div>
-  <div class="backdrop hidden" id="folder-backdrop"></div>  <!-- 一覧の外を押したら、保存せずに閉じるための透明な幕 -->
 
   <div class="head">
     <div class="meaning" id="meaning"></div>
@@ -310,6 +303,19 @@
   </div>
 </div>
 
+<!-- ===== ポップアップ: 漢字の画面の「フォルダに追加」。上の行と下の「＋」は固定で、一覧の中だけがスクロール ===== -->
+<div class="popup hidden" id="folders-popup">
+  <div class="card folders-card" role="dialog" aria-modal="true" aria-labelledby="folders-title">
+    <div class="folders-head">
+      <h2 id="folders-title"></h2>
+      <button type="button" class="small" id="kanji-folder-done">✓</button>
+    </div>
+    <p class="error hidden" id="kanji-folder-error"></p>
+    <div id="kanji-folder-checks"></div>
+    <button type="button" class="new-folder" id="kanji-folder-add"></button>
+  </div>
+</div>
+
 <!-- ===== ポップアップ: フォルダの名前の入力(作る・名前を変える) ===== -->
 <div class="popup hidden" id="name-popup">
   <form class="card" id="folder-form" role="dialog" aria-modal="true" aria-labelledby="name-title">
@@ -323,7 +329,7 @@
   </form>
 </div>
 
-<!-- ===== ポップアップ: 「はい/いいえ」の確認(フォルダごと消す・字を消す) ===== -->
+<!-- ===== ポップアップ: 確認(フォルダを消す・字を消す) ===== -->
 <div class="popup hidden" id="confirm-popup">
   <div class="card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
     <p id="confirm-text"></p>
@@ -849,7 +855,7 @@ const UI = {
     searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
     folder: "フォルダに追加", folderDone: "保存して閉じる", folderAll: "すべて", folderAdd: "フォルダを作る", folderNew: "＋ 新しいフォルダ", folderTitle: "新しいフォルダ",
     folderName: "フォルダの名前({n}文字まで)", folderSave: "保存", folderCancel: "やめる", folderEdit: "編集", folderCount: "{n}字",
-    menuAdd: "字を追加", menuRemove: "字を消す", menuRename: "名前を変える", menuDelete: "フォルダごと消す",
+    menuAdd: "字を追加", menuRemove: "字を消す", menuRename: "名前を変える", menuDelete: "フォルダを消す",
     folderConfirm: "フォルダ『{name}』を消しますか?(中の字は消えません)", yes: "はい", no: "いいえ",
     folderEmpty: "このフォルダには字がありません", folderNone: "フォルダがまだありません。",
     pickAll: "すべて選択", pickNone: "すべて解除", pickClose: "閉じる",
@@ -1176,22 +1182,33 @@ function renderFolders() {
   });
 }
 
-// ----- ポップアップ(名前の入力と、「はい/いいえ」の確認)。後ろの画面は動かせないようにする -----
-function openPopup(id) {
-  openLayer("popup");  // スマホの「戻る」でも閉じられるように
-  lockBackground(true);
-  $(id).classList.remove("hidden");
+// ----- ポップアップ(「フォルダに追加」、名前の入力、確認)。出すのは1つだけで、後ろの画面は動かせないようにする -----
+let popupKind = "";  // 重なりのいちばん上が "popup" のときの中身: "name" / "confirm"
+
+// 重なりのいちばん上に合わせて、ポップアップを出し入れする(2つは重ねない)
+function syncPopups() {
+  const top = topLayer();
+  $("folders-popup").classList.toggle("hidden", top !== "folders");
+  $("name-popup").classList.toggle("hidden", !(top === "popup" && popupKind === "name"));
+  $("confirm-popup").classList.toggle("hidden", !(top === "popup" && popupKind === "confirm"));
+  $("folder-btn").setAttribute("aria-expanded", String(layers.includes("folders")));
+  lockBackground(top === "folders" || top === "popup");
 }
 
-function hidePopup() {
-  $("name-popup").classList.add("hidden");
-  $("confirm-popup").classList.add("hidden");
+function openPopup(kind) {
+  openLayer("popup");  // スマホの「戻る」でも閉じられるように
+  popupKind = kind;
+  syncPopups();
+}
+
+// 閉じた名前の入力・確認の中身を片づける
+function resetPopup() {
   $("folder-name").blur();
   $("folder-name").value = "";  // 閉じたら、入力した文字は消す
+  popupKind = "";
   formMode = "";
   formError = "";
   confirmYes = null;
-  lockBackground(false);
 }
 
 function lockBackground(on) {
@@ -1203,7 +1220,7 @@ function lockBackground(on) {
 function openNamePopup(mode, place) {
   const t = UI[lang];
   const hint = fill(t.folderName, { n: MAX_FOLDER_NAME });
-  openPopup("name-popup");
+  openPopup("name");
   formMode = mode;
   formPlace = place;
   formError = mode === "create" && folders.length >= MAX_FOLDERS ? "errLimit" : "";
@@ -1217,11 +1234,11 @@ function openNamePopup(mode, place) {
   $("folder-name").focus();
 }
 
-function openConfirm(text, onYes) {
-  openPopup("confirm-popup");
+function openConfirm(text, yesLabel, onYes) {
+  openPopup("confirm");
   confirmYes = onYes;
   $("confirm-text").textContent = text;
-  $("confirm-yes").textContent = UI[lang].yes;
+  $("confirm-yes").textContent = yesLabel;
   $("confirm-no").textContent = UI[lang].no;
   showError("confirm-error", "");
   $("confirm-no").focus();  // Enter で、うっかり「はい」にならないように
@@ -1276,7 +1293,7 @@ function saveFolderName(e) {
   openPicker(id, true);          // ポップアップを閉じてから、そのまま「字を追加」(openLayer が入れ替える)
 }
 
-// フォルダごと消す(字は一覧に残る)
+// フォルダを消す(字は一覧に残る)
 function deleteFolder() {
   const id = folderId;
   const saved = changeFolders(function () {
@@ -1305,15 +1322,16 @@ function openLayer(name) {
   if (replace) hideTopLayer();
   layers.push(name);
   history[replace ? "replaceState" : "pushState"]({ depth: layers.length }, "");
+  syncPopups();
 }
 
 // いちばん上の見た目だけを閉じる(履歴はさわらない)
 function hideTopLayer() {
   const name = layers.pop();
   if (name === "menu") showMenu(false);
-  if (name === "folders") showKanjiFolders(false);
   if (name === "pick") leavePicker();
-  if (name === "popup") hidePopup();
+  if (name === "popup") resetPopup();
+  syncPopups();  // 下にあるのが「フォルダに追加」なら、もう一度出る
 }
 
 // 画面の中の操作で閉じる: 上から count 枚を閉じて、足した履歴も戻す
@@ -1344,7 +1362,7 @@ function onFolderMenu(e) {
   // どれも、openLayer がメニューと入れ替える
   if (action === "add" || action === "remove") openPicker(folderId, action === "add");
   else if (action === "rename") openNamePopup("rename", "list");
-  else openConfirm(fill(UI[lang].folderConfirm, { name: selectedFolder().name }), deleteFolder);
+  else openConfirm(fill(UI[lang].folderConfirm, { name: selectedFolder().name }), UI[lang].menuDelete, deleteFolder);
 }
 
 
@@ -1447,19 +1465,14 @@ let draft = null;  // 一覧で付けているチェック(フォルダの id �
 function openKanjiFolders() {
   draft = new Set(folders.filter(function (f) { return f.kanji.includes(current.k); })
                          .map(function (f) { return f.id; }));  // もう入っているフォルダは、最初からチェック
-  openLayer("folders");
   renderKanjiFolders();
-  showKanjiFolders(true);
-}
-
-function showKanjiFolders(open) {
-  $("kanji-folders").classList.toggle("hidden", !open);
-  $("folder-backdrop").classList.toggle("hidden", !open);
-  $("folder-btn").setAttribute("aria-expanded", String(open));
+  openLayer("folders");  // ポップアップが出る
+  $("kanji-folder-checks").scrollTop = 0;  // 開くたびに、一覧の先頭から
 }
 
 function renderKanjiFolders() {
   const t = UI[lang];
+  $("folders-title").textContent = t.folder;
   let html = "";
   for (const f of folders) {
     html += '<label><input type="checkbox" data-id="' + f.id + '"' + (draft.has(f.id) ? " checked" : "") + '>' +
@@ -1518,7 +1531,6 @@ function showKanji(item) {
   const t = UI[lang];
   $("back-btn").textContent = t.back;
   $("folder-btn").textContent = t.folder;
-  showKanjiFolders(false);
   // 1行目(意味)は日本語のときは出さない。どちらも前に小さい見出しを付ける
   $("meaning").classList.toggle("hidden", lang === "ja");
   $("meaning").innerHTML = '<span class="tag">' + escapeHtml(t.meaning) + '</span>' + escapeHtml(item.mean[lang]);
@@ -1805,7 +1817,7 @@ function start() {
   });
   $("menu-backdrop").addEventListener("click", closeLayer);
   $("folder-menu").addEventListener("click", onFolderMenu);
-  // ポップアップ: 名前の入力(Enterで保存)と、「はい/いいえ」の確認
+  // ポップアップ: 名前の入力(Enterで保存)と確認。「フォルダに追加」も同じ閉じ方
   $("folder-form").addEventListener("submit", saveFolderName);
   $("folder-name").addEventListener("input", onNameInput);
   $("folder-cancel").addEventListener("click", closeLayer);
@@ -1816,24 +1828,26 @@ function start() {
     let downOnBackground = false;
     popup.addEventListener("pointerdown", function (e) { downOnBackground = e.target === popup; });
     popup.addEventListener("click", function (e) { if (e.target === popup && downOnBackground) closeLayer(); });
-    // 指やホイールで、後ろの画面が動かないように(入力欄の中は、カーソルを動かせるようにそのまま)
-    const stopScroll = function (e) { if (e.target.tagName !== "INPUT") e.preventDefault(); };
+    // 指やホイールで、後ろの画面が動かないように。入力欄と、長いフォルダの一覧の中は、そのまま動かせる
+    const stopScroll = function (e) {
+      if (e.target.type === "text") return;
+      const list = e.target.closest("#kanji-folder-checks");
+      if (list && list.scrollHeight > list.clientHeight) return;
+      e.preventDefault();
+    };
     popup.addEventListener("touchmove", stopScroll, { passive: false });
     popup.addEventListener("wheel", stopScroll, { passive: false });
   }
   document.addEventListener("keydown", function (e) {
     // 日本語の変換中の Esc は、変換の取り消しに使う
-    if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229 && topLayer() === "popup") {
+    const popupOpen = topLayer() === "popup" || topLayer() === "folders";
+    if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229 && popupOpen) {
       e.preventDefault();
       closeLayer();
     }
   });
-  // フォルダ(漢字の画面): ボタンで開け閉め、チェックして「✓」で保存、新しく作る
-  $("folder-btn").addEventListener("click", function () {
-    if (topLayer() === "folders") closeLayer();  // 「✓」を押さずに閉じる(何も変えない)
-    else openKanjiFolders();
-  });
-  $("folder-backdrop").addEventListener("click", closeLayer);
+  // フォルダ(漢字の画面): 「フォルダに追加」でポップアップ、チェックして「✓」で保存、新しく作る
+  $("folder-btn").addEventListener("click", openKanjiFolders);
   $("kanji-folder-done").addEventListener("click", saveKanjiFolders);
   $("kanji-folder-checks").addEventListener("change", onFolderCheck);
   $("kanji-folder-add").addEventListener("click", function () { openNamePopup("create", "kanji"); });
@@ -1844,7 +1858,7 @@ function start() {
   $("pick-close").addEventListener("click", closeLayer);
   $("pick-ok").addEventListener("click", function () {
     if (pick.adding) applyPick();      // 追加は、確認なし
-    else openConfirm(fill(UI[lang].pickConfirm, { n: pickedKanji().length }), applyPick);  // 消すときは「はい/いいえ」
+    else openConfirm(fill(UI[lang].pickConfirm, { n: pickedKanji().length }), UI[lang].yes, applyPick);  // 消すときは「はい/いいえ」
   });
   // 重ねて出すものを、スマホの「戻る」で閉じる
   if (history.state && history.state.depth) history.replaceState(null, "");  // 開いたまま再読み込みしたとき
