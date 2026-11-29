@@ -56,10 +56,12 @@
   .error { margin: 0; font-size: 14px; color: #d32f2f; }               /* エラーは赤い文字だけ(枠・背景・アイコンなし) */
 
   /* フォルダ: 検索欄の下に横一列(多いときは横にスクロール)。選んでいる印は、言語やタブと同じ下線 */
-  .folder-bar { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .folder-bar { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 10px; } /* 詳細ボタンが出ても高さが変わらないように */
   .folder-bar .small { flex: none; }
-  #folder-more { position: relative; z-index: 11; } /* メニューが開いている間も、もう一度押せるように */
-  /* 「…」の小さいメニュー。後ろの透明な幕を押すと閉じる */
+  /* 詳細ボタン(点3つ): 押せる範囲は44px、枠と背景はなし。メニューが開いている間も、もう一度押せるように手前に */
+  #folder-more { position: relative; z-index: 11; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+  #folder-more svg { fill: currentColor; }  /* 点の色は、ほかの文字と同じ */
+  /* 詳細ボタンの小さいメニュー。後ろの透明な幕を押すと閉じる */
   .menu { position: absolute; top: 100%; right: 0; z-index: 11; min-width: 200px; margin-top: 4px; background: #fff; border: 1px solid #999; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
   .menu button { display: block; width: 100%; padding: 12px 16px; border: 0; background: none; text-align: left; font-size: 14px; }
   .menu button + button { border-top: 1px solid #eee; }
@@ -100,8 +102,11 @@
   /* ===== 画面2: 漢字の画面 ===== */
   .back { border: 0; background: none; padding: 8px 0; color: #2a62c9; }
   .kanji-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  /* 「フォルダ」を押すと出る、チェックの一覧(多いときは中でスクロール)と「＋ 新しいフォルダ」 */
-  .kanji-folders { margin: 4px 0 12px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; }
+  /* 「フォルダに追加」を押すと出る、右上の「✓」と、チェックの一覧(多いときは中でスクロール)と「＋ 新しいフォルダ」 */
+  #folder-btn { position: relative; z-index: 11; }  /* 一覧が開いている間も、もう一度押せるように */
+  .kanji-folders { position: relative; z-index: 11; margin: 4px 0 12px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; } /* 透明な幕より手前 */
+  .kanji-folders-top { display: flex; justify-content: flex-end; padding: 4px 8px; border-bottom: 1px solid #eee; }
+  #kanji-folder-done { min-width: 44px; min-height: 44px; font-size: 18px; }
   #kanji-folder-checks { max-height: 220px; overflow-y: auto; border-bottom: 1px solid #eee; }
   .kanji-folders label { display: flex; align-items: center; gap: 10px; padding: 10px 14px; overflow-wrap: anywhere; }
   .kanji-folders label + label { border-top: 1px solid #eee; }
@@ -109,7 +114,7 @@
   #kanji-folder-checks p { margin: 0; padding: 10px 14px; font-size: 14px; color: #888; }
   .new-folder { display: block; width: 100%; padding: 10px 14px; border: 0; background: none; text-align: left; font-size: 14px; }
   .kanji-folders .folder-form { margin: 0; padding: 0 14px 12px; }
-  #kanji-folder-error { padding: 0 14px 10px; }
+  #kanji-folder-error { padding: 8px 14px 0; }
   .head { margin: 4px 0 12px; }
   .meaning { font-size: 20px; font-weight: bold; }
   .reading { color: #555; margin-top: 4px; }
@@ -189,11 +194,15 @@
     <button type="button" id="search-clear" class="hidden">×</button>
   </div>
 
-  <!-- フォルダ: 「すべて」と作ったフォルダ(中身は ② が作る)、右に「＋」と、選んでいるときの「…」 -->
+  <!-- フォルダ: 「すべて」と作ったフォルダ(中身は ② が作る)、右に「＋」と、選んでいるときの詳細ボタン(点3つ) -->
   <div class="folder-bar">
     <div class="folder-tabs" id="folder-tabs"></div>
     <button type="button" class="small" id="folder-add">＋</button>
-    <button type="button" class="small hidden" id="folder-more" aria-expanded="false" aria-controls="folder-menu">…</button>
+    <button type="button" class="hidden" id="folder-more" aria-expanded="false" aria-controls="folder-menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+        <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+      </svg>
+    </button>
     <div class="menu hidden" id="folder-menu">
       <button type="button" data-action="add"></button>
       <button type="button" data-action="remove"></button>
@@ -236,11 +245,13 @@
     <button type="button" class="small" id="folder-btn" aria-expanded="false" aria-controls="kanji-folders"></button>
   </div>
   <div class="kanji-folders hidden" id="kanji-folders">
+    <div class="kanji-folders-top"><button type="button" class="small" id="kanji-folder-done">✓</button></div>
+    <p class="error hidden" id="kanji-folder-error"></p>
     <div id="kanji-folder-checks"></div>
     <button type="button" class="new-folder" id="kanji-folder-add"></button>
     <div id="kanji-form-slot"></div>
-    <p class="error hidden" id="kanji-folder-error"></p>
   </div>
+  <div class="backdrop hidden" id="folder-backdrop"></div>  <!-- 一覧の外を押したら、保存せずに閉じるための透明な幕 -->
 
   <div class="head">
     <div class="meaning" id="meaning"></div>
@@ -823,8 +834,8 @@ const UI = {
     back: "← 一覧", see: "見る", write: "書く",
     strokes: "画", related: "次はこれ",
     searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
-    folder: "フォルダ", folderAll: "すべて", folderAdd: "フォルダを作る", folderNew: "＋ 新しいフォルダ",
-    folderName: "フォルダの名前({n}文字まで)", folderSave: "保存", folderCancel: "やめる", folderMore: "フォルダの操作",
+    folder: "フォルダに追加", folderDone: "保存して閉じる", folderAll: "すべて", folderAdd: "フォルダを作る", folderNew: "＋ 新しいフォルダ",
+    folderName: "フォルダの名前({n}文字まで)", folderSave: "保存", folderCancel: "やめる", folderMore: "フォルダのメニュー",
     menuAdd: "字を追加", menuRemove: "字を消す", menuRename: "名前を変える", menuDelete: "フォルダごと消す",
     folderConfirm: "フォルダ『{name}』を消しますか?(中の字は消えません)", yes: "はい", no: "いいえ",
     folderEmpty: "このフォルダには字がありません", folderNone: "フォルダがまだありません。",
@@ -845,8 +856,8 @@ const UI = {
     back: "← List", see: "Watch", write: "Write",
     strokes: " strokes", related: "Next",
     searchHint: "Search kanji, reading, meaning", noResult: "No results",
-    folder: "Folders", folderAll: "All", folderAdd: "New folder", folderNew: "＋ New folder",
-    folderName: "Folder name (up to {n})", folderSave: "Save", folderCancel: "Cancel", folderMore: "Folder actions",
+    folder: "Add to folder", folderDone: "Save and close", folderAll: "All", folderAdd: "New folder", folderNew: "＋ New folder",
+    folderName: "Folder name (up to {n})", folderSave: "Save", folderCancel: "Cancel", folderMore: "Folder menu",
     menuAdd: "Add kanji", menuRemove: "Remove kanji", menuRename: "Rename", menuDelete: "Delete folder",
     folderConfirm: 'Delete the folder "{name}"? (The kanji in it are not deleted.)', yes: "Yes", no: "No",
     folderEmpty: "There are no kanji in this folder.", folderNone: "No folders yet.",
@@ -867,8 +878,8 @@ const UI = {
     back: "← Lista", see: "Ver", write: "Escribir",
     strokes: " trazos", related: "Siguiente",
     searchHint: "Buscar kanji, lectura, significado", noResult: "Sin resultados",
-    folder: "Carpetas", folderAll: "Todos", folderAdd: "Nueva carpeta", folderNew: "＋ Nueva carpeta",
-    folderName: "Nombre (máx. {n})", folderSave: "Guardar", folderCancel: "Cancelar", folderMore: "Acciones de la carpeta",
+    folder: "Añadir a carpeta", folderDone: "Guardar y cerrar", folderAll: "Todos", folderAdd: "Nueva carpeta", folderNew: "＋ Nueva carpeta",
+    folderName: "Nombre (máx. {n})", folderSave: "Guardar", folderCancel: "Cancelar", folderMore: "Menú de la carpeta",
     menuAdd: "Añadir kanji", menuRemove: "Quitar kanji", menuRename: "Cambiar nombre", menuDelete: "Eliminar carpeta",
     folderConfirm: "¿Eliminar la carpeta «{name}»? (Los kanji no se borran.)", yes: "Sí", no: "No",
     folderEmpty: "No hay kanji en esta carpeta.", folderNone: "Aún no hay carpetas.",
@@ -1225,6 +1236,7 @@ function saveFolderName(e) {
   $("folder-name").blur();
   closeForm();
   if (fromKanji) {
+    draft.add(id);  // 作ったフォルダはチェックを付けた状態に。ほかのチェックは、そのまま
     renderKanjiFolders();
   } else {
     folderId = id;  // 作ったフォルダを選んだ状態にする
@@ -1256,38 +1268,38 @@ function closeListPanels() {
 }
 
 
-// ---------- 上に重ねて出すもの(「…」のメニューと、字を選ぶ画面) ----------
-// 開くときに履歴を1つ足すので、スマホの「戻る」で閉じられる
-let layer = "";  // "" / "menu" / "pick"
+// ---------- 上に重ねて出すもの(詳細ボタンのメニュー、漢字の画面のフォルダの一覧、字を選ぶ画面) ----------
+// 開くたびに履歴を1つ足すので、スマホの「戻る」で上から1つずつ閉じられる
+let layers = [];  // 重ねて出しているもの(下から順): "menu" / "folders" / "pick"
+
+function topLayer() { return layers[layers.length - 1]; }
 
 function openLayer(name) {
-  if (layer) {
-    hideLayer();
-    history.replaceState({ layer: name }, "");  // メニューから字を選ぶ画面へは、入れ替える
-  } else {
-    history.pushState({ layer: name }, "");
-  }
-  layer = name;
+  const fromMenu = topLayer() === "menu";  // メニューから次へ進むときは、履歴を足さずに入れ替える
+  if (fromMenu) hideTopLayer();
+  layers.push(name);
+  history[fromMenu ? "replaceState" : "pushState"]({ depth: layers.length }, "");
 }
 
-// 見た目だけを閉じる(履歴はさわらない)
-function hideLayer() {
-  const was = layer;
-  layer = "";
-  if (was === "menu") showMenu(false);
-  if (was === "pick") leavePicker();
+// いちばん上の見た目だけを閉じる(履歴はさわらない)
+function hideTopLayer() {
+  const name = layers.pop();
+  if (name === "menu") showMenu(false);
+  if (name === "folders") showKanjiFolders(false);
+  if (name === "pick") leavePicker();
 }
 
 // 画面の中の操作で閉じる: 閉じて、足した履歴も戻す
 function closeLayer() {
-  if (!layer) return;
-  hideLayer();
+  if (!layers.length) return;
+  hideTopLayer();
   history.back();
 }
 
 function onPopState() {
-  if (layer) hideLayer();                                        // スマホの「戻る」
-  else if (history.state && history.state.layer) history.back();  // 「進む」で来た、閉じたあとの履歴は飛ばす
+  const depth = (history.state && history.state.depth) || 0;      // この履歴で、重なっているはずの枚数
+  while (layers.length > depth) hideTopLayer();                   // スマホの「戻る」
+  if (depth > layers.length) history.go(layers.length - depth);   // 「進む」で来た、閉じたあとの履歴は戻す
 }
 
 function showMenu(open) {
@@ -1419,11 +1431,21 @@ function applyPick() {
 }
 
 
-// ---------- 漢字の画面の「フォルダ」(この字を、どのフォルダに入れるか) ----------
+// ---------- 漢字の画面の「フォルダに追加」(この字を、どのフォルダに入れるか) ----------
+let draft = null;  // 一覧で付けているチェック(フォルダの id の集まり)。「✓」を押すまで保存しない
+
+function openKanjiFolders() {
+  draft = new Set(folders.filter(function (f) { return f.kanji.includes(current.k); })
+                         .map(function (f) { return f.id; }));  // もう入っているフォルダは、最初からチェック
+  openLayer("folders");
+  renderKanjiFolders();
+  showKanjiFolders(true);
+}
+
 function showKanjiFolders(open) {
-  if (formPlace === "kanji") closeForm();
-  if (open) renderKanjiFolders();
+  if (!open && formPlace === "kanji") closeForm();
   $("kanji-folders").classList.toggle("hidden", !open);
+  $("folder-backdrop").classList.toggle("hidden", !open);
   $("folder-btn").setAttribute("aria-expanded", String(open));
 }
 
@@ -1431,25 +1453,39 @@ function renderKanjiFolders() {
   const t = UI[lang];
   let html = "";
   for (const f of folders) {
-    html += '<label><input type="checkbox" data-id="' + f.id + '"' + (f.kanji.includes(current.k) ? " checked" : "") + '>' +
+    html += '<label><input type="checkbox" data-id="' + f.id + '"' + (draft.has(f.id) ? " checked" : "") + '>' +
             '<span>' + escapeHtml(f.name) + '</span></label>';
   }
   $("kanji-folder-checks").innerHTML = html || '<p>' + t.folderNone + '</p>';
   $("kanji-folder-add").textContent = t.folderNew;
+  $("kanji-folder-done").setAttribute("aria-label", t.folderDone);
   showError("kanji-folder-error", "");
 }
 
 function onFolderCheck(e) {
-  const box = e.target;
-  const id = Number(box.dataset.id);
-  if (!findFolder(id)) return;
-  const saved = changeFolders(function () {
-    const folder = findFolder(id);
-    folder.kanji = folder.kanji.filter(function (k) { return k !== current.k; });
-    if (box.checked) folder.kanji.push(current.k);
-  });
-  if (!saved) box.checked = !box.checked;
-  showError("kanji-folder-error", saved ? "" : "errSave");
+  const id = Number(e.target.dataset.id);
+  if (e.target.checked) draft.add(id);
+  else draft.delete(id);
+  showError("kanji-folder-error", "");
+}
+
+// 「✓」: チェックのとおりに保存して、閉じる。見る/書くや、書いた線はそのまま
+function saveKanjiFolders() {
+  const k = current.k;
+  const differs = function (f) { return f.kanji.includes(k) !== draft.has(f.id); };
+  if (folders.some(differs)) {
+    const saved = changeFolders(function () {
+      for (const f of folders.filter(differs)) {
+        if (draft.has(f.id)) f.kanji.push(k);
+        else f.kanji = f.kanji.filter(function (x) { return x !== k; });
+      }
+    });
+    if (!saved) {
+      showError("kanji-folder-error", "errSave");  // 保存できないときは閉じない
+      return;
+    }
+  }
+  closeLayer();
 }
 
 
@@ -1754,9 +1790,9 @@ function start() {
     renderFolders();
     openForm("create", "list");
   });
-  // 「…」のメニュー: もう一度「…」、外を押す、スマホの「戻る」で閉じる
+  // 詳細ボタンのメニュー: もう一度ボタン、外を押す、スマホの「戻る」で閉じる
   $("folder-more").addEventListener("click", function () {
-    if (layer === "menu") {
+    if (topLayer() === "menu") {
       closeLayer();
     } else {
       openLayer("menu");
@@ -1771,8 +1807,13 @@ function start() {
   $("folder-form").addEventListener("submit", saveFolderName);
   $("folder-name").addEventListener("input", onNameInput);
   $("folder-cancel").addEventListener("click", closeForm);
-  // フォルダ(漢字の画面): ボタンで開け閉め、チェックで入れる・外す、新しく作る
-  $("folder-btn").addEventListener("click", function () { showKanjiFolders($("kanji-folders").classList.contains("hidden")); });
+  // フォルダ(漢字の画面): ボタンで開け閉め、チェックして「✓」で保存、新しく作る
+  $("folder-btn").addEventListener("click", function () {
+    if (topLayer() === "folders") closeLayer();  // 「✓」を押さずに閉じる(何も変えない)
+    else openKanjiFolders();
+  });
+  $("folder-backdrop").addEventListener("click", closeLayer);
+  $("kanji-folder-done").addEventListener("click", saveKanjiFolders);
   $("kanji-folder-checks").addEventListener("change", onFolderCheck);
   $("kanji-folder-add").addEventListener("click", function () { openForm("create", "kanji"); });
   // 字を選ぶ画面(「字を追加」「字を消す」)
@@ -1787,7 +1828,7 @@ function start() {
   $("pick-yes").addEventListener("click", applyPick);
   $("pick-no").addEventListener("click", function () { showPickConfirm(false); });
   // 重ねて出すものを、スマホの「戻る」で閉じる
-  if (history.state && history.state.layer) history.replaceState(null, "");  // 開いたまま再読み込みしたとき
+  if (history.state && history.state.depth) history.replaceState(null, "");  // 開いたまま再読み込みしたとき
   window.addEventListener("popstate", onPopState);
 
   $("kanji-list").addEventListener("click", function (e) {
