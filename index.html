@@ -44,6 +44,12 @@
 
   /* ===== 画面1: 一覧 ===== */
 
+  /* 検索欄。「×」は欄の中の右端に重ねる */
+  .search { position: relative; margin-bottom: 10px; }
+  .search input { width: 100%; padding: 10px 40px 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; } /* 16px未満だと、iPhoneは入力時に拡大する */
+  .search button { position: absolute; top: 0; right: 0; bottom: 0; width: 40px; padding: 0; border: 0; background: none; font-size: 20px; color: #888; }
+  .no-result { margin: 24px 0; text-align: center; color: #888; }
+
   .kanji-list { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; }
   .kanji-list li + li { border-top: 1px solid #eee; }
   .kanji-list button {
@@ -133,7 +139,13 @@
     <button data-lang="es">Español</button>
   </div>
 
+  <div class="search">
+    <input type="text" id="search-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="button" id="search-clear" class="hidden">×</button>
+  </div>
+
   <ul class="kanji-list" id="kanji-list"></ul>
+  <p class="no-result hidden" id="no-result"></p>
 
   <p class="credit">
     <span id="credit-text"></span><br>
@@ -702,6 +714,7 @@ const UI = {
   ja: {
     back: "← 一覧", see: "見る", write: "書く",
     strokes: "画", related: "次はこれ",
+    searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
     start: "スタート", again: "もう一度", next: "次へ",
     hideModel: "見本を消す", showModel: "見本を出す", clear: "消す",
     meaning: "意味", reading: "読み",
@@ -712,6 +725,7 @@ const UI = {
   en: {
     back: "← List", see: "Watch", write: "Write",
     strokes: " strokes", related: "Next",
+    searchHint: "Search kanji, reading, meaning", noResult: "No results",
     start: "Start", again: "Again", next: "Next",
     hideModel: "Hide guide", showModel: "Show guide", clear: "Clear",
     meaning: "Meaning", reading: "Reading",
@@ -722,6 +736,7 @@ const UI = {
   es: {
     back: "← Lista", see: "Ver", write: "Escribir",
     strokes: " trazos", related: "Siguiente",
+    searchHint: "Buscar kanji, lectura, significado", noResult: "Sin resultados",
     start: "Empezar", again: "Otra vez", next: "Siguiente",
     hideModel: "Ocultar guía", showModel: "Mostrar guía", clear: "Borrar",
     meaning: "Significado", reading: "Lectura",
@@ -841,18 +856,61 @@ function renderList() {
     button.classList.toggle("active", button.dataset.lang === lang);
   });
 
-  // 漢字のリスト(左に漢字と読み、右に画数)
+  $("search-input").placeholder = UI[lang].searchHint;
+  $("search-input").setAttribute("aria-label", UI[lang].searchHint);
+  $("search-clear").setAttribute("aria-label", UI[lang].clear);
+  $("no-result").textContent = UI[lang].noResult;
+  renderItems();
+
+  $("credit-text").textContent = UI[lang].credit;
+}
+
+// 漢字のリスト(左に漢字と読み、右に画数)。検索欄の文字で絞り込む(空なら全部)
+function renderItems() {
+  // ローマ字で日本語を打っている途中の英字(「がk」の k)は外して探す
+  const query = normalizeText($("search-input").value).trim()
+    .replace(/([ぁ-ゖー々一-龯])[a-z]{1,3}$/, "$1");
+  const items = sortedKanji().filter(function (item) {
+    return query === "" || searchTargets(item).some(function (text) { return text.includes(query); });
+  });
+
   let html = "";
-  for (const item of sortedKanji()) {
+  for (const item of items) {
     html += '<li><button data-k="' + item.k + '">' +
               '<span class="k">' + item.k + '</span>' +
               '<span class="y">' + escapeHtml(item.yomi) + '</span>' +
               '<span class="n">' + STROKES[item.k].length + UI[lang].strokes + '</span>' +
             '</button></li>';
   }
-  $("kanji-list").innerHTML = html;
+  // 中身が同じときは作り直さない(タップの途中でボタンが入れ替わらないように)
+  const list = $("kanji-list");
+  if (list.innerHTML !== html) list.innerHTML = html;
+  list.classList.toggle("hidden", items.length === 0);
+  $("no-result").classList.toggle("hidden", items.length > 0);
+  $("search-clear").classList.toggle("hidden", $("search-input").value === "");
+}
 
-  $("credit-text").textContent = UI[lang].credit;
+
+// ---------- 検索 ----------
+// 比べる前に形をそろえる: カタカナ→ひらがな、大文字→小文字、アクセントを外す、全角英字→半角
+function normalizeText(text) {
+  return text.normalize("NFKC").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC")  // á→a(濁点は残る)
+    .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+}
+
+// 1字の探す対象: 漢字、読み、意味(3言語)、音読み・訓読みの単語(書いた形と、その読み)
+function searchTargets(item) {
+  const list = [item.k, item.yomi, item.mean.ja, item.mean.en, item.mean.es];
+  for (const r of item.on.concat(item.kun)) {
+    list.push(r.yomi.replace(/[\[\]]/g, ""));
+    if (r.forms) list.push(r.forms.replace(/[\[\]]/g, ""));
+    for (const word of r.words || []) {
+      list.push(word.w.replace(/\{([^|}]+)\|[^}]+\}/g, "$1"));  // 銀行
+      list.push(word.w.replace(/\{[^|}]+\|([^}]+)\}/g, "$1"));  // ぎんこう
+    }
+  }
+  return list.map(normalizeText);
 }
 
 
@@ -1133,6 +1191,13 @@ function start() {
   $("lang-switch").addEventListener("click", function (e) {
     const button = e.target.closest("button");
     if (button) setLang(button.dataset.lang);
+  });
+  // 検索欄: 入力のたびに絞り込む(日本語入力の変換中も input は起きる)
+  $("search-input").addEventListener("input", renderItems);
+  $("search-clear").addEventListener("click", function () {
+    $("search-input").value = "";
+    renderItems();
+    $("search-input").focus();
   });
   $("kanji-list").addEventListener("click", function (e) {
     const button = e.target.closest("button");
