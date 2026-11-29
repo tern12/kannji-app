@@ -58,15 +58,15 @@
   /* フォルダ: 検索欄の下に横一列(多いときは横にスクロール)。選んでいる印は、言語やタブと同じ下線 */
   .folder-bar { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 10px; } /* 詳細ボタンが出ても高さが変わらないように */
   .folder-bar .small { flex: none; }
-  /* 詳細ボタン(点3つ): 押せる範囲は44px、枠と背景はなし。メニューが開いている間も、もう一度押せるように手前に */
-  #folder-more { position: relative; z-index: 11; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+  /* 詳細ボタン(点3つ): 選んでいるフォルダのすぐ右。押せる範囲は44px、枠と背景はなし。メニューが開いている間も、もう一度押せるように手前に */
+  #folder-more { position: relative; z-index: 11; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; }
   #folder-more svg { fill: currentColor; }  /* 点の色は、ほかの文字と同じ */
-  /* 詳細ボタンの小さいメニュー。後ろの透明な幕を押すと閉じる */
-  .menu { position: absolute; top: 100%; right: 0; z-index: 11; min-width: 200px; margin-top: 4px; background: #fff; border: 1px solid #999; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+  /* 詳細ボタンの小さいメニュー(位置は ② が詳細ボタンの下に合わせる)。後ろの透明な幕を押すと閉じる */
+  .menu { position: absolute; z-index: 11; width: max-content; min-width: 200px; background: #fff; border: 1px solid #999; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
   .menu button { display: block; width: 100%; padding: 12px 16px; border: 0; background: none; text-align: left; font-size: 14px; }
   .menu button + button { border-top: 1px solid #eee; }
   .backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; }
-  .folder-tabs { position: relative; display: flex; gap: 2px; min-width: 0; overflow-x: auto; }
+  .folder-tabs { position: relative; display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; } /* 中央ぞろえ: 詳細ボタンが入っても下線が下がらないように */
   .folder-tabs button { flex: none; padding: 6px 8px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 13px; color: #777; white-space: nowrap; }
   .folder-tabs button.active { color: #222; border-bottom-color: #333; }
   .folder-form, .folder-confirm { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -194,7 +194,7 @@
     <button type="button" id="search-clear" class="hidden">×</button>
   </div>
 
-  <!-- フォルダ: 「すべて」と作ったフォルダ(中身は ② が作る)、右に「＋」と、選んでいるときの詳細ボタン(点3つ) -->
+  <!-- フォルダ: 「すべて」と作ったフォルダ(中身は ② が作る)、右に「＋」。詳細ボタン(点3つ)は、② が選んでいるフォルダのすぐ右へ移す -->
   <div class="folder-bar">
     <div class="folder-tabs" id="folder-tabs"></div>
     <button type="button" class="small" id="folder-add">＋</button>
@@ -1126,7 +1126,7 @@ function showError(id, key) {
   $(id).classList.toggle("hidden", !key);
 }
 
-// 一覧の上: 「すべて」とフォルダの名前、「＋」と「…」、名前の入力欄、消す前の確認
+// 一覧の上: 「すべて」とフォルダの名前、詳細ボタン、「＋」、名前の入力欄、消す前の確認
 function renderFolders() {
   const t = UI[lang];
   const folder = selectedFolder();
@@ -1136,27 +1136,31 @@ function renderFolders() {
     html += '<button type="button" data-id="' + f.id + '">' + escapeHtml(f.name) + '</button>';
   }
   const tabs = $("folder-tabs");
+  const more = $("folder-more");  // 詳細ボタンは1つだけ。下の作り直しで外れるので、先につかんでおく
   const scrolled = tabs.scrollLeft;
   tabs.innerHTML = html;
-  tabs.scrollLeft = scrolled;
-
-  $("folder-add").setAttribute("aria-label", t.folderAdd);
-  $("folder-more").setAttribute("aria-label", t.folderMore);
-  $("folder-more").classList.toggle("hidden", !folder);  // 「すべて」のときは出さない
-  const menuTexts = { add: t.menuAdd, remove: t.menuRemove, rename: t.menuRename, delete: t.menuDelete };
-  $("folder-menu").querySelectorAll("button").forEach(function (button) {
-    button.textContent = menuTexts[button.dataset.action];
-  });
-
-  // 「…」が出て幅が変わったあとで、選んでいるフォルダが横にはみ出していないか見る
+  let selected;
   tabs.querySelectorAll("button").forEach(function (button) {
     const active = button.dataset.id === (folder ? String(folder.id) : "");
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
-    if (active && (button.offsetLeft < tabs.scrollLeft ||
-                   button.offsetLeft + button.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) {
-      tabs.scrollLeft = button.offsetLeft;
-    }
+    if (active) selected = button;
+  });
+
+  // 詳細ボタンは、選んでいるフォルダのすぐ右へ。「すべて」のときは出さない
+  if (folder) selected.after(more);
+  else tabs.after(more);
+  more.classList.toggle("hidden", !folder);
+  more.setAttribute("aria-label", t.folderMore);
+
+  // 横にはみ出すときは、選んでいるフォルダと詳細ボタンが見える位置へ(両方は入らないときは、詳細ボタンを優先)
+  const end = folder ? more : selected;
+  tabs.scrollLeft = Math.max(Math.min(scrolled, selected.offsetLeft), end.offsetLeft + end.offsetWidth - tabs.clientWidth);
+
+  $("folder-add").setAttribute("aria-label", t.folderAdd);
+  const menuTexts = { add: t.menuAdd, remove: t.menuRemove, rename: t.menuRename, delete: t.menuDelete };
+  $("folder-menu").querySelectorAll("button").forEach(function (button) {
+    button.textContent = menuTexts[button.dataset.action];
   });
 
   $("folder-confirm").classList.toggle("hidden", !askDelete || !folder);
@@ -1306,6 +1310,16 @@ function showMenu(open) {
   $("folder-menu").classList.toggle("hidden", !open);
   $("menu-backdrop").classList.toggle("hidden", !open);
   $("folder-more").setAttribute("aria-expanded", String(open));
+  if (open) placeMenu();
+}
+
+// メニューは詳細ボタンのすぐ下に。右にはみ出すときは、内側へ寄せる
+function placeMenu() {
+  const menu = $("folder-menu");
+  const bar = menu.parentNode.getBoundingClientRect();
+  const dots = $("folder-more").getBoundingClientRect();
+  menu.style.top = (dots.bottom - bar.top) + "px";
+  menu.style.left = Math.max(0, Math.min(dots.left - bar.left, bar.width - menu.offsetWidth)) + "px";
 }
 
 function onFolderMenu(e) {
@@ -1779,7 +1793,7 @@ function start() {
   // フォルダ(一覧): 選ぶ・作る
   $("folder-tabs").addEventListener("click", function (e) {
     const button = e.target.closest("button");
-    if (!button) return;
+    if (!button || button.id === "folder-more") return;  // 詳細ボタンは、フォルダの選び直しではない
     folderId = button.dataset.id === "" ? null : Number(button.dataset.id);
     closeListPanels();
     renderFolders();
