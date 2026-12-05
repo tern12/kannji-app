@@ -42,6 +42,18 @@
   .lang-switch button { padding: 6px 8px; font-size: 13px; }
   .tabs button { flex: 1; padding: 10px 0; }
 
+  /* ===== 一覧のいちばん上: 左にログイン、右に言語。入りきらないときは、ログインを言語の下の行へ ===== */
+  .top-bar { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 4px 8px; margin-bottom: 12px; }
+  .top-bar .lang-switch { margin: 0 0 0 auto; }
+  .account { position: relative; min-width: 0; max-width: 100%; }
+  .account.pending { visibility: hidden; }             /* ログインの状態がわかるまでは見せない(場所だけ取る) */
+  #login-btn, #account-btn { min-height: 44px; font-size: 14px; }  /* 枠だけ。押せる高さは44px */
+  #account-btn { position: relative; z-index: 11; display: flex; align-items: center; gap: 6px; max-width: 100%; text-align: left; } /* メニューが開いている間も押せるように手前に */
+  .account-label { flex: none; font-size: 12px; color: #777; }
+  .account-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 長いメールは「…」で省略 */
+  #account-menu { left: 0; right: auto; }
+  #login-error { margin: -4px 0 10px; }
+
   /* ===== 画面1: 一覧 ===== */
 
   /* 検索欄。「×」は欄の中の右端に重ねる */
@@ -191,11 +203,25 @@
 
 <!-- ===== 画面1: 一覧 ===== -->
 <div id="list-screen" class="screen">
-  <div class="lang-switch" id="lang-switch">
-    <button data-lang="ja">日本語</button>
-    <button data-lang="en">English</button>
-    <button data-lang="es">Español</button>
+  <!-- いちばん上: 左にログイン(Firebase の準備ができたら出す)、右に言語のボタン -->
+  <div class="top-bar">
+    <div class="account pending" id="account">
+      <button type="button" class="small" id="login-btn"></button>
+      <button type="button" class="small hidden" id="account-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
+        <span class="account-label" id="account-label"></span>
+        <span class="account-email" id="account-email"></span>
+      </button>
+      <div class="menu hidden" id="account-menu">
+        <button type="button" id="logout-btn"></button>
+      </div>
+    </div>
+    <div class="lang-switch" id="lang-switch">
+      <button data-lang="ja">日本語</button>
+      <button data-lang="en">English</button>
+      <button data-lang="es">Español</button>
+    </div>
   </div>
+  <p class="error hidden" id="login-error"></p>
 
   <div class="search">
     <input type="text" id="search-input" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -864,6 +890,8 @@ const UI = {
     pickConfirm: "選んだ{n}字をこのフォルダから消しますか?(字そのものは消えません)",
     errEmpty: "名前を入れてください", errSame: "同じ名前のフォルダがあります", errLong: "名前は{n}文字までです",
     errLimit: "フォルダは{n}個までです", errSave: "保存できませんでした",
+    login: "ログイン", loggedIn: "ログイン中", logout: "ログアウト", logoutConfirm: "ログアウトしますか?",
+    loginError: "ログインできませんでした", logoutError: "ログアウトできませんでした",
     start: "スタート", again: "もう一度", next: "次へ",
     hideModel: "見本を消す", showModel: "見本を出す", clear: "消す",
     meaning: "意味", reading: "読み",
@@ -886,6 +914,8 @@ const UI = {
     pickConfirm: "Remove {n} kanji from this folder? (The kanji themselves are not deleted.)",
     errEmpty: "Enter a name.", errSame: "A folder with this name already exists.", errLong: "Names can be up to {n} characters.",
     errLimit: "You can make up to {n} folders.", errSave: "Could not save.",
+    login: "Log in", loggedIn: "Logged in", logout: "Log out", logoutConfirm: "Log out?",
+    loginError: "Couldn't log in", logoutError: "Couldn't log out",
     start: "Start", again: "Again", next: "Next",
     hideModel: "Hide guide", showModel: "Show guide", clear: "Clear",
     meaning: "Meaning", reading: "Reading",
@@ -908,6 +938,8 @@ const UI = {
     pickConfirm: "¿Quitar {n} kanji de esta carpeta? (Los kanji no se borran.)",
     errEmpty: "Escribe un nombre.", errSame: "Ya existe una carpeta con ese nombre.", errLong: "El nombre puede tener hasta {n} caracteres.",
     errLimit: "Puedes crear hasta {n} carpetas.", errSave: "No se pudo guardar.",
+    login: "Iniciar sesión", loggedIn: "Sesión iniciada", logout: "Cerrar sesión", logoutConfirm: "¿Cerrar sesión?",
+    loginError: "No se pudo iniciar sesión", logoutError: "No se pudo cerrar sesión",
     start: "Empezar", again: "Otra vez", next: "Siguiente",
     hideModel: "Ocultar guía", showModel: "Mostrar guía", clear: "Borrar",
     meaning: "Significado", reading: "Lectura",
@@ -1030,6 +1062,7 @@ function renderList() {
   $("search-input").placeholder = UI[lang].searchHint;
   $("search-input").setAttribute("aria-label", UI[lang].searchHint);
   $("search-clear").setAttribute("aria-label", UI[lang].clear);
+  renderAccount();
   renderFolders();
   renderItems();
 
@@ -1310,15 +1343,15 @@ function deleteFolder() {
 }
 
 
-// ---------- 上に重ねて出すもの(「編集」のメニュー、漢字の画面のフォルダの一覧、字を選ぶ画面、ポップアップ) ----------
+// ---------- 上に重ねて出すもの(「編集」とログイン中のメニュー、漢字の画面のフォルダの一覧、字を選ぶ画面、ポップアップ) ----------
 // 開くたびに履歴を1つ足すので、スマホの「戻る」で上から1つずつ閉じられる
-let layers = [];  // 重ねて出しているもの(下から順): "menu" / "folders" / "pick" / "popup"
+let layers = [];  // 重ねて出しているもの(下から順): "menu" / "account" / "folders" / "pick" / "popup"
 
 function topLayer() { return layers[layers.length - 1]; }
 
 function openLayer(name) {
   // メニューやポップアップから次へ進むときは、閉じてから、履歴を足さずに入れ替える
-  const replace = topLayer() === "menu" || topLayer() === "popup";
+  const replace = topLayer() === "menu" || topLayer() === "account" || topLayer() === "popup";
   if (replace) hideTopLayer();
   layers.push(name);
   history[replace ? "replaceState" : "pushState"]({ depth: layers.length }, "");
@@ -1329,6 +1362,7 @@ function openLayer(name) {
 function hideTopLayer() {
   const name = layers.pop();
   if (name === "menu") showMenu(false);
+  if (name === "account") showAccountMenu(false);
   if (name === "pick") leavePicker();
   if (name === "popup") resetPopup();
   syncPopups();  // 下にあるのが「フォルダに追加」なら、もう一度出る
@@ -1353,6 +1387,73 @@ function showMenu(open) {
   $("folder-menu").classList.toggle("hidden", !open);
   $("menu-backdrop").classList.toggle("hidden", !open);
   $("folder-edit").setAttribute("aria-expanded", String(open));
+}
+
+
+// ---------- ログイン(Google でのログイン。Firebase の読み込みと呼び出しは ④) ----------
+// ④ が読み込めなくても、ここから下のほかの機能には関係しない
+let authStatus = "loading";  // "loading"(状態がまだわからない) / "ready"(使える) / "failed"(読み込めなかった)
+let authUser = null;         // ログインしている人。していなければ null
+let loginError = "";         // ボタンの下に出す赤い文字(UI のキー)
+
+function renderAccount() {
+  const t = UI[lang];
+  $("account").classList.toggle("pending", authStatus === "loading");
+  $("login-btn").classList.toggle("hidden", !!authUser);
+  $("account-btn").classList.toggle("hidden", !authUser);
+  $("login-btn").textContent = t.login;
+  $("account-label").textContent = t.loggedIn;
+  $("account-email").textContent = authUser ? (authUser.email || authUser.displayName || "") : "";
+  $("logout-btn").textContent = t.logout;
+  showError("login-error", loginError);
+}
+
+// ④ から呼ばれる: ログインの状態がわかったとき・変わったとき(開き直しても続く)
+function onAuthChange(user) {
+  authStatus = "ready";
+  authUser = user || null;
+  if (authUser) loginError = "";
+  if (!authUser && topLayer() === "account") closeLayer();  // ほかのタブでログアウトしたときなど
+  renderAccount();
+}
+
+// ④ から呼ばれる: Firebase が読み込めなかったとき(オフラインなど)。ボタンは出すが、押すとエラー
+function onAuthFailed() {
+  authStatus = "failed";
+  renderAccount();
+}
+
+// 「ログイン」: Google のログイン画面は、ボタンを押した処理の中ですぐに出す(ブロックされないように)
+function logIn() {
+  loginError = "";
+  if (authStatus !== "ready" || !window.kanjiAuth) {
+    loginError = "loginError";
+    renderAccount();
+    return;
+  }
+  window.kanjiAuth.signIn().catch(function (e) {
+    const code = e && e.code;
+    // 自分でログインの画面を閉じたときは、何も出さない
+    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return;
+    loginError = "loginError";
+    renderAccount();
+  });
+  renderAccount();  // 前のエラーを消す
+}
+
+function showAccountMenu(open) {
+  $("account-menu").classList.toggle("hidden", !open);
+  $("menu-backdrop").classList.toggle("hidden", !open);
+  $("account-btn").setAttribute("aria-expanded", String(open));
+}
+
+// 「ログアウト」の確認で「はい」
+function logOut() {
+  window.kanjiAuth.signOut().then(function () {
+    if (confirmYes === logOut) closeLayer();  // まだ確認が出ていれば閉じる
+  }, function () {
+    showError("confirm-error", "logoutError");
+  });
 }
 
 function onFolderMenu(e) {
@@ -1790,6 +1891,19 @@ function start() {
     const button = e.target.closest("button");
     if (button) setLang(button.dataset.lang);
   });
+  // ログイン: 「ログイン」でGoogleの画面、ログイン中はボタンでメニュー(外を押す・戻るで閉じる)、「ログアウト」は確認してから
+  $("login-btn").addEventListener("click", logIn);
+  $("account-btn").addEventListener("click", function () {
+    if (topLayer() === "account") {
+      closeLayer();
+    } else {
+      openLayer("account");
+      showAccountMenu(true);
+    }
+  });
+  $("logout-btn").addEventListener("click", function () {
+    openConfirm(UI[lang].logoutConfirm, UI[lang].yes, logOut);  // openLayer がメニューと入れ替える
+  });
   // 検索欄: 入力のたびに絞り込む(日本語入力の変換中も input は起きる)
   $("search-input").addEventListener("input", renderItems);
   $("search-clear").addEventListener("click", function () {
@@ -1934,6 +2048,40 @@ const STROKES = {
   "産": ["M53.75,9.25c1,1,1.5,2.25,1.5,4s0,5.38,0,7.75", "M29.5,23.7c2.38,0.55,4.54,0.3,6.75,0.11c8.76-0.76,28.51-2.9,39.13-3.61c2.64-0.18,5.25-0.31,7.87,0.13", "M39.75,27.75c3.12,4.5,5.88,9.88,7.5,14.75", "M70.91,24.5c0.47,0.75,0.44,1.91,0.37,2.4c-0.49,3.41-4.54,12.24-5.77,14.85", "M23.75,46.8c3.38,0.45,5.81,0.26,8.74-0.04c14.53-1.5,34.07-3.28,50.26-4.13c3.05-0.16,5.98-0.29,9,0.19", "M28.25,48.25c0.94,0.94,1.32,2.35,1.18,4.06c-1.8,21.19-8.18,36.44-17.93,46.44", "M45.01,54.12c0.36,0.93,0.36,1.77,0.18,2.77c-0.77,4.26-5.21,13.11-11.29,18.84", "M45.16,64.9c2.09,0.35,4,0.23,5.6,0.07c6.67-0.64,21.17-2.28,28.24-3.04c1.84-0.2,3.95,0,5.8,0.14", "M61.29,50.88c0.98,0.98,1.41,2.49,1.41,3.78c0,0.8-0.19,34.84-0.19,39.86", "M41.91,80.06c1.86,0.51,4.05,0.15,5.93,0c7.18-0.56,20.17-1.96,27.64-2.6c2.05-0.18,4.27-0.21,6.46,0.19", "M31.3,96.83c3.43,0.7,5.68,0.81,9.08,0.47c12-1.18,33.82-2.49,44.13-3.14c3.16-0.2,6.7,0.06,9.82,0.75"],
   "軽": ["M13.25,28.56c1.77,0.56,3.81,0.35,5.62,0.22c8.22-0.6,15-2.04,22.52-2.88c1.77-0.2,3.59-0.42,5.36-0.09", "M13,39.69c0.9,0.9,1.5,1.81,1.67,2.89c0.56,3.52,1.82,10.42,2.76,17.28c0.21,1.56,0.41,3.12,0.58,4.64", "M15.09,42.08c8.16-1.33,22.1-4.21,27.05-4.34c2.05-0.06,3.22,1.43,3.13,2.79c-0.25,3.83-1.28,10.12-2.84,16.39c-0.34,1.36-0.7,2.71-1.08,4.04", "M17.55,52.12c7.58-1.5,17.95-3.12,25.28-3.62", "M18.8,62.4c6.36-0.9,13.95-2.4,21.8-3.09", "M10,75.99c1.5,0.51,4.17,0.53,5.64,0.34c10.61-1.39,18.48-2.46,26.36-3.36c2.43-0.28,4.27-0.1,5.5,0.19", "M28.56,11.63c1.4,1.4,1.76,3.49,1.76,5.91c0,1.07-0.08,55.34-0.2,72.71c-0.02,2.19-0.03,3.79-0.05,4.63", "M55.73,23.74c1.28,0.28,2.44,0.45,4.99,0.03c2.56-0.42,16.43-3.25,18.18-3.71c2.6-0.68,3.72,0.94,2.65,3.31C73.43,41.22,62.62,53.75,47.91,61.1", "M56,32.12c3.38,0.66,18.3,16.24,30.49,24.56c2.29,1.57,4.76,3.31,7.51,3.92", "M53.36,71.83c1.13,0.28,3.19,0.38,4.31,0.28c8.32-0.74,17.2-1.86,25.02-2.39c1.87-0.13,3,0.13,3.94,0.28", "M68.63,56.87c1.07,1.07,1.52,2.01,1.52,3.66c0,7.68-0.06,19.48-0.06,27.23", "M46.22,89.75c1.63,0.58,4.62,0.72,6.24,0.58c14.75-1.28,20.03-1.94,36.25-2.36c2.71-0.07,4.34,0.28,5.7,0.57"]
 };
+</script>
+
+<script type="module">
+// =====================================================
+// ④ ログイン(Firebase Authentication で、Google でログインする)
+//   Firebase 公式の CDN から、モジュール版の SDK を読み込む(npm やビルドは使わない)
+//   読み込めないとき(オフラインなど)は onAuthFailed を呼ぶだけで、ほかの機能はそのまま使える
+//   firebaseConfig は、ブラウザに出してよい値(パスワードや秘密の鍵ではない)
+// =====================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyAjmKX5ijl1xm-2E1zZtaHUU2Tv4g16gys",
+  authDomain: "kanji-app-ef3ca.firebaseapp.com",
+  projectId: "kanji-app-ef3ca",
+  storageBucket: "kanji-app-ef3ca.firebasestorage.app",
+  messagingSenderId: "936909012200",
+  appId: "1:936909012200:web:e2b2614c97691fbd795d5d"
+};
+const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
+
+(async function () {
+  try {
+    const loaded = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js")]);
+    const app = loaded[0], fa = loaded[1];
+    const auth = fa.getAuth(app.initializeApp(firebaseConfig));  // ログインの状態は、このブラウザに残る(開き直しても続く)
+    const provider = new fa.GoogleAuthProvider();
+    window.kanjiAuth = {
+      signIn: function () { return fa.signInWithPopup(auth, provider); },  // signInWithRedirect は使わない
+      signOut: function () { return fa.signOut(auth); },
+    };
+    fa.onAuthStateChanged(auth, onAuthChange);
+  } catch (e) {
+    onAuthFailed();
+  }
+})();
 </script>
 
 </body>
