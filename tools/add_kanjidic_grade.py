@@ -17,6 +17,8 @@
     - 足す字の書き方は、今の KANJI と同じにする。
         音読み: ja_on。例の言葉(words)は空。
         訓読み: ja_kun。「.」の後ろは送り仮名にする(ひと.つ → ひと[つ])。「-」が付いた読みは入れない。
+        音読み・訓読みとも、常用漢字表(文化庁、tools/joyo.py で読む)にある読みだけを入れる
+        (訓読みは送り仮名を含めた形で比べる)。表にない読みも入れるときは --keep-non-joyo を付ける。
         意味:   英語は m_lang がない meaning、スペイン語は m_lang="es" の meaning から、最初の数個だけ。
                 日本語の意味は空。
         例文:   空。
@@ -25,6 +27,7 @@
     - すべての字(今ある字も)に、KANJIDIC2 の学年(grade)を付ける。KANJIDIC2 に学年がない字は null。
     - 最後に、確認用の一覧を出す(足した字、足さなかった字、画数が合わない字、
       スペイン語の意味がない字、訓読みが4つ以上ある字)。
+    - JLPT のレベルは付けない。足したあとに tools/add_jlpt_levels.py --write を動かす。
 """
 
 import argparse
@@ -38,6 +41,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # 同じフォルダの joyo.py を使う
+from joyo import get_joyo  # noqa: E402
 KANJIVG_URL = "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/{}.svg"
 NL = "\r\n"  # index.html の改行(CRLF)
 
@@ -84,8 +89,9 @@ def unique(items):
     return out
 
 
-def build_entry(k, info, grade, max_meanings):
-    """今の KANJI と同じ書き方の、1字ぶんの JavaScript を作る。"""
+def build_entry(k, info, grade, max_meanings, joyo_set=None):
+    """今の KANJI と同じ書き方の、1字ぶんの JavaScript を作る。
+    joyo_set(その字の常用漢字表の音訓)を渡したときは、表にある読みだけを入れる。"""
     s = lambda text: json.dumps(text, ensure_ascii=False)
     on = unique([r for r in info["on"] if "-" not in r])
     kun = []
@@ -96,6 +102,11 @@ def build_entry(k, info, grade, max_meanings):
             "forms": k + "[" + oku + "]" if dot else k,
             "plain": stem + oku,
         })
+    dropped = []
+    if joyo_set is not None:  # 常用漢字表にない読みは入れない
+        dropped = [r for r in on if r not in joyo_set] + [x["yomi"] for x in kun if x["plain"] not in joyo_set]
+        on = [r for r in on if r in joyo_set]
+        kun = [x for x in kun if x["plain"] in joyo_set]
     en = "; ".join(info["en"][:max_meanings])
     es = "; ".join(info["es"][:max_meanings])
     # 一覧に出す読み: 最初の訓読み・最初の音読み(今の字と同じ「訓・音」の順)
@@ -117,7 +128,7 @@ def build_entry(k, info, grade, max_meanings):
     else:
         lines.append("    kun: [],")
     lines += ["    ex: [],", "  },"]
-    return NL.join(lines), {"on": on, "kun": kun, "en": en, "es": es}
+    return NL.join(lines), {"on": on, "kun": kun, "en": en, "es": es, "dropped": dropped}
 
 
 def download(url, dest):
@@ -181,9 +192,15 @@ def main():
     p.add_argument("--html", type=Path, default=ROOT / "index.html")
     p.add_argument("--kanjivg-dir", type=Path, default=ROOT / "tools" / "data" / "kanjivg")
     p.add_argument("--max-meanings", type=int, default=3, help="意味をいくつまで入れるか(英語・スペイン語)")
+    p.add_argument("--keep-non-joyo", action="store_true", help="常用漢字表にない読みも入れる")
     p.add_argument("--write", action="store_true", help="index.html に書き込む(付けないと確認だけ)")
     args = p.parse_args()
 
+    joyo = None
+    if not args.keep_non_joyo:
+        joyo, why = get_joyo()
+        if joyo is None:
+            sys.exit("常用漢字表を読めないので止めます: " + why + "\n表にない読みも入れてよいときは --keep-non-joyo を付ける")
     if not args.kanjidic.exists():
         sys.exit("KANJIDIC2 がない: " + str(args.kanjidic) + "\nhttps://www.edrdg.org/kanjidic/kanjidic2.xml.gz から取ってきて置いてください")
     kd = load_kanjidic(args.kanjidic)
@@ -202,7 +219,7 @@ def main():
     targets = [k for k, v in kd.items() if v["grade"] == args.grade]
     skipped = [k for k in targets if k in existing]
     entries, stroke_lines = [], []
-    added, failed, mismatch, no_es, many_kun, dropped_on = [], [], [], [], [], []
+    added, failed, mismatch, no_es, many_kun, dropped_on, not_joyo = [], [], [], [], [], [], []
     args.kanjivg_dir.mkdir(parents=True, exist_ok=True)
     for k in targets:
         if k in existing:
@@ -212,7 +229,10 @@ def main():
         if paths is None:
             failed.append((k, why))
             continue
-        text, parts = build_entry(k, info, info["grade"], args.max_meanings)
+        joyo_set = None if joyo is None else joyo.get(k)  # 常用漢字でない字は、そのまま全部入れる
+        text, parts = build_entry(k, info, info["grade"], args.max_meanings, joyo_set)
+        if parts["dropped"]:
+            not_joyo.append((k, parts["dropped"]))
         entries.append(text)
         stroke_lines.append("  " + json.dumps(k, ensure_ascii=False) + ": [" +
                             ", ".join(json.dumps(d) for d in paths) + "]")
@@ -240,12 +260,12 @@ def main():
     if entries:
         header = "  // ---------- 小学{}年生(KANJIDIC2 から。日本語の意味・例の言葉・例文はまだ) ----------".format(args.grade)
         new = new[:kb] + NL + header + NL + NL.join(entries) + new[kb:]
-    # すべての字に学年を付ける(もう付いていれば、付け直す)
+    # すべての字に学年を付ける(もう付いていれば、付け直す)。JLPT のレベル(jlpt)は、そのまま残す
     def set_grade(m):
         g = kd.get(m.group(1), {}).get("grade")
-        return '    k: "' + m.group(1) + '", grade: ' + json.dumps(g) + ", yomi:"
+        return '    k: "' + m.group(1) + '", grade: ' + json.dumps(g) + "," + (m.group(2) or "") + " yomi:"
     ka2, kb2 = block(new, "const KANJI = [", NL + "];")
-    body, n_grade = re.subn(r'^    k: "(.)",(?: grade: [^,]+,)? yomi:', set_grade, new[ka2:kb2], flags=re.M)
+    body, n_grade = re.subn(r'^    k: "(.)",(?: grade: [^,]+,)?( jlpt: [^,]+,)? yomi:', set_grade, new[ka2:kb2], flags=re.M)
     new = new[:ka2] + body + new[kb2:]
 
     print("学年", args.grade, ": KANJIDIC2 に", len(targets), "字")
@@ -261,6 +281,12 @@ def main():
         print("  " + k + " " + str(len(ys)) + "個: " + "、".join(ys))
     if dropped_on:
         print("「-」付きの音読みを外した字:", "".join(dropped_on))
+    if joyo is None:
+        print("常用漢字表にない読み: 外していない(--keep-non-joyo)")
+    else:
+        print("常用漢字表にないので入れなかった読み: {} 字、{} 件".format(len(not_joyo), sum(len(d) for _, d in not_joyo)))
+        for k, d in not_joyo:
+            print("  " + k + ": " + "、".join(d))
     print("学年を付けた字:", n_grade)
 
     if args.write:

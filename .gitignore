@@ -1,4 +1,6 @@
-# tools/add_kanjidic_grade.py が使うダウンロード(KANJIDIC2 と KanjiVG の SVG)。リポジトリには入れない
+# tools/ のスクリプトが使うダウンロード(KANJIDIC2、KanjiVG の SVG、JLPT のレベルの kanji-data)。リポジトリには入れない
 tools/data/
 kanjidic2.xml.gz
 kanjidic2.xml
+# Python が作るキャッシュ
+__pycache__/
