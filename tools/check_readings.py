@@ -196,7 +196,9 @@ def check_entry(e, kd, joyo=None):
                 walk(v)
         elif isinstance(x, str):
             texts.append(x)
-    walk({"on": e.get("on", []), "kun": e.get("kun", []), "yomi": e.get("yomi", "")})
+    readings = e.get("on", []) + e.get("kun", [])
+    walk([e.get("yomi", ""), [[r["yomi"], r.get("forms", "")] for r in readings],
+          [w["w"] for r in readings for w in r.get("words", [])]])  # 例の言葉の訳(en・es)には「.」「-」があってもよい
     for t in texts:
         if re.search(r"\bundefined\b|\bnull\b", t):
             found["format"].append("読みに undefined / null: " + t)
