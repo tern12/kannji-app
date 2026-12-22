@@ -8,15 +8,20 @@
 チェックすること:
     1. 元のデータと合っているか
        KANJIDIC2 から足した字(index.html の「小学N年生(KANJIDIC2 から…)」より下)の音読み・訓読みが、
-       KANJIDIC2 の ja_on / ja_kun(「-」付きの読みを除く)と同じか。足りない読み・余計な読みがないか。
+       KANJIDIC2 の ja_on / ja_kun(「-」付きの読みを除く)と合っているか。
+       足りない読み = KANJIDIC2 の読みのうち常用漢字表にあるもので、アプリにないもの
+       (アプリには常用漢字表にある読みだけを入れるため。表が読めないときは KANJIDIC2 の読み全部と比べる)。
+       余計な読み = アプリにあって、KANJIDIC2 にないもの。
     2. 書き方
        音読みはカタカナだけ、訓読みはひらがなだけ(送り仮名は [ ] で囲む)か。
        「.」「-」などの記号が残っていないか。
        送り仮名(赤くする部分 = [ ] の中)が、KANJIDIC2 の「.」より後ろと同じか。
        空の読み、同じ読みの重複、"undefined" "null" がないか。
     3. 常用漢字表
-       文化庁の常用漢字表(平成22年内閣告示)の音訓と比べて、表にない読みを一覧にする(消さない)。
-       表は文化庁の PDF を pdftotext で文字にして読む。pdftotext がないときは、このチェックだけ飛ばす。
+       文化庁の常用漢字表(平成22年内閣告示)の音訓と比べて、表にない読みを一覧にする(このスクリプトは消さない)。
+       KANJIDIC2 から足した字の、表にない読みは tools/remove_non_joyo_readings.py で消せる
+       (tools/add_kanjidic_grade.py は、はじめから表にある読みだけを入れる)。
+       表は tools/joyo.py で読む(文化庁の PDF を pdftotext で文字にする)。pdftotext がないときは、このチェックだけ飛ばす。
            https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/pdf/joyokanjihyo_20101130.pdf
     自分で作った字(KANJIDIC2 から足す前からある字)も同じチェックをするが、報告だけにする。
 
@@ -31,36 +36,18 @@ import argparse
 import gzip
 import json
 import re
-import shutil
-import subprocess
 import sys
-import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-JOYO_URL = "https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/pdf/joyokanjihyo_20101130.pdf"
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # 同じフォルダの joyo.py を使う
+from joyo import JOYO_URL, download, get_joyo, plain  # noqa: E402
 KANJIDIC_URL = "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
 KATAKANA = re.compile(r"^[ァ-ヶー]+$")
 HIRAGANA = re.compile(r"^[ぁ-ゖー]+$")
 KUN_FORM = re.compile(r"^[ぁ-ゖー]+(\[[ぁ-ゖー]+\])?$")  # ひらがな + 送り仮名([ ] の中)
-
-
-def download(url, dest):
-    """url を dest に保存する。Python で取れないとき(証明書の設定がない Windows の Python など)は curl で取る。"""
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "kanji-app-tools"})
-        with urllib.request.urlopen(req, timeout=120) as res:
-            dest.write_bytes(res.read())
-        return
-    except Exception as e:
-        first_error = e
-    r = subprocess.run(["curl", "-sSfL", "--max-time", "300", "-o", str(dest), url], capture_output=True, text=True)
-    if r.returncode != 0:
-        dest.unlink(missing_ok=True)
-        raise RuntimeError(str(first_error) + " / curl: " + r.stderr.strip())
 
 
 # ---------- index.html の KANJI を読む ----------
@@ -132,95 +119,42 @@ def load_kanjidic(path):
     return data
 
 
-def expected(info):
-    """KANJIDIC2 の読みを、アプリの書き方にしたもの(「-」付きは除く。「.」の後ろは送り仮名)。"""
+def expected(info, joyo_set=None):
+    """KANJIDIC2 の読みを、アプリの書き方にしたもの(「-」付きは除く。「.」の後ろは送り仮名)。
+    joyo_set を渡したときは、常用漢字表にある読みだけにする。"""
     def unique(xs):
         return list(dict.fromkeys(xs))
     on = unique([r for r in info["on"] if "-" not in r])
     kun = unique([(r.replace(".", "[", 1) + "]") if "." in r else r for r in info["kun"] if "-" not in r])
+    if joyo_set is not None:
+        on = [r for r in on if r in joyo_set]
+        kun = [r for r in kun if plain(r) in joyo_set]
     return on, kun
 
 
-# ---------- 常用漢字表 ----------
-def load_joyo(pdf, txt):
-    """常用漢字表の本表から {漢字: 音訓の集まり} を作る。うまく読めなければ (None, 理由)。"""
-    if not shutil.which("pdftotext"):
-        return None, "pdftotext が見つからない"
-    subprocess.run(["pdftotext", "-raw", "-enc", "UTF-8", str(pdf), str(txt)], check=True)
-    lines = txt.read_bytes().decode("utf-8", errors="replace").splitlines()
-    start = next((i for i, l in enumerate(lines) if l.replace("　", "").strip() == "本表"), None)
-    end = next((i for i, l in enumerate(lines) if start is not None and i > start and l.replace("　", "").strip() == "付表"), None)
-    if start is None:
-        return None, "PDF の中に「本表」が見つからない"
-    joyo, current = {}, None
-    kana = re.compile(r"^[ァ-ヶー]+$|^[ぁ-ゖー]+$")
-    one_kanji = r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0002ffff々〆ヶ]"
-
-    def readings_part(text):
-        """（旧字体）や、カッコなしで並んだ旧字体を外して、残りを空白で分ける。"""
-        text = re.sub(r"^(?:[（［][^）］]*[）］]\s*)+", "", text.strip())
-        tokens = text.replace("　", " ").split()
-        while tokens and re.fullmatch(one_kanji, tokens[0]):
-            tokens.pop(0)
-        return tokens
-
-    for line in lines[start + 1:end]:
-        # 𠮟(U+20B9F)は、常用漢字でただ1つ BMP の外の字で、pdftotext では文字化けする(\ufffd が並ぶ)。
-        # そのままだと読みが前の字にくっつくので、この字だと分かるようにする
-        line = re.sub("^\ufffd+(?=\\s)", "\U00020b9f", line)
-        s = line.strip()
-        if not s:
-            continue
-        if current and line[:1] in (" ", "　") and re.fullmatch(one_kanji, s):
-            continue  # 字下げした1字だけの行は、前の字の旧字体(例: 弁 の 瓣・辯)
-        m = re.match("^(" + one_kanji + r")(?:\s+(.*))?$", s)
-        tokens = readings_part(m.group(2) or "") if m else []
-        if m and (not tokens or kana.match(tokens[0])):
-            current = m.group(1)  # 新しい字(旧字体が次の行に続くこともある)
-            joyo.setdefault(current, set())
-            on_kanji_line = True
-        elif current:
-            tokens = readings_part(s)
-            on_kanji_line = False
-        else:
-            continue
-        # 読みの行は「読み 例…」の形。字の行は、例がなくてもよい(例: 朕)。
-        # 字の行でなく、読みだけの行は、ページの見出し(例: 「イ」)なので入れない
-        if tokens and kana.match(tokens[0]) and (len(tokens) >= 2 or on_kanji_line):
-            joyo[current].add(tokens[0])
-    count = len(joyo)
-    if not 2130 <= count <= 2140:  # 常用漢字は 2136 字
-        return None, "読めた字の数がおかしい({} 字)".format(count)
-    empty = [k for k, v in joyo.items() if not v]
-    if empty:
-        return None, "読みが読めなかった字がある(" + "".join(empty) + ")"
-    return joyo, None
-
-
-def plain(kun):
-    return kun.replace("[", "").replace("]", "")
-
-
 # ---------- チェック ----------
-def check_entry(e, kd):
+def check_entry(e, kd, joyo=None):
     """1字ぶんのチェック。{チェックの種類: [見つかったこと]} を返す。"""
     found = {"source": [], "format": [], "split": [], "same": []}
     on = [r["yomi"] for r in e.get("on", [])]
     kun = [r["yomi"] for r in e.get("kun", [])]
 
     # 1. 元のデータと合っているか
+    #    足りない読み: KANJIDIC2 の読みのうち、常用漢字表にあるもの(表が読めないときは全部)で、アプリにないもの
+    #    余計な読み: アプリにあって、KANJIDIC2 にない読み(表にない読みは、3 で見る)
     if e["k"] in kd:
-        exp_on, exp_kun = expected(kd[e["k"]])
+        all_on, all_kun = expected(kd[e["k"]])
+        exp_on, exp_kun = expected(kd[e["k"]], joyo.get(e["k"]) if joyo and e["k"] in joyo else None)
         miss_on = [r for r in exp_on if r not in on]
-        extra_on = [r for r in on if r not in exp_on]
+        extra_on = [r for r in on if r not in all_on]
         miss_kun = [r for r in exp_kun if r not in kun]
-        extra_kun = [r for r in kun if r not in exp_kun]
+        extra_kun = [r for r in kun if r not in all_kun]
         if miss_on:
-            found["source"].append("足りない音読み: " + "、".join(miss_on))
+            found["source"].append("足りない音読み(常用漢字表にある読み): " + "、".join(miss_on))
         if extra_on:
             found["source"].append("KANJIDIC2 にない音読み: " + "、".join(extra_on))
         if miss_kun:
-            found["source"].append("足りない訓読み: " + "、".join(miss_kun))
+            found["source"].append("足りない訓読み(常用漢字表にある読み): " + "、".join(miss_kun))
         if extra_kun:
             found["source"].append("KANJIDIC2 にない(または送り仮名の区切りが違う)訓読み: " + "、".join(extra_kun))
     else:
@@ -298,19 +232,11 @@ def main():
         download(KANJIDIC_URL, args.kanjidic)
     kanji, handmade = load_app(args.html)
     kd = load_kanjidic(args.kanjidic)
-
-    joyo, joyo_skip = None, None
-    try:
-        if not args.joyo_pdf.exists():
-            print("常用漢字表がないので取ってくる:", JOYO_URL)
-            download(JOYO_URL, args.joyo_pdf)
-        joyo, joyo_skip = load_joyo(args.joyo_pdf, args.joyo_pdf.with_suffix(".txt"))
-    except Exception as e:
-        joyo_skip = "常用漢字表を読めなかった(" + str(e) + ")"
+    joyo, joyo_skip = get_joyo(args.joyo_pdf)
 
     results = []
     for i, e in enumerate(kanji):
-        found = check_entry(e, kd)
+        found = check_entry(e, kd, joyo)
         not_joyo = []
         if joyo is not None:
             if e["k"] not in joyo:

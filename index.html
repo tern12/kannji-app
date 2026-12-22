@@ -478,6 +478,7 @@
 //
 //   例文は今は見本の3字(行・飲・病)だけ。ほかは 3.4 で入れる
 //   「小学1年生」から下の字は、tools/add_kanjidic_grade.py が KANJIDIC2 から作ったもの(手で直してよい)
+//   その字の読みは、常用漢字表(文化庁)にある読みだけ(tools/remove_non_joyo_readings.py・add_kanjidic_grade.py)
 // =====================================================
 const KANJI = [
   // ---------- 動詞 ----------
@@ -1000,10 +1001,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "まる[い]", forms: "円[い]" },
-      { yomi: "まる", forms: "円" },
-      { yomi: "まど", forms: "円" },
-      { yomi: "まど[か]", forms: "円[か]" },
-      { yomi: "まろ[やか]", forms: "円[やか]" },
     ],
     ex: [],
   },
@@ -1043,7 +1040,6 @@ const KANJI = [
       { yomi: "さ[げる]", forms: "下[げる]" },
       { yomi: "さ[がる]", forms: "下[がる]" },
       { yomi: "くだ[る]", forms: "下[る]" },
-      { yomi: "くだ[り]", forms: "下[り]" },
       { yomi: "くだ[す]", forms: "下[す]" },
       { yomi: "くだ[さる]", forms: "下[さる]" },
       { yomi: "お[ろす]", forms: "下[ろす]" },
@@ -1067,7 +1063,6 @@ const KANJI = [
     mean: { ja: "", en: "flower", es: "flor" },
     on: [
       { yomi: "カ", words: [] },
-      { yomi: "ケ", words: [] },
     ],
     kun: [
       { yomi: "はな", forms: "花" },
@@ -1075,27 +1070,22 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "貝", grade: 1, jlpt: 2, yomi: "かい・バイ",
+    k: "貝", grade: 1, jlpt: 2, yomi: "かい",
     mean: { ja: "", en: "shellfish", es: "concha" },
-    on: [
-      { yomi: "バイ", words: [] },
-    ],
+    on: [],
     kun: [
       { yomi: "かい", forms: "貝" },
     ],
     ex: [],
   },
   {
-    k: "気", grade: 1, jlpt: 5, yomi: "いき・キ",
+    k: "気", grade: 1, jlpt: 5, yomi: "キ",
     mean: { ja: "", en: "spirit; mind; air", es: "espíritu; mente" },
     on: [
       { yomi: "キ", words: [] },
       { yomi: "ケ", words: [] },
     ],
-    kun: [
-      { yomi: "いき", forms: "気" },
-      { yomi: "き", forms: "気" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -1128,7 +1118,6 @@ const KANJI = [
     on: [
       { yomi: "キン", words: [] },
       { yomi: "コン", words: [] },
-      { yomi: "ゴン", words: [] },
     ],
     kun: [
       { yomi: "かね", forms: "金" },
@@ -1157,12 +1146,8 @@ const KANJI = [
     kun: [
       { yomi: "そら", forms: "空" },
       { yomi: "あ[く]", forms: "空[く]" },
-      { yomi: "あ[き]", forms: "空[き]" },
       { yomi: "あ[ける]", forms: "空[ける]" },
       { yomi: "から", forms: "空" },
-      { yomi: "す[く]", forms: "空[く]" },
-      { yomi: "す[かす]", forms: "空[かす]" },
-      { yomi: "むな[しい]", forms: "空[しい]" },
     ],
     ex: [],
   },
@@ -1231,7 +1216,6 @@ const KANJI = [
     mean: { ja: "", en: "left", es: "izquierda" },
     on: [
       { yomi: "サ", words: [] },
-      { yomi: "シャ", words: [] },
     ],
     kun: [
       { yomi: "ひだり", forms: "左" },
@@ -1243,7 +1227,6 @@ const KANJI = [
     mean: { ja: "", en: "three", es: "tres; 3" },
     on: [
       { yomi: "サン", words: [] },
-      { yomi: "ゾウ", words: [] },
     ],
     kun: [
       { yomi: "み", forms: "三" },
@@ -1257,7 +1240,6 @@ const KANJI = [
     mean: { ja: "", en: "mountain", es: "montaña" },
     on: [
       { yomi: "サン", words: [] },
-      { yomi: "セン", words: [] },
     ],
     kun: [
       { yomi: "やま", forms: "山" },
@@ -1284,11 +1266,9 @@ const KANJI = [
     on: [
       { yomi: "シ", words: [] },
       { yomi: "ス", words: [] },
-      { yomi: "ツ", words: [] },
     ],
     kun: [
       { yomi: "こ", forms: "子" },
-      { yomi: "ね", forms: "子" },
     ],
     ex: [],
   },
@@ -1311,7 +1291,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "あざ", forms: "字" },
-      { yomi: "あざな", forms: "字" },
     ],
     ex: [],
   },
@@ -1355,7 +1334,6 @@ const KANJI = [
     mean: { ja: "", en: "hand", es: "mano" },
     on: [
       { yomi: "シュ", words: [] },
-      { yomi: "ズ", words: [] },
     ],
     kun: [
       { yomi: "て", forms: "手" },
@@ -1368,12 +1346,10 @@ const KANJI = [
     on: [
       { yomi: "ジュウ", words: [] },
       { yomi: "ジッ", words: [] },
-      { yomi: "ジュッ", words: [] },
     ],
     kun: [
       { yomi: "とお", forms: "十" },
       { yomi: "と", forms: "十" },
-      { yomi: "そ", forms: "十" },
     ],
     ex: [],
   },
@@ -1408,19 +1384,15 @@ const KANJI = [
     on: [
       { yomi: "ジョウ", words: [] },
       { yomi: "ショウ", words: [] },
-      { yomi: "シャン", words: [] },
     ],
     kun: [
       { yomi: "うえ", forms: "上" },
       { yomi: "かみ", forms: "上" },
       { yomi: "あ[げる]", forms: "上[げる]" },
       { yomi: "あ[がる]", forms: "上[がる]" },
-      { yomi: "あ[がり]", forms: "上[がり]" },
       { yomi: "のぼ[る]", forms: "上[る]" },
-      { yomi: "のぼ[り]", forms: "上[り]" },
       { yomi: "のぼ[せる]", forms: "上[せる]" },
       { yomi: "のぼ[す]", forms: "上[す]" },
-      { yomi: "たてまつ[る]", forms: "上[る]" },
     ],
     ex: [],
   },
@@ -1469,7 +1441,6 @@ const KANJI = [
       { yomi: "ただ[しい]", forms: "正[しい]" },
       { yomi: "ただ[す]", forms: "正[す]" },
       { yomi: "まさ", forms: "正" },
-      { yomi: "まさ[に]", forms: "正[に]" },
     ],
     ex: [],
   },
@@ -1486,17 +1457,12 @@ const KANJI = [
       { yomi: "い[ける]", forms: "生[ける]" },
       { yomi: "う[まれる]", forms: "生[まれる]" },
       { yomi: "うま[れる]", forms: "生[れる]" },
-      { yomi: "う[まれ]", forms: "生[まれ]" },
-      { yomi: "うまれ", forms: "生" },
       { yomi: "う[む]", forms: "生[む]" },
       { yomi: "お[う]", forms: "生[う]" },
       { yomi: "は[える]", forms: "生[える]" },
       { yomi: "は[やす]", forms: "生[やす]" },
       { yomi: "き", forms: "生" },
       { yomi: "なま", forms: "生" },
-      { yomi: "な[る]", forms: "生[る]" },
-      { yomi: "な[す]", forms: "生[す]" },
-      { yomi: "む[す]", forms: "生[す]" },
     ],
     ex: [],
   },
@@ -1549,7 +1515,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "さき", forms: "先" },
-      { yomi: "ま[ず]", forms: "先[ず]" },
     ],
     ex: [],
   },
@@ -1584,7 +1549,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "はや[い]", forms: "早[い]" },
-      { yomi: "はや", forms: "早" },
       { yomi: "はや[まる]", forms: "早[まる]" },
       { yomi: "はや[める]", forms: "早[める]" },
     ],
@@ -1647,7 +1611,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "おとこ", forms: "男" },
-      { yomi: "お", forms: "男" },
     ],
     ex: [],
   },
@@ -1670,8 +1633,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "なか", forms: "中" },
-      { yomi: "うち", forms: "中" },
-      { yomi: "あた[る]", forms: "中[る]" },
     ],
     ex: [],
   },
@@ -1680,7 +1641,6 @@ const KANJI = [
     mean: { ja: "", en: "insect; bug; temper", es: "insecto; bicho" },
     on: [
       { yomi: "チュウ", words: [] },
-      { yomi: "キ", words: [] },
     ],
     kun: [
       { yomi: "むし", forms: "虫" },
@@ -1699,13 +1659,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "天", grade: 1, jlpt: 5, yomi: "あまつ・テン",
+    k: "天", grade: 1, jlpt: 5, yomi: "あめ・テン",
     mean: { ja: "", en: "heavens; sky; imperial", es: "paraíso; cielo; imperial" },
     on: [
       { yomi: "テン", words: [] },
     ],
     kun: [
-      { yomi: "あまつ", forms: "天" },
       { yomi: "あめ", forms: "天" },
     ],
     ex: [],
@@ -1738,12 +1697,10 @@ const KANJI = [
     mean: { ja: "", en: "two; two radical (no. 7)", es: "dos; 2" },
     on: [
       { yomi: "ニ", words: [] },
-      { yomi: "ジ", words: [] },
     ],
     kun: [
       { yomi: "ふた", forms: "二" },
       { yomi: "ふた[つ]", forms: "二[つ]" },
-      { yomi: "ふたたび", forms: "二" },
     ],
     ex: [],
   },
@@ -1788,7 +1745,6 @@ const KANJI = [
     mean: { ja: "", en: "eight; eight radical (no. 12)", es: "ocho; 8" },
     on: [
       { yomi: "ハチ", words: [] },
-      { yomi: "ハツ", words: [] },
     ],
     kun: [
       { yomi: "や", forms: "八" },
@@ -1799,15 +1755,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "百", grade: 1, jlpt: 5, yomi: "もも・ヒャク",
+    k: "百", grade: 1, jlpt: 5, yomi: "ヒャク",
     mean: { ja: "", en: "hundred", es: "cien; muchos" },
     on: [
       { yomi: "ヒャク", words: [] },
-      { yomi: "ビャク", words: [] },
     ],
-    kun: [
-      { yomi: "もも", forms: "百" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -1819,7 +1772,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "ふみ", forms: "文" },
-      { yomi: "あや", forms: "文" },
     ],
     ex: [],
   },
@@ -1887,7 +1839,6 @@ const KANJI = [
     on: [
       { yomi: "リツ", words: [] },
       { yomi: "リュウ", words: [] },
-      { yomi: "リットル", words: [] },
     ],
     kun: [
       { yomi: "た[つ]", forms: "立[つ]" },
@@ -1901,7 +1852,6 @@ const KANJI = [
     on: [
       { yomi: "リョク", words: [] },
       { yomi: "リキ", words: [] },
-      { yomi: "リイ", words: [] },
     ],
     kun: [
       { yomi: "ちから", forms: "力" },
@@ -1924,7 +1874,6 @@ const KANJI = [
     mean: { ja: "", en: "six", es: "seis; 6" },
     on: [
       { yomi: "ロク", words: [] },
-      { yomi: "リク", words: [] },
     ],
     kun: [
       { yomi: "む", forms: "六" },
@@ -1955,7 +1904,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "は", forms: "羽" },
-      { yomi: "わ", forms: "羽" },
       { yomi: "はね", forms: "羽" },
     ],
     ex: [],
@@ -2012,7 +1960,6 @@ const KANJI = [
     mean: { ja: "", en: "summer", es: "verano" },
     on: [
       { yomi: "カ", words: [] },
-      { yomi: "ガ", words: [] },
       { yomi: "ゲ", words: [] },
     ],
     kun: [
@@ -2042,21 +1989,13 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "画", grade: 2, jlpt: 4, yomi: "えがく・ガ",
+    k: "画", grade: 2, jlpt: 4, yomi: "ガ",
     mean: { ja: "", en: "brush-stroke; picture", es: "dibujo; trazo; puntuar" },
     on: [
       { yomi: "ガ", words: [] },
       { yomi: "カク", words: [] },
-      { yomi: "エ", words: [] },
-      { yomi: "カイ", words: [] },
     ],
-    kun: [
-      { yomi: "えが[く]", forms: "画[く]" },
-      { yomi: "かく[する]", forms: "画[する]" },
-      { yomi: "かぎ[る]", forms: "画[る]" },
-      { yomi: "はかりごと", forms: "画" },
-      { yomi: "はか[る]", forms: "画[る]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -2068,8 +2007,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "あ[う]", forms: "会[う]" },
-      { yomi: "あ[わせる]", forms: "会[わせる]" },
-      { yomi: "あつ[まる]", forms: "会[まる]" },
     ],
     ex: [],
   },
@@ -2083,8 +2020,6 @@ const KANJI = [
     kun: [
       { yomi: "まわ[る]", forms: "回[る]" },
       { yomi: "まわ[す]", forms: "回[す]" },
-      { yomi: "もとお[る]", forms: "回[る]" },
-      { yomi: "か[える]", forms: "回[える]" },
     ],
     ex: [],
   },
@@ -2142,26 +2077,20 @@ const KANJI = [
     on: [
       { yomi: "ガク", words: [] },
       { yomi: "ラク", words: [] },
-      { yomi: "ゴウ", words: [] },
     ],
     kun: [
       { yomi: "たの[しい]", forms: "楽[しい]" },
       { yomi: "たの[しむ]", forms: "楽[しむ]" },
-      { yomi: "この[む]", forms: "楽[む]" },
     ],
     ex: [],
   },
   {
-    k: "活", grade: 2, jlpt: 3, yomi: "いきる・カツ",
+    k: "活", grade: 2, jlpt: 3, yomi: "カツ",
     mean: { ja: "", en: "lively; resuscitation; being helped", es: "vida; energía; actividad" },
     on: [
       { yomi: "カツ", words: [] },
     ],
-    kun: [
-      { yomi: "い[きる]", forms: "活[きる]" },
-      { yomi: "い[かす]", forms: "活[かす]" },
-      { yomi: "い[ける]", forms: "活[ける]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -2174,7 +2103,6 @@ const KANJI = [
     kun: [
       { yomi: "あいだ", forms: "間" },
       { yomi: "ま", forms: "間" },
-      { yomi: "あい", forms: "間" },
     ],
     ex: [],
   },
@@ -2222,8 +2150,6 @@ const KANJI = [
     kun: [
       { yomi: "かえ[る]", forms: "帰[る]" },
       { yomi: "かえ[す]", forms: "帰[す]" },
-      { yomi: "おく[る]", forms: "帰[る]" },
-      { yomi: "とつ[ぐ]", forms: "帰[ぐ]" },
     ],
     ex: [],
   },
@@ -2282,16 +2208,13 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "京", grade: 2, jlpt: 4, yomi: "みやこ・キョウ",
+    k: "京", grade: 2, jlpt: 4, yomi: "キョウ",
     mean: { ja: "", en: "capital; 10**16", es: "capital" },
     on: [
       { yomi: "キョウ", words: [] },
       { yomi: "ケイ", words: [] },
-      { yomi: "キン", words: [] },
     ],
-    kun: [
-      { yomi: "みやこ", forms: "京" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -2306,7 +2229,6 @@ const KANJI = [
       { yomi: "つよ[まる]", forms: "強[まる]" },
       { yomi: "つよ[める]", forms: "強[める]" },
       { yomi: "し[いる]", forms: "強[いる]" },
-      { yomi: "こわ[い]", forms: "強[い]" },
     ],
     ex: [],
   },
@@ -2327,7 +2249,6 @@ const KANJI = [
     mean: { ja: "", en: "near; early; akin", es: "cerca; cercano" },
     on: [
       { yomi: "キン", words: [] },
-      { yomi: "コン", words: [] },
     ],
     kun: [
       { yomi: "ちか[い]", forms: "近[い]" },
@@ -2356,7 +2277,6 @@ const KANJI = [
     kun: [
       { yomi: "かた", forms: "形" },
       { yomi: "かたち", forms: "形" },
-      { yomi: "なり", forms: "形" },
     ],
     ex: [],
   },
@@ -2431,14 +2351,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "午", grade: 2, jlpt: 5, yomi: "うま・ゴ",
+    k: "午", grade: 2, jlpt: 5, yomi: "ゴ",
     mean: { ja: "", en: "noon; sign of the horse; 11AM-1PM", es: "mediodía" },
     on: [
       { yomi: "ゴ", words: [] },
     ],
-    kun: [
-      { yomi: "うま", forms: "午" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -2484,7 +2402,6 @@ const KANJI = [
       { yomi: "ま[ぜる]", forms: "交[ぜる]" },
       { yomi: "か[わす]", forms: "交[わす]" },
       { yomi: "かわ[す]", forms: "交[す]" },
-      { yomi: "こもごも", forms: "交" },
     ],
     ex: [],
   },
@@ -2506,7 +2423,6 @@ const KANJI = [
     on: [
       { yomi: "コウ", words: [] },
       { yomi: "ク", words: [] },
-      { yomi: "グ", words: [] },
     ],
     kun: [],
     ex: [],
@@ -2534,7 +2450,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "かんが[える]", forms: "考[える]" },
-      { yomi: "かんが[え]", forms: "考[え]" },
     ],
     ex: [],
   },
@@ -2562,7 +2477,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "あ[う]", forms: "合[う]" },
-      { yomi: "あ[い]", forms: "合[い]" },
       { yomi: "あ[わす]", forms: "合[わす]" },
       { yomi: "あ[わせる]", forms: "合[わせる]" },
     ],
@@ -2587,7 +2501,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "くろ", forms: "黒" },
-      { yomi: "くろ[ずむ]", forms: "黒[ずむ]" },
       { yomi: "くろ[い]", forms: "黒[い]" },
     ],
     ex: [],
@@ -2636,19 +2549,16 @@ const KANJI = [
     ],
     kun: [
       { yomi: "つく[る]", forms: "作[る]" },
-      { yomi: "つく[り]", forms: "作[り]" },
     ],
     ex: [],
   },
   {
-    k: "算", grade: 2, jlpt: 2, yomi: "そろ・サン",
+    k: "算", grade: 2, jlpt: 2, yomi: "サン",
     mean: { ja: "", en: "calculate; divining; number", es: "cálculo; cómputo; expectativas" },
     on: [
       { yomi: "サン", words: [] },
     ],
-    kun: [
-      { yomi: "そろ", forms: "算" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -2659,7 +2569,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "あね", forms: "姉" },
-      { yomi: "はは", forms: "姉" },
     ],
     ex: [],
   },
@@ -2682,8 +2591,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "おも[う]", forms: "思[う]" },
-      { yomi: "おもえら[く]", forms: "思[く]" },
-      { yomi: "おぼ[す]", forms: "思[す]" },
     ],
     ex: [],
   },
@@ -2696,12 +2603,6 @@ const KANJI = [
     kun: [
       { yomi: "と[まる]", forms: "止[まる]" },
       { yomi: "と[める]", forms: "止[める]" },
-      { yomi: "とど[める]", forms: "止[める]" },
-      { yomi: "とど[め]", forms: "止[め]" },
-      { yomi: "とど[まる]", forms: "止[まる]" },
-      { yomi: "や[める]", forms: "止[める]" },
-      { yomi: "や[む]", forms: "止[む]" },
-      { yomi: "よ[す]", forms: "止[す]" },
     ],
     ex: [],
   },
@@ -2747,8 +2648,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "みずか[ら]", forms: "自[ら]" },
-      { yomi: "おの[ずから]", forms: "自[ずから]" },
-      { yomi: "おの[ずと]", forms: "自[ずと]" },
     ],
     ex: [],
   },
@@ -2807,7 +2706,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "あき", forms: "秋" },
-      { yomi: "とき", forms: "秋" },
     ],
     ex: [],
   },
@@ -2892,14 +2790,13 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "図", grade: 2, jlpt: 4, yomi: "え・ズ",
+    k: "図", grade: 2, jlpt: 4, yomi: "はかる・ズ",
     mean: { ja: "", en: "map; drawing; plan", es: "dibujo; ilustración; consulta" },
     on: [
       { yomi: "ズ", words: [] },
       { yomi: "ト", words: [] },
     ],
     kun: [
-      { yomi: "え", forms: "図" },
       { yomi: "はか[る]", forms: "図[る]" },
     ],
     ex: [],
@@ -2910,16 +2807,10 @@ const KANJI = [
     on: [
       { yomi: "スウ", words: [] },
       { yomi: "ス", words: [] },
-      { yomi: "サク", words: [] },
-      { yomi: "ソク", words: [] },
-      { yomi: "シュ", words: [] },
     ],
     kun: [
       { yomi: "かず", forms: "数" },
       { yomi: "かぞ[える]", forms: "数[える]" },
-      { yomi: "しばしば", forms: "数" },
-      { yomi: "せ[める]", forms: "数[める]" },
-      { yomi: "わずらわ[しい]", forms: "数[しい]" },
     ],
     ex: [],
   },
@@ -2943,7 +2834,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "は[れる]", forms: "晴[れる]" },
-      { yomi: "は[れ]", forms: "晴[れ]" },
       { yomi: "は[らす]", forms: "晴[らす]" },
     ],
     ex: [],
@@ -2966,7 +2856,6 @@ const KANJI = [
     on: [
       { yomi: "セイ", words: [] },
       { yomi: "サイ", words: [] },
-      { yomi: "ス", words: [] },
     ],
     kun: [
       { yomi: "にし", forms: "西" },
@@ -2982,9 +2871,7 @@ const KANJI = [
     ],
     kun: [
       { yomi: "き[る]", forms: "切[る]" },
-      { yomi: "き[り]", forms: "切[り]" },
       { yomi: "き[れる]", forms: "切[れる]" },
-      { yomi: "き[れ]", forms: "切[れ]" },
     ],
     ex: [],
   },
@@ -3000,14 +2887,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "線", grade: 2, jlpt: 2, yomi: "すじ・セン",
+    k: "線", grade: 2, jlpt: 2, yomi: "セン",
     mean: { ja: "", en: "line; track", es: "línea; cable; frontera" },
     on: [
       { yomi: "セン", words: [] },
     ],
-    kun: [
-      { yomi: "すじ", forms: "線" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -3063,8 +2948,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "おお[い]", forms: "多[い]" },
-      { yomi: "まさ[に]", forms: "多[に]" },
-      { yomi: "まさ[る]", forms: "多[る]" },
     ],
     ex: [],
   },
@@ -3090,22 +2973,17 @@ const KANJI = [
     ],
     kun: [
       { yomi: "からだ", forms: "体" },
-      { yomi: "かたち", forms: "体" },
     ],
     ex: [],
   },
   {
-    k: "台", grade: 2, jlpt: 4, yomi: "うてな・ダイ",
+    k: "台", grade: 2, jlpt: 4, yomi: "ダイ",
     mean: { ja: "", en: "pedestal; a stand; counter for machines and vehicles", es: "estante; banco; tribuna" },
     on: [
       { yomi: "ダイ", words: [] },
       { yomi: "タイ", words: [] },
     ],
-    kun: [
-      { yomi: "うてな", forms: "台" },
-      { yomi: "われ", forms: "台" },
-      { yomi: "つかさ", forms: "台" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -3116,7 +2994,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "たに", forms: "谷" },
-      { yomi: "きわ[まる]", forms: "谷[まる]" },
     ],
     ex: [],
   },
@@ -3128,7 +3005,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "し[る]", forms: "知[る]" },
-      { yomi: "し[らせる]", forms: "知[らせる]" },
     ],
     ex: [],
   },
@@ -3182,7 +3058,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "なが[い]", forms: "長[い]" },
-      { yomi: "おさ", forms: "長" },
     ],
     ex: [],
   },
@@ -3192,14 +3067,11 @@ const KANJI = [
     on: [
       { yomi: "チョク", words: [] },
       { yomi: "ジキ", words: [] },
-      { yomi: "ジカ", words: [] },
     ],
     kun: [
       { yomi: "ただ[ちに]", forms: "直[ちに]" },
       { yomi: "なお[す]", forms: "直[す]" },
       { yomi: "なお[る]", forms: "直[る]" },
-      { yomi: "なお[き]", forms: "直[き]" },
-      { yomi: "す[ぐ]", forms: "直[ぐ]" },
     ],
     ex: [],
   },
@@ -3212,9 +3084,7 @@ const KANJI = [
     ],
     kun: [
       { yomi: "とお[る]", forms: "通[る]" },
-      { yomi: "とお[り]", forms: "通[り]" },
       { yomi: "とお[す]", forms: "通[す]" },
-      { yomi: "とお[し]", forms: "通[し]" },
       { yomi: "かよ[う]", forms: "通[う]" },
     ],
     ex: [],
@@ -3233,20 +3103,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "点", grade: 2, jlpt: 3, yomi: "つける・テン",
+    k: "点", grade: 2, jlpt: 3, yomi: "テン",
     mean: { ja: "", en: "spot; point; mark", es: "punto; marca" },
     on: [
       { yomi: "テン", words: [] },
     ],
-    kun: [
-      { yomi: "つ[ける]", forms: "点[ける]" },
-      { yomi: "つ[く]", forms: "点[く]" },
-      { yomi: "た[てる]", forms: "点[てる]" },
-      { yomi: "さ[す]", forms: "点[す]" },
-      { yomi: "とぼ[す]", forms: "点[す]" },
-      { yomi: "とも[す]", forms: "点[す]" },
-      { yomi: "ぼち", forms: "点" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -3277,7 +3139,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "かたな", forms: "刀" },
-      { yomi: "そり", forms: "刀" },
     ],
     ex: [],
   },
@@ -3300,11 +3161,7 @@ const KANJI = [
     ],
     kun: [
       { yomi: "あ[たる]", forms: "当[たる]" },
-      { yomi: "あ[たり]", forms: "当[たり]" },
       { yomi: "あ[てる]", forms: "当[てる]" },
-      { yomi: "あ[て]", forms: "当[て]" },
-      { yomi: "まさ[に]", forms: "当[に]" },
-      { yomi: "まさ[にべし]", forms: "当[にべし]" },
     ],
     ex: [],
   },
@@ -3331,7 +3188,6 @@ const KANJI = [
     kun: [
       { yomi: "あたま", forms: "頭" },
       { yomi: "かしら", forms: "頭" },
-      { yomi: "かぶり", forms: "頭" },
     ],
     ex: [],
   },
@@ -3355,7 +3211,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "みち", forms: "道" },
-      { yomi: "いう", forms: "道" },
     ],
     ex: [],
   },
@@ -3384,14 +3239,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "肉", grade: 2, jlpt: 4, yomi: "しし・ニク",
+    k: "肉", grade: 2, jlpt: 4, yomi: "ニク",
     mean: { ja: "", en: "meat", es: "carne" },
     on: [
       { yomi: "ニク", words: [] },
     ],
-    kun: [
-      { yomi: "しし", forms: "肉" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -3399,10 +3252,6 @@ const KANJI = [
     mean: { ja: "", en: "horse", es: "caballo" },
     on: [
       { yomi: "バ", words: [] },
-      { yomi: "メ", words: [] },
-      { yomi: "マ", words: [] },
-      { yomi: "ボ", words: [] },
-      { yomi: "モ", words: [] },
     ],
     kun: [
       { yomi: "うま", forms: "馬" },
@@ -3433,14 +3282,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "番", grade: 2, jlpt: 3, yomi: "つがい・バン",
+    k: "番", grade: 2, jlpt: 3, yomi: "バン",
     mean: { ja: "", en: "turn; number in a series", es: "turno; orden; observar" },
     on: [
       { yomi: "バン", words: [] },
     ],
-    kun: [
-      { yomi: "つが[い]", forms: "番[い]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -3476,7 +3323,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "わ[ける]", forms: "分[ける]" },
-      { yomi: "わ[け]", forms: "分[け]" },
       { yomi: "わ[かれる]", forms: "分[かれる]" },
       { yomi: "わ[かる]", forms: "分[かる]" },
       { yomi: "わ[かつ]", forms: "分[かつ]" },
@@ -3502,11 +3348,9 @@ const KANJI = [
     on: [
       { yomi: "ベイ", words: [] },
       { yomi: "マイ", words: [] },
-      { yomi: "メエトル", words: [] },
     ],
     kun: [
       { yomi: "こめ", forms: "米" },
-      { yomi: "よね", forms: "米" },
     ],
     ex: [],
   },
@@ -3532,7 +3376,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "はは", forms: "母" },
-      { yomi: "も", forms: "母" },
     ],
     ex: [],
   },
@@ -3570,26 +3413,22 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "毎", grade: 2, jlpt: 5, yomi: "ごと・マイ",
+    k: "毎", grade: 2, jlpt: 5, yomi: "マイ",
     mean: { ja: "", en: "every", es: "siempre; cada; en ese momento" },
     on: [
       { yomi: "マイ", words: [] },
     ],
-    kun: [
-      { yomi: "ごと", forms: "毎" },
-    ],
+    kun: [],
     ex: [],
   },
   {
-    k: "万", grade: 2, jlpt: 5, yomi: "よろず・マン",
+    k: "万", grade: 2, jlpt: 5, yomi: "マン",
     mean: { ja: "", en: "ten thousand; 10,000", es: "diez mil; muchos" },
     on: [
       { yomi: "マン", words: [] },
       { yomi: "バン", words: [] },
     ],
-    kun: [
-      { yomi: "よろず", forms: "万" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -3598,7 +3437,6 @@ const KANJI = [
     on: [
       { yomi: "メイ", words: [] },
       { yomi: "ミョウ", words: [] },
-      { yomi: "ミン", words: [] },
     ],
     kun: [
       { yomi: "あ[かり]", forms: "明[かり]" },
@@ -3645,7 +3483,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "かど", forms: "門" },
-      { yomi: "と", forms: "門" },
     ],
     ex: [],
   },
@@ -3708,7 +3545,6 @@ const KANJI = [
     mean: { ja: "", en: "come; due; next", es: "venir; llegar; acercarse" },
     on: [
       { yomi: "ライ", words: [] },
-      { yomi: "タイ", words: [] },
     ],
     kun: [
       { yomi: "く[る]", forms: "来[る]" },
@@ -3716,20 +3552,16 @@ const KANJI = [
       { yomi: "きた[す]", forms: "来[す]" },
       { yomi: "き[たす]", forms: "来[たす]" },
       { yomi: "き[たる]", forms: "来[たる]" },
-      { yomi: "き", forms: "来" },
-      { yomi: "こ", forms: "来" },
     ],
     ex: [],
   },
   {
-    k: "理", grade: 2, jlpt: 4, yomi: "ことわり・リ",
+    k: "理", grade: 2, jlpt: 4, yomi: "リ",
     mean: { ja: "", en: "logic; arrangement; reason", es: "lógica; razón; preparar" },
     on: [
       { yomi: "リ", words: [] },
     ],
-    kun: [
-      { yomi: "ことわり", forms: "理" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -3765,12 +3597,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "わる[い]", forms: "悪[い]" },
-      { yomi: "あ[し]", forms: "悪[し]" },
-      { yomi: "にく[い]", forms: "悪[い]" },
-      { yomi: "ああ", forms: "悪" },
-      { yomi: "いずくに", forms: "悪" },
-      { yomi: "いずくんぞ", forms: "悪" },
-      { yomi: "にく[む]", forms: "悪[む]" },
     ],
     ex: [],
   },
@@ -3782,9 +3608,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "やす[い]", forms: "安[い]" },
-      { yomi: "やす[まる]", forms: "安[まる]" },
-      { yomi: "やす", forms: "安" },
-      { yomi: "やす[らか]", forms: "安[らか]" },
     ],
     ex: [],
   },
@@ -3796,8 +3619,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "くら[い]", forms: "暗[い]" },
-      { yomi: "くら[む]", forms: "暗[む]" },
-      { yomi: "くれ[る]", forms: "暗[る]" },
     ],
     ex: [],
   },
@@ -3822,16 +3643,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "医", grade: 3, jlpt: 4, yomi: "いやす・イ",
+    k: "医", grade: 3, jlpt: 4, yomi: "イ",
     mean: { ja: "", en: "doctor; medicine", es: "doctor; médico; medicina" },
     on: [
       { yomi: "イ", words: [] },
     ],
-    kun: [
-      { yomi: "い[やす]", forms: "医[やす]" },
-      { yomi: "い[する]", forms: "医[する]" },
-      { yomi: "くすし", forms: "医" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -3842,7 +3659,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "そだ[つ]", forms: "育[つ]" },
-      { yomi: "そだ[ち]", forms: "育[ち]" },
       { yomi: "そだ[てる]", forms: "育[てる]" },
       { yomi: "はぐく[む]", forms: "育[む]" },
     ],
@@ -3930,7 +3746,6 @@ const KANJI = [
       { yomi: "あたた[かい]", forms: "温[かい]" },
       { yomi: "あたた[まる]", forms: "温[まる]" },
       { yomi: "あたた[める]", forms: "温[める]" },
-      { yomi: "ぬく", forms: "温" },
     ],
     ex: [],
   },
@@ -3944,8 +3759,6 @@ const KANJI = [
     kun: [
       { yomi: "ば[ける]", forms: "化[ける]" },
       { yomi: "ば[かす]", forms: "化[かす]" },
-      { yomi: "ふ[ける]", forms: "化[ける]" },
-      { yomi: "け[する]", forms: "化[する]" },
     ],
     ex: [],
   },
@@ -3977,7 +3790,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "ひら[く]", forms: "開[く]" },
-      { yomi: "ひら[き]", forms: "開[き]" },
       { yomi: "ひら[ける]", forms: "開[ける]" },
       { yomi: "あ[く]", forms: "開[く]" },
       { yomi: "あ[ける]", forms: "開[ける]" },
@@ -3985,14 +3797,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "階", grade: 3, jlpt: 2, yomi: "きざはし・カイ",
+    k: "階", grade: 3, jlpt: 2, yomi: "カイ",
     mean: { ja: "", en: "storey; stair; counter for storeys of a building", es: "piso; nivel; grado" },
     on: [
       { yomi: "カイ", words: [] },
     ],
-    kun: [
-      { yomi: "きざはし", forms: "階" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -4032,7 +3842,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "やかた", forms: "館" },
-      { yomi: "たて", forms: "館" },
     ],
     ex: [],
   },
@@ -4068,7 +3877,6 @@ const KANJI = [
       { yomi: "お[こる]", forms: "起[こる]" },
       { yomi: "お[こす]", forms: "起[こす]" },
       { yomi: "おこ[す]", forms: "起[す]" },
-      { yomi: "た[つ]", forms: "起[つ]" },
     ],
     ex: [],
   },
@@ -4089,7 +3897,6 @@ const KANJI = [
       { yomi: "キュウ", words: [] },
       { yomi: "グウ", words: [] },
       { yomi: "ク", words: [] },
-      { yomi: "クウ", words: [] },
     ],
     kun: [
       { yomi: "みや", forms: "宮" },
@@ -4104,8 +3911,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "いそ[ぐ]", forms: "急[ぐ]" },
-      { yomi: "いそ[ぎ]", forms: "急[ぎ]" },
-      { yomi: "せ[く]", forms: "急[く]" },
     ],
     ex: [],
   },
@@ -4125,7 +3930,6 @@ const KANJI = [
     mean: { ja: "", en: "research; study", es: "estudio; investigación; profundización" },
     on: [
       { yomi: "キュウ", words: [] },
-      { yomi: "ク", words: [] },
     ],
     kun: [
       { yomi: "きわ[める]", forms: "究[める]" },
@@ -4177,14 +3981,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "局", grade: 3, jlpt: 3, yomi: "つぼね・キョク",
+    k: "局", grade: 3, jlpt: 3, yomi: "キョク",
     mean: { ja: "", en: "bureau; board; office", es: "oficina; departamento" },
     on: [
       { yomi: "キョク", words: [] },
     ],
-    kun: [
-      { yomi: "つぼね", forms: "局" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -4196,19 +3998,16 @@ const KANJI = [
     kun: [
       { yomi: "ま[がる]", forms: "曲[がる]" },
       { yomi: "ま[げる]", forms: "曲[げる]" },
-      { yomi: "くま", forms: "曲" },
     ],
     ex: [],
   },
   {
-    k: "銀", grade: 3, jlpt: 4, yomi: "しろがね・ギン",
+    k: "銀", grade: 3, jlpt: 4, yomi: "ギン",
     mean: { ja: "", en: "silver", es: "plata" },
     on: [
       { yomi: "ギン", words: [] },
     ],
-    kun: [
-      { yomi: "しろがね", forms: "銀" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -4216,8 +4015,6 @@ const KANJI = [
     mean: { ja: "", en: "ward; district", es: "barrio; distrito; sección" },
     on: [
       { yomi: "ク", words: [] },
-      { yomi: "オウ", words: [] },
-      { yomi: "コウ", words: [] },
     ],
     kun: [],
     ex: [],
@@ -4238,15 +4035,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "具", grade: 3, jlpt: 3, yomi: "そなえる・グ",
+    k: "具", grade: 3, jlpt: 3, yomi: "グ",
     mean: { ja: "", en: "tool; utensil; means", es: "herramienta; utensilio; ingredientes" },
     on: [
       { yomi: "グ", words: [] },
     ],
-    kun: [
-      { yomi: "そな[える]", forms: "具[える]" },
-      { yomi: "つぶさ[に]", forms: "具[に]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -4269,7 +4063,6 @@ const KANJI = [
     kun: [
       { yomi: "かか[る]", forms: "係[る]" },
       { yomi: "かかり", forms: "係" },
-      { yomi: "かか[わる]", forms: "係[わる]" },
     ],
     ex: [],
   },
@@ -4282,7 +4075,6 @@ const KANJI = [
     kun: [
       { yomi: "き[める]", forms: "決[める]" },
       { yomi: "き[まる]", forms: "決[まる]" },
-      { yomi: "さ[く]", forms: "決[く]" },
     ],
     ex: [],
   },
@@ -4309,26 +4101,22 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "県", grade: 3, jlpt: 2, yomi: "かける・ケン",
+    k: "県", grade: 3, jlpt: 2, yomi: "ケン",
     mean: { ja: "", en: "prefecture", es: "prefectura" },
     on: [
       { yomi: "ケン", words: [] },
     ],
-    kun: [
-      { yomi: "か[ける]", forms: "県[ける]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
-    k: "庫", grade: 3, jlpt: 2, yomi: "くら・コ",
+    k: "庫", grade: 3, jlpt: 2, yomi: "コ",
     mean: { ja: "", en: "warehouse; storehouse", es: "almacén; bodega" },
     on: [
       { yomi: "コ", words: [] },
       { yomi: "ク", words: [] },
     ],
-    kun: [
-      { yomi: "くら", forms: "庫" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -4350,13 +4138,9 @@ const KANJI = [
     ],
     kun: [
       { yomi: "む[く]", forms: "向[く]" },
-      { yomi: "む[い]", forms: "向[い]" },
       { yomi: "む[ける]", forms: "向[ける]" },
       { yomi: "む[かう]", forms: "向[かう]" },
-      { yomi: "む[かい]", forms: "向[かい]" },
       { yomi: "む[こう]", forms: "向[こう]" },
-      { yomi: "むこ", forms: "向" },
-      { yomi: "むか[い]", forms: "向[い]" },
     ],
     ex: [],
   },
@@ -4385,15 +4169,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "号", grade: 3, jlpt: 3, yomi: "さけぶ・ゴウ",
+    k: "号", grade: 3, jlpt: 3, yomi: "ゴウ",
     mean: { ja: "", en: "nickname; number; item", es: "número" },
     on: [
       { yomi: "ゴウ", words: [] },
     ],
-    kun: [
-      { yomi: "さけ[ぶ]", forms: "号[ぶ]" },
-      { yomi: "よびな", forms: "号" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -4432,11 +4213,9 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "皿", grade: 3, jlpt: 2, yomi: "さら・ベイ",
+    k: "皿", grade: 3, jlpt: 2, yomi: "さら",
     mean: { ja: "", en: "dish; a helping; plate", es: "plato" },
-    on: [
-      { yomi: "ベイ", words: [] },
-    ],
+    on: [],
     kun: [
       { yomi: "さら", forms: "皿" },
     ],
@@ -4462,7 +4241,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "つか[う]", forms: "使[う]" },
-      { yomi: "つか[い]", forms: "使[い]" },
     ],
     ex: [],
   },
@@ -4502,27 +4280,22 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "詩", grade: 3, jlpt: 1, yomi: "うた・シ",
+    k: "詩", grade: 3, jlpt: 1, yomi: "シ",
     mean: { ja: "", en: "poem; poetry", es: "poema; poesía" },
     on: [
       { yomi: "シ", words: [] },
     ],
-    kun: [
-      { yomi: "うた", forms: "詩" },
-    ],
+    kun: [],
     ex: [],
   },
   {
-    k: "歯", grade: 3, jlpt: 3, yomi: "よわい・シ",
+    k: "歯", grade: 3, jlpt: 3, yomi: "は・シ",
     mean: { ja: "", en: "tooth; cog", es: "diente; diente de engranaje" },
     on: [
       { yomi: "シ", words: [] },
     ],
     kun: [
-      { yomi: "よわい", forms: "歯" },
       { yomi: "は", forms: "歯" },
-      { yomi: "よわ[い]", forms: "歯[い]" },
-      { yomi: "よわい[する]", forms: "歯[する]" },
     ],
     ex: [],
   },
@@ -4535,8 +4308,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "こと", forms: "事" },
-      { yomi: "つか[う]", forms: "事[う]" },
-      { yomi: "つか[える]", forms: "事[える]" },
     ],
     ex: [],
   },
@@ -4548,7 +4319,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "も[つ]", forms: "持[つ]" },
-      { yomi: "も[てる]", forms: "持[てる]" },
     ],
     ex: [],
   },
@@ -4579,14 +4349,10 @@ const KANJI = [
     mean: { ja: "", en: "reality; truth; seed", es: "realidad; verdad; fruta" },
     on: [
       { yomi: "ジツ", words: [] },
-      { yomi: "シツ", words: [] },
     ],
     kun: [
       { yomi: "み", forms: "実" },
       { yomi: "みの[る]", forms: "実[る]" },
-      { yomi: "まこと", forms: "実" },
-      { yomi: "みの", forms: "実" },
-      { yomi: "みち[る]", forms: "実[る]" },
     ],
     ex: [],
   },
@@ -4595,12 +4361,10 @@ const KANJI = [
     mean: { ja: "", en: "copy; be photographed; describe", es: "copiar; imitar; fotografiar" },
     on: [
       { yomi: "シャ", words: [] },
-      { yomi: "ジャ", words: [] },
     ],
     kun: [
       { yomi: "うつ[す]", forms: "写[す]" },
       { yomi: "うつ[る]", forms: "写[る]" },
-      { yomi: "うつ[し]", forms: "写[し]" },
     ],
     ex: [],
   },
@@ -4621,12 +4385,10 @@ const KANJI = [
     on: [
       { yomi: "シュ", words: [] },
       { yomi: "ス", words: [] },
-      { yomi: "シュウ", words: [] },
     ],
     kun: [
       { yomi: "ぬし", forms: "主" },
       { yomi: "おも", forms: "主" },
-      { yomi: "あるじ", forms: "主" },
     ],
     ex: [],
   },
@@ -4638,8 +4400,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "と[る]", forms: "取[る]" },
-      { yomi: "と[り]", forms: "取[り]" },
-      { yomi: "とり", forms: "取" },
     ],
     ex: [],
   },
@@ -4652,9 +4412,7 @@ const KANJI = [
     ],
     kun: [
       { yomi: "まも[る]", forms: "守[る]" },
-      { yomi: "まも[り]", forms: "守[り]" },
       { yomi: "もり", forms: "守" },
-      { yomi: "かみ", forms: "守" },
     ],
     ex: [],
   },
@@ -4686,7 +4444,6 @@ const KANJI = [
     mean: { ja: "", en: "state; province", es: "estado; provincia; banco de arena" },
     on: [
       { yomi: "シュウ", words: [] },
-      { yomi: "ス", words: [] },
     ],
     kun: [
       { yomi: "す", forms: "州" },
@@ -4715,8 +4472,6 @@ const KANJI = [
       { yomi: "お[わる]", forms: "終[わる]" },
       { yomi: "おわ[る]", forms: "終[る]" },
       { yomi: "お[える]", forms: "終[える]" },
-      { yomi: "つい", forms: "終" },
-      { yomi: "つい[に]", forms: "終[に]" },
     ],
     ex: [],
   },
@@ -4725,11 +4480,9 @@ const KANJI = [
     mean: { ja: "", en: "learn", es: "aprender; estudiar" },
     on: [
       { yomi: "シュウ", words: [] },
-      { yomi: "ジュ", words: [] },
     ],
     kun: [
       { yomi: "なら[う]", forms: "習[う]" },
-      { yomi: "なら[い]", forms: "習[い]" },
     ],
     ex: [],
   },
@@ -4756,11 +4509,8 @@ const KANJI = [
     kun: [
       { yomi: "え", forms: "重" },
       { yomi: "おも[い]", forms: "重[い]" },
-      { yomi: "おも[り]", forms: "重[り]" },
-      { yomi: "おも[なう]", forms: "重[なう]" },
       { yomi: "かさ[ねる]", forms: "重[ねる]" },
       { yomi: "かさ[なる]", forms: "重[なる]" },
-      { yomi: "おも", forms: "重" },
     ],
     ex: [],
   },
@@ -4785,8 +4535,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "ところ", forms: "所" },
-      { yomi: "どころ", forms: "所" },
-      { yomi: "とこ", forms: "所" },
     ],
     ex: [],
   },
@@ -4810,7 +4558,6 @@ const KANJI = [
     kun: [
       { yomi: "たす[ける]", forms: "助[ける]" },
       { yomi: "たす[かる]", forms: "助[かる]" },
-      { yomi: "す[ける]", forms: "助[ける]" },
       { yomi: "すけ", forms: "助" },
     ],
     ex: [],
@@ -4824,7 +4571,6 @@ const KANJI = [
     kun: [
       { yomi: "か[つ]", forms: "勝[つ]" },
       { yomi: "まさ[る]", forms: "勝[る]" },
-      { yomi: "すぐ[れる]", forms: "勝[れる]" },
       { yomi: "かつ", forms: "勝" },
     ],
     ex: [],
@@ -4875,7 +4621,6 @@ const KANJI = [
     mean: { ja: "", en: "ride; power; multiplication", es: "montar; subir a; montarse" },
     on: [
       { yomi: "ジョウ", words: [] },
-      { yomi: "ショウ", words: [] },
     ],
     kun: [
       { yomi: "の[る]", forms: "乗[る]" },
@@ -4916,7 +4661,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "もう[す]", forms: "申[す]" },
-      { yomi: "さる", forms: "申" },
     ],
     ex: [],
   },
@@ -4928,7 +4672,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "ま", forms: "真" },
-      { yomi: "まこと", forms: "真" },
     ],
     ex: [],
   },
@@ -4973,7 +4716,6 @@ const KANJI = [
     on: [
       { yomi: "セイ", words: [] },
       { yomi: "セ", words: [] },
-      { yomi: "ソウ", words: [] },
     ],
     kun: [
       { yomi: "よ", forms: "世" },
@@ -5017,15 +4759,13 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "想", grade: 3, jlpt: 3, yomi: "おもう・ソウ",
+    k: "想", grade: 3, jlpt: 3, yomi: "ソウ",
     mean: { ja: "", en: "idea; thought; conception", es: "concepto; idea; pensamiento" },
     on: [
       { yomi: "ソウ", words: [] },
       { yomi: "ソ", words: [] },
     ],
-    kun: [
-      { yomi: "おも[う]", forms: "想[う]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -5089,29 +4829,20 @@ const KANJI = [
     mean: { ja: "", en: "strike; hit; knock", es: "golpear; pegar" },
     on: [
       { yomi: "ダ", words: [] },
-      { yomi: "ダース", words: [] },
     ],
     kun: [
       { yomi: "う[つ]", forms: "打[つ]" },
-      { yomi: "ぶ[つ]", forms: "打[つ]" },
     ],
     ex: [],
   },
   {
-    k: "対", grade: 3, jlpt: 3, yomi: "あいて・タイ",
+    k: "対", grade: 3, jlpt: 3, yomi: "タイ",
     mean: { ja: "", en: "vis-a-vis; opposite; even", es: "opuesto; contrario; por serie" },
     on: [
       { yomi: "タイ", words: [] },
       { yomi: "ツイ", words: [] },
     ],
-    kun: [
-      { yomi: "あいて", forms: "対" },
-      { yomi: "こた[える]", forms: "対[える]" },
-      { yomi: "そろ[い]", forms: "対[い]" },
-      { yomi: "つれあ[い]", forms: "対[い]" },
-      { yomi: "なら[ぶ]", forms: "対[ぶ]" },
-      { yomi: "むか[う]", forms: "対[う]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -5135,8 +4866,6 @@ const KANJI = [
     kun: [
       { yomi: "か[わる]", forms: "代[わる]" },
       { yomi: "かわ[る]", forms: "代[る]" },
-      { yomi: "かわ[り]", forms: "代[り]" },
-      { yomi: "か[わり]", forms: "代[わり]" },
       { yomi: "か[える]", forms: "代[える]" },
       { yomi: "よ", forms: "代" },
       { yomi: "しろ", forms: "代" },
@@ -5148,7 +4877,6 @@ const KANJI = [
     mean: { ja: "", en: "No.; residence", es: "número; prefijo ordinal; examen" },
     on: [
       { yomi: "ダイ", words: [] },
-      { yomi: "テイ", words: [] },
     ],
     kun: [],
     ex: [],
@@ -5227,35 +4955,26 @@ const KANJI = [
     ],
     kun: [
       { yomi: "そそ[ぐ]", forms: "注[ぐ]" },
-      { yomi: "さ[す]", forms: "注[す]" },
-      { yomi: "つ[ぐ]", forms: "注[ぐ]" },
     ],
     ex: [],
   },
   {
-    k: "丁", grade: 3, jlpt: 1, yomi: "ひのと・チョウ",
+    k: "丁", grade: 3, jlpt: 1, yomi: "チョウ",
     mean: { ja: "", en: "street; ward; town", es: "barrio; distrito; hoja" },
     on: [
       { yomi: "チョウ", words: [] },
       { yomi: "テイ", words: [] },
-      { yomi: "チン", words: [] },
-      { yomi: "トウ", words: [] },
-      { yomi: "チ", words: [] },
     ],
-    kun: [
-      { yomi: "ひのと", forms: "丁" },
-    ],
+    kun: [],
     ex: [],
   },
   {
-    k: "帳", grade: 3, jlpt: 1, yomi: "とばり・チョウ",
+    k: "帳", grade: 3, jlpt: 1, yomi: "チョウ",
     mean: { ja: "", en: "notebook; account book; album", es: "registro; libro de cuentas" },
     on: [
       { yomi: "チョウ", words: [] },
     ],
-    kun: [
-      { yomi: "とばり", forms: "帳" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -5266,7 +4985,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "しら[べる]", forms: "調[べる]" },
-      { yomi: "しら[べ]", forms: "調[べ]" },
       { yomi: "ととの[う]", forms: "調[う]" },
       { yomi: "ととの[える]", forms: "調[える]" },
     ],
@@ -5320,14 +5038,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "鉄", grade: 3, jlpt: 2, yomi: "くろがね・テツ",
+    k: "鉄", grade: 3, jlpt: 2, yomi: "テツ",
     mean: { ja: "", en: "iron", es: "hierro; acero" },
     on: [
       { yomi: "テツ", words: [] },
     ],
-    kun: [
-      { yomi: "くろがね", forms: "鉄" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -5341,10 +5057,6 @@ const KANJI = [
       { yomi: "ころ[げる]", forms: "転[げる]" },
       { yomi: "ころ[がす]", forms: "転[がす]" },
       { yomi: "ころ[ぶ]", forms: "転[ぶ]" },
-      { yomi: "まろ[ぶ]", forms: "転[ぶ]" },
-      { yomi: "うたた", forms: "転" },
-      { yomi: "うつ[る]", forms: "転[る]" },
-      { yomi: "くる[めく]", forms: "転[めく]" },
     ],
     ex: [],
   },
@@ -5354,13 +5066,9 @@ const KANJI = [
     on: [
       { yomi: "トウ", words: [] },
       { yomi: "ト", words: [] },
-      { yomi: "ドウ", words: [] },
-      { yomi: "ショウ", words: [] },
-      { yomi: "チョウ", words: [] },
     ],
     kun: [
       { yomi: "のぼ[る]", forms: "登[る]" },
-      { yomi: "あ[がる]", forms: "登[がる]" },
     ],
     ex: [],
   },
@@ -5430,7 +5138,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "ひと[しい]", forms: "等[しい]" },
-      { yomi: "など", forms: "等" },
     ],
     ex: [],
   },
@@ -5498,11 +5205,9 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "箱", grade: 3, jlpt: 3, yomi: "はこ・ソウ",
+    k: "箱", grade: 3, jlpt: 3, yomi: "はこ",
     mean: { ja: "", en: "box; chest; case", es: "caja; cofre" },
-    on: [
-      { yomi: "ソウ", words: [] },
-    ],
+    on: [],
     kun: [
       { yomi: "はこ", forms: "箱" },
     ],
@@ -5519,19 +5224,13 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "発", grade: 3, jlpt: 4, yomi: "たつ・ハツ",
+    k: "発", grade: 3, jlpt: 4, yomi: "ハツ",
     mean: { ja: "", en: "departure; discharge; publish", es: "abrir; exponer; suceder" },
     on: [
       { yomi: "ハツ", words: [] },
       { yomi: "ホツ", words: [] },
     ],
-    kun: [
-      { yomi: "た[つ]", forms: "発[つ]" },
-      { yomi: "あば[く]", forms: "発[く]" },
-      { yomi: "おこ[る]", forms: "発[る]" },
-      { yomi: "つか[わす]", forms: "発[わす]" },
-      { yomi: "はな[つ]", forms: "発[つ]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -5541,13 +5240,10 @@ const KANJI = [
       { yomi: "ハン", words: [] },
       { yomi: "ホン", words: [] },
       { yomi: "タン", words: [] },
-      { yomi: "ホ", words: [] },
     ],
     kun: [
       { yomi: "そ[る]", forms: "反[る]" },
       { yomi: "そ[らす]", forms: "反[らす]" },
-      { yomi: "かえ[す]", forms: "反[す]" },
-      { yomi: "かえ[る]", forms: "反[る]" },
     ],
     ex: [],
   },
@@ -5591,7 +5287,6 @@ const KANJI = [
     mean: { ja: "", en: "beauty; beautiful", es: "belleza; bello" },
     on: [
       { yomi: "ビ", words: [] },
-      { yomi: "ミ", words: [] },
     ],
     kun: [
       { yomi: "うつく[しい]", forms: "美[しい]" },
@@ -5629,7 +5324,6 @@ const KANJI = [
     kun: [
       { yomi: "こおり", forms: "氷" },
       { yomi: "ひ", forms: "氷" },
-      { yomi: "こお[る]", forms: "氷[る]" },
     ],
     ex: [],
   },
@@ -5661,7 +5355,6 @@ const KANJI = [
     mean: { ja: "", en: "goods; refinement; dignity", es: "producto; artículo; bienes" },
     on: [
       { yomi: "ヒン", words: [] },
-      { yomi: "ホン", words: [] },
     ],
     kun: [
       { yomi: "しな", forms: "品" },
@@ -5726,11 +5419,9 @@ const KANJI = [
     on: [
       { yomi: "ヘイ", words: [] },
       { yomi: "ビョウ", words: [] },
-      { yomi: "ヒョウ", words: [] },
     ],
     kun: [
       { yomi: "たい[ら]", forms: "平[ら]" },
-      { yomi: "たい[らげる]", forms: "平[らげる]" },
       { yomi: "ひら", forms: "平" },
     ],
     ex: [],
@@ -5748,14 +5439,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "勉", grade: 3, jlpt: 4, yomi: "つとめる・ベン",
+    k: "勉", grade: 3, jlpt: 4, yomi: "ベン",
     mean: { ja: "", en: "exertion; endeavour; encourage", es: "esforzarse; ejercitarse" },
     on: [
       { yomi: "ベン", words: [] },
     ],
-    kun: [
-      { yomi: "つと[める]", forms: "勉[める]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -5768,7 +5457,6 @@ const KANJI = [
       { yomi: "はな[す]", forms: "放[す]" },
       { yomi: "はな[つ]", forms: "放[つ]" },
       { yomi: "はな[れる]", forms: "放[れる]" },
-      { yomi: "こ[く]", forms: "放[く]" },
       { yomi: "ほう[る]", forms: "放[る]" },
     ],
     ex: [],
@@ -5802,7 +5490,6 @@ const KANJI = [
     mean: { ja: "", en: "mask; face; features", es: "cara; semblante; superficie" },
     on: [
       { yomi: "メン", words: [] },
-      { yomi: "ベン", words: [] },
     ],
     kun: [
       { yomi: "おも", forms: "面" },
@@ -5839,7 +5526,6 @@ const KANJI = [
     mean: { ja: "", en: "oil; fat", es: "aceite; grasa" },
     on: [
       { yomi: "ユ", words: [] },
-      { yomi: "ユウ", words: [] },
     ],
     kun: [
       { yomi: "あぶら", forms: "油" },
@@ -5868,20 +5554,16 @@ const KANJI = [
     ],
     kun: [
       { yomi: "よし", forms: "由" },
-      { yomi: "よ[る]", forms: "由[る]" },
     ],
     ex: [],
   },
   {
-    k: "予", grade: 3, jlpt: 3, yomi: "あらかじめ・ヨ",
+    k: "予", grade: 3, jlpt: 3, yomi: "ヨ",
     mean: { ja: "", en: "beforehand; previous; myself", es: "de antemano; previo" },
     on: [
       { yomi: "ヨ", words: [] },
-      { yomi: "シャ", words: [] },
     ],
-    kun: [
-      { yomi: "あらかじ[め]", forms: "予[め]" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -5889,11 +5571,9 @@ const KANJI = [
     mean: { ja: "", en: "Esq.; way; manner", es: "forma; manera; situación" },
     on: [
       { yomi: "ヨウ", words: [] },
-      { yomi: "ショウ", words: [] },
     ],
     kun: [
       { yomi: "さま", forms: "様" },
-      { yomi: "さん", forms: "様" },
     ],
     ex: [],
   },
@@ -5929,14 +5609,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "陽", grade: 3, jlpt: 3, yomi: "ひ・ヨウ",
+    k: "陽", grade: 3, jlpt: 3, yomi: "ヨウ",
     mean: { ja: "", en: "sunshine; yang principle; positive", es: "positivo; masculino" },
     on: [
       { yomi: "ヨウ", words: [] },
     ],
-    kun: [
-      { yomi: "ひ", forms: "陽" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -5947,7 +5625,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "お[ちる]", forms: "落[ちる]" },
-      { yomi: "お[ち]", forms: "落[ち]" },
       { yomi: "お[とす]", forms: "落[とす]" },
     ],
     ex: [],
@@ -5961,7 +5638,6 @@ const KANJI = [
     ],
     kun: [
       { yomi: "なが[れる]", forms: "流[れる]" },
-      { yomi: "なが[れ]", forms: "流[れ]" },
       { yomi: "なが[す]", forms: "流[す]" },
     ],
     ex: [],
@@ -5978,15 +5654,12 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "両", grade: 3, jlpt: 3, yomi: "てる・リョウ",
+    k: "両", grade: 3, jlpt: 3, yomi: "リョウ",
     mean: { ja: "", en: "both; old Japanese coin; counter for carriages (e.g., in a train)", es: "ambos; contador de vehículos" },
     on: [
       { yomi: "リョウ", words: [] },
     ],
-    kun: [
-      { yomi: "てる", forms: "両" },
-      { yomi: "ふたつ", forms: "両" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -6016,7 +5689,6 @@ const KANJI = [
     mean: { ja: "", en: "file; row; rank", es: "fila; línea; hilera" },
     on: [
       { yomi: "レツ", words: [] },
-      { yomi: "レ", words: [] },
     ],
     kun: [],
     ex: [],
@@ -6029,20 +5701,16 @@ const KANJI = [
     ],
     kun: [
       { yomi: "ね[る]", forms: "練[る]" },
-      { yomi: "ね[り]", forms: "練[り]" },
     ],
     ex: [],
   },
   {
-    k: "路", grade: 3, jlpt: 3, yomi: "みち・ロ",
+    k: "路", grade: 3, jlpt: 3, yomi: "ロ",
     mean: { ja: "", en: "path; route; road", es: "camino; ruta; carretera" },
     on: [
       { yomi: "ロ", words: [] },
-      { yomi: "ル", words: [] },
     ],
-    kun: [
-      { yomi: "みち", forms: "路" },
-    ],
+    kun: [],
     ex: [],
   },
   {
@@ -6051,14 +5719,12 @@ const KANJI = [
     on: [
       { yomi: "ワ", words: [] },
       { yomi: "オ", words: [] },
-      { yomi: "カ", words: [] },
     ],
     kun: [
       { yomi: "やわ[らぐ]", forms: "和[らぐ]" },
       { yomi: "やわ[らげる]", forms: "和[らげる]" },
       { yomi: "なご[む]", forms: "和[む]" },
       { yomi: "なご[やか]", forms: "和[やか]" },
-      { yomi: "あ[える]", forms: "和[える]" },
     ],
     ex: [],
   },
