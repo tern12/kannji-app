@@ -187,6 +187,9 @@
 
   .controls { display: flex; gap: 8px; justify-content: center; margin: 12px 0 8px; }
   .controls button { min-width: 120px; padding: 10px 14px; border: 1px solid #999; background: none; border-radius: 8px; }
+  #write-controls { flex-wrap: wrap; }
+  #write-controls .check-toggle { flex: 1 1 100%; justify-content: center; }  /* 「見本を隠す」はボタンの下の行に */
+  #peek-btn.on { border-color: #333; box-shadow: inset 0 0 0 1px #333; }   /* 見本を見ている間(濃いベタにはしない) */
   #start-btn { background: #333; border-color: #333; color: #fff; } /* 濃いベタは「スタート(もう一度)」と、ポップアップの「保存」「はい」だけ */
 
   /* 書き終わったら出る「次はこれ」 */
@@ -355,8 +358,11 @@
   </div>
   <!-- 書くのときのボタン -->
   <div class="controls hidden" id="write-controls">
-    <button id="model-btn"></button>
+    <!-- 「見本を見る」は「見本を隠す」がオンのときだけ。押すと見本が出て、もう一度押すと隠れる -->
+    <button id="peek-btn" class="hidden" aria-pressed="false"></button>
     <button id="clear-btn"></button>
+    <!-- 「見本を隠す」: オンにすると、書く欄の薄い灰色の見本が消える(次に開いたときも覚えておく) -->
+    <label class="check-toggle"><input type="checkbox" id="hide-guide"><span id="hide-guide-label"></span></label>
   </div>
   <!-- 書き終わったら出る: 次はこれ(関連する字を3つ) -->
   <div class="related hidden" id="related">
@@ -1941,7 +1947,7 @@ const UI = {
     loginError: "ログインできませんでした。シークレットモード(プライベートブラウズ)では、ログインできないことがあります。シークレットモードをやめて、もう一度開いてください。",
     logoutError: "ログアウトできませんでした",
     start: "スタート", again: "もう一度", next: "次へ",
-    hideModel: "見本を消す", showModel: "見本を出す", clear: "消す",
+    hideModel: "見本を隠す", showModel: "見本を見る", clear: "消す",
     meaning: "意味", reading: "読み",
     on: "音読み", kun: "訓読み", ex: "例文",
     none: "—", noEx: "例文はこれから入れます",
@@ -1997,7 +2003,7 @@ const UI = {
     loginError: "No se pudo iniciar sesión. Es posible que no funcione en modo incógnito o privado. Desactívalo y vuelve a abrir la página.",
     logoutError: "No se pudo cerrar sesión",
     start: "Empezar", again: "Otra vez", next: "Siguiente",
-    hideModel: "Ocultar guía", showModel: "Mostrar guía", clear: "Borrar",
+    hideModel: "Ocultar guía", showModel: "Ver guía", clear: "Borrar",
     meaning: "Significado", reading: "Lectura",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Oraciones de ejemplo",
     none: "—", noEx: "Pronto habrá ejemplos.",
@@ -2788,7 +2794,7 @@ function setMode(newMode) {
   mode = newMode;
   stopAnimation();
   clearInk();
-  modelVisible = true;
+  peeking = false;
 
   $("tab-see").classList.toggle("active", mode === "see");
   $("tab-write").classList.toggle("active", mode === "write");
@@ -2849,14 +2855,33 @@ function drawStroke(path, length, duration, myId) {
 
 // ---------- 書く: 指でなぞる ----------
 let strokeCount = 0;       // 書いた画の数
-let modelVisible = true;   // 見本を出しているか
+let hideGuide = loadHideGuide();  // 「見本を隠す」(書くときだけ。次に開いたときも覚えておく)
+let peeking = false;       // 「見本を隠す」の間に、「見本を見る」で見本を出しているか
 let drawing = null;        // いま書いている線
+
+function loadHideGuide() {
+  try { return localStorage.getItem("hideGuide") === "1"; } catch (e) { return false; }
+}
+
+function setHideGuide(on) {
+  hideGuide = on;
+  peeking = false;
+  try { localStorage.setItem("hideGuide", on ? "1" : "0"); } catch (e) { /* 覚えられなくても、今は切り替える */ }
+  updateModel();
+}
 
 // 見本の表示を更新する。書くときは「次に書く画」だけ色を変える
 // (合っているかの判定はしない。画数より多く書いたら、色の変わる画がなくなるだけ)
+// 「見る」のときは、いつも見本を出す(「見本を隠す」は書くときだけ)
 function updateModel() {
-  $("model").style.display = (mode === "write" && !modelVisible) ? "none" : "";
-  $("model-btn").textContent = modelVisible ? UI[lang].hideModel : UI[lang].showModel;
+  const show = mode !== "write" || !hideGuide || peeking;
+  $("model").style.display = show ? "" : "none";
+  $("hide-guide").checked = hideGuide;
+  $("hide-guide-label").textContent = UI[lang].hideModel;
+  $("peek-btn").textContent = UI[lang].showModel;
+  $("peek-btn").classList.toggle("hidden", !hideGuide);
+  $("peek-btn").classList.toggle("on", peeking);
+  $("peek-btn").setAttribute("aria-pressed", String(peeking));
 
   const paths = $("model").children;
   for (let i = 0; i < paths.length; i++) {
@@ -3136,7 +3161,9 @@ function start() {
   $("tab-write").addEventListener("click", function () { setMode("write"); });
   $("start-btn").addEventListener("click", playAnimation);
   $("next-btn").addEventListener("click", function () { setMode("write"); });
-  $("model-btn").addEventListener("click", function () { modelVisible = !modelVisible; updateModel(); });
+  // 見本を隠して書く: 「見本を隠す」の切り替えと、隠している間の「見本を見る」(押すたびに出す・隠す)
+  $("hide-guide").addEventListener("change", function () { setHideGuide($("hide-guide").checked); });
+  $("peek-btn").addEventListener("click", function () { peeking = !peeking; updateModel(); });
   $("clear-btn").addEventListener("click", function () { clearInk(); updateModel(); });
   // 「次はこれ」の字をタップしたら、その字の画面(見る)へ
   $("related-list").addEventListener("click", function (e) {
