@@ -132,6 +132,13 @@
   .kanji-list .k { font-size: 32px; width: 60px; }
   .kanji-list .y { color: #555; }
   .kanji-list .n { margin-left: auto; padding-left: 8px; font-size: 12px; color: #888; white-space: nowrap; } /* 画数 */
+  .kanji-list li > button { position: relative; }
+  .done-mark { position: absolute; top: 4px; right: 8px; font-size: 12px; line-height: 1; color: #2e7d32; } /* 「書けた」の字の右上に小さく */
+
+  /* 切り替え(チェックボックス): 「練習中の字だけ」「見本を隠す」。押せる高さは44px */
+  .check-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: #444; cursor: pointer; }
+  .check-toggle input { flex: none; width: 18px; height: 18px; margin: 0; }
+  .list-filter { margin: -6px 0 2px; }
 
   .credit { margin-top: 20px; font-size: 13px; color: #777; line-height: 1.6; }
   .credit a { color: #777; }
@@ -154,7 +161,12 @@
   /* ===== 画面2: 漢字の画面 ===== */
   .back { border: 0; background: none; padding: 8px 0; color: #2a62c9; }
   .kanji-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .head { margin: 4px 0 12px; }
+  .head { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 12px; }
+  .head-text { flex: 1; min-width: 0; }
+  /* 「書けた」: 枠だけ。書けたときは✓が付いて、緑の色で分かる(濃いベタにはしない) */
+  #done-btn { flex: none; min-height: 44px; font-size: 14px; white-space: nowrap; }
+  #done-btn.on { color: #2e7d32; border-color: #2e7d32; }
+  #done-error { margin: -8px 0 10px; }
   .meaning { font-size: 20px; font-weight: bold; }
   .reading { color: #555; margin-top: 4px; }
   .tag { font-size: 12px; font-weight: normal; color: #777; margin-right: 6px; } /* 「意味」「読み」「音1」「例1」などの小さい見出し */
@@ -254,6 +266,8 @@
     <input type="text" id="search-input" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="button" id="search-clear" class="hidden">×</button>
   </div>
+  <!-- 「書けた」にしていない字だけを出す(検索・フォルダと一緒に使える) -->
+  <label class="check-toggle list-filter"><input type="checkbox" id="learning-only"><span id="learning-label"></span></label>
 
   <!-- フォルダ: 「すべて」と作ったフォルダ(中身は ② が作る)、右に「＋」 -->
   <div class="folder-bar">
@@ -312,9 +326,14 @@
   </div>
 
   <div class="head">
-    <div class="meaning" id="meaning"></div>
-    <div class="reading" id="reading"></div>
+    <div class="head-text">
+      <div class="meaning" id="meaning"></div>
+      <div class="reading" id="reading"></div>
+    </div>
+    <!-- 「書けた」: 押すと✓が付き、もう一度押すと外れる -->
+    <button type="button" class="small" id="done-btn" aria-pressed="false"></button>
   </div>
+  <p class="error hidden" id="done-error"></p>
 
   <div class="tabs">
     <button id="tab-see"></button>
@@ -1906,6 +1925,7 @@ const UI = {
     back: "← 一覧", see: "見る", write: "書く",
     strokes: "画", related: "次はこれ",
     searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
+    done: "書けた", learningOnly: "練習中の字だけ",
     folder: "フォルダに追加", folderDone: "保存して閉じる", folderAll: "すべて", folderAdd: "フォルダを作る", folderNew: "＋ 新しいフォルダ", folderTitle: "新しいフォルダ",
     folderName: "フォルダの名前({n}文字まで)", folderSave: "保存", folderCancel: "やめる", folderEdit: "編集", folderCount: "{n}字",
     menuAdd: "字を追加", menuRemove: "字を消す", menuRename: "名前を変える", menuDelete: "フォルダを消す",
@@ -1933,6 +1953,7 @@ const UI = {
     back: "← List", see: "Watch", write: "Write",
     strokes: " strokes", related: "Next",
     searchHint: "Search kanji, reading, meaning", noResult: "No results",
+    done: "I can write it", learningOnly: "Still learning",
     folder: "Add to folder", folderDone: "Save and close", folderAll: "All", folderAdd: "New folder", folderNew: "＋ New folder", folderTitle: "New folder",
     folderName: "Folder name (up to {n})", folderSave: "Save", folderCancel: "Cancel", folderEdit: "Edit", folderCount: "{n} kanji",
     menuAdd: "Add kanji", menuRemove: "Remove kanji", menuRename: "Rename", menuDelete: "Delete folder",
@@ -1960,6 +1981,7 @@ const UI = {
     back: "← Lista", see: "Ver", write: "Escribir",
     strokes: " trazos", related: "Siguiente",
     searchHint: "Buscar kanji, lectura, significado", noResult: "Sin resultados",
+    done: "Ya lo escribo", learningOnly: "Aún practicando",
     folder: "Añadir a carpeta", folderDone: "Guardar y cerrar", folderAll: "Todos", folderAdd: "Nueva carpeta", folderNew: "＋ Nueva carpeta", folderTitle: "Nueva carpeta",
     folderName: "Nombre (máx. {n})", folderSave: "Guardar", folderCancel: "Cancelar", folderEdit: "Editar", folderCount: "{n} kanji",
     menuAdd: "Añadir kanji", menuRemove: "Quitar kanji", menuRename: "Cambiar nombre", menuDelete: "Eliminar carpeta",
@@ -2127,6 +2149,7 @@ function renderList() {
   $("search-input").placeholder = UI[lang].searchHint;
   $("search-input").setAttribute("aria-label", UI[lang].searchHint);
   $("search-clear").setAttribute("aria-label", UI[lang].clear);
+  $("learning-label").textContent = UI[lang].learningOnly;
   renderAccount();
   renderFolders();
   renderItems();
@@ -2140,8 +2163,10 @@ function renderItems() {
   const query = normalizeText($("search-input").value).trim()
     .replace(/([ぁ-ゖー々一-龯])[a-z]{1,3}$/, "$1");
   const folder = selectedFolder();  // 「すべて」のときは undefined
+  const learningOnly = $("learning-only").checked;  // 「練習中の字だけ」
   const items = sortedKanji().filter(function (item) {
     if (folder && !folder.kanji.includes(item.k)) return false;
+    if (learningOnly && written.has(item.k)) return false;
     return query === "" || searchTargets(item).some(function (text) { return text.includes(query); });
   });
 
@@ -2151,6 +2176,7 @@ function renderItems() {
               '<span class="k">' + item.k + '</span>' +
               '<span class="y">' + escapeHtml(item.yomi) + '</span>' +
               '<span class="n">' + STROKES[item.k].length + UI[lang].strokes + '</span>' +
+              (written.has(item.k) ? '<span class="done-mark">✓</span>' : '') +  // 「書けた」の印
             '</button></li>';
   }
   // 中身が同じときは作り直さない(タップの途中でボタンが入れ替わらないように)
@@ -2678,6 +2704,42 @@ function saveKanjiFolders() {
 }
 
 
+// ---------- 書けた(書けるようになった字の記録) ----------
+// フォルダと同じく、このブラウザの localStorage に保存する(フォルダはログインしてもクラウドに保存しないので、これも同じ)
+let written = loadWritten();  // 「書けた」にした字の集まり
+
+function loadWritten() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("written"));
+    if (Array.isArray(saved)) return new Set(saved.filter(function (k) { return typeof k === "string"; }));
+  } catch (e) { /* 読めないときは、何も書けていない状態で始める */ }
+  return new Set();
+}
+
+// 「書けた」を付ける・外す。保存できなければ元に戻して false
+function toggleWritten(k) {
+  const had = written.has(k);
+  if (had) written.delete(k);
+  else written.add(k);
+  try {
+    localStorage.setItem("written", JSON.stringify(Array.from(written)));
+    return true;
+  } catch (e) {
+    if (had) written.add(k);
+    else written.delete(k);
+    return false;
+  }
+}
+
+// 漢字の画面の「書けた」ボタン: 書けたときは「✓ 書けた」で、緑の枠と文字
+function renderDone() {
+  const on = written.has(current.k);
+  $("done-btn").textContent = (on ? "✓ " : "") + UI[lang].done;
+  $("done-btn").classList.toggle("on", on);
+  $("done-btn").setAttribute("aria-pressed", String(on));
+}
+
+
 // ---------- 画面2: 漢字の画面 ----------
 let current = null;        // 今開いている漢字のデータ
 let mode = "see";          // "see"(見る) か "write"(書く)
@@ -2704,6 +2766,8 @@ function showKanji(item) {
   $("meaning").classList.toggle("hidden", lang === "ja" || !meaning);
   $("meaning").innerHTML = '<span class="tag">' + escapeHtml(t.meaning) + '</span>' + escapeHtml(meaning);
   $("reading").innerHTML = '<span class="tag">' + escapeHtml(t.reading) + '</span>' + escapeHtml(item.yomi);
+  renderDone();
+  showError("done-error", "");
   $("tab-see").textContent = t.see;
   $("tab-write").textContent = t.write;
   $("next-btn").textContent = t.next;
@@ -2982,6 +3046,13 @@ function start() {
   });
   // 検索欄: 入力のたびに絞り込む(日本語入力の変換中も input は起きる)
   $("search-input").addEventListener("input", renderItems);
+  $("learning-only").addEventListener("change", renderItems);  // 「練習中の字だけ」
+  // 「書けた」: 押すたびに付ける・外す
+  $("done-btn").addEventListener("click", function () {
+    const saved = toggleWritten(current.k);
+    showError("done-error", saved ? "" : "errSave");
+    renderDone();
+  });
   $("search-clear").addEventListener("click", function () {
     $("search-input").value = "";
     renderItems();
