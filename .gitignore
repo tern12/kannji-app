@@ -1,6 +1,8 @@
-# tools/ のスクリプトが使うダウンロード(KANJIDIC2、KanjiVG の SVG、JLPT のレベルの kanji-data)。リポジトリには入れない
+# tools/ のスクリプトが使うダウンロード(KANJIDIC2、KanjiVG の SVG、JLPT のレベルの kanji-data、JMdict、JmdictFurigana)。リポジトリには入れない
 tools/data/
 kanjidic2.xml.gz
 kanjidic2.xml
+JMdict.gz
+JmdictFurigana.json*
 # Python が作るキャッシュ
 __pycache__/
