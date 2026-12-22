@@ -20,6 +20,11 @@
     KANJIDIC は Electronic Dictionary Research and Development Group(EDRDG)の所有物で、
     同グループのライセンス(CC BY-SA 4.0)に従って使っています。
     https://www.edrdg.org/edrdg/licence.html
+  auto: true が付いた例の言葉と、その英語とスペイン語の訳は、JMdict から選んで短くしたものです
+  (tools/add_example_words.py)。KANJIDIC と同じく EDRDG の所有物で、同じライセンス(CC BY-SA 4.0)です。
+    https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
+  例の言葉の読みを1字ずつに分けるのに、JmdictFurigana(Doublevil、JMdict と同じ CC BY-SA)を使っています。
+    https://github.com/Doublevil/JmdictFurigana
   JLPT のレベル(jlpt)は、Jonathan Waller さんの JLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)を
   もとにした davidluzgouveia/kanji-data(MIT License)の jlpt_new から取っています(tools/add_jlpt_levels.py)。
   出典はアプリの「出典」の画面にも出しています。
@@ -305,7 +310,7 @@
   <ul class="kanji-list" id="kanji-list"></ul>
   <p class="no-result hidden" id="no-result"></p>
 
-  <!-- いちばん下: 出典の画面へ(KANJIDIC と KanjiVG の出典は、その画面にまとめる) -->
+  <!-- いちばん下: 出典の画面へ(データの出典は、全部その画面にまとめる) -->
   <p class="credit"><a href="#credits" id="credits-link"></a></p>
 </div>
 
@@ -319,6 +324,19 @@
     <p>
       <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">https://www.edrdg.org/wiki/index.php/KANJIDIC_Project</a><br>
       <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">https://www.edrdg.org/edrdg/licence.html</a> (CC BY-SA 4.0)
+    </p>
+  </section>
+  <section class="credits-item">
+    <h3>JMdict</h3>
+    <p id="credits-jmdict"></p>
+    <p>
+      <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project</a><br>
+      <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">https://www.edrdg.org/edrdg/licence.html</a> (CC BY-SA 4.0)
+    </p>
+    <p id="credits-jmdict-words"></p>
+    <p>
+      <a href="https://github.com/Doublevil/JmdictFurigana" target="_blank" rel="noopener">https://github.com/Doublevil/JmdictFurigana</a><br>
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
     </p>
   </section>
   <section class="credits-item">
@@ -7332,6 +7350,8 @@ const UI = {
     creditsJlpt: "JLPTのレベルは、Jonathan WallerさんのJLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)をもとにしています。JLPTは公式の漢字リストを出していないため、レベルは目安です。",
     creditsJlptData: "レベルのデータは、このリストをもとにした kanji-data(David Gouveia、MIT License)から取りました。",
     creditsKanjidic: "このアプリは、KANJIDICの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
+    creditsJmdict: "このアプリは、JMdictの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
+    creditsJmdictWords: "例の言葉の一部は、このファイルから選んで、訳を短くしたものです。ふりがなを1字ずつに分けるのに、JmdictFurigana(Doublevil)を使っています。",
   },
   en: {
     back: "← List", see: "Watch", write: "Write",
@@ -7362,6 +7382,8 @@ const UI = {
     creditsJlpt: "JLPT levels are based on Jonathan Waller's JLPT Resources (https://www.tanos.co.uk/jlpt/, CC BY). The JLPT does not publish an official kanji list, so the levels are only a guide.",
     creditsJlptData: "The level data was taken from kanji-data (David Gouveia, MIT License), which is based on this list.",
     creditsKanjidic: "This app uses the KANJIDIC dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
+    creditsJmdict: "This app uses the JMdict dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
+    creditsJmdictWords: "Some of the example words were chosen from this file, and their translations were shortened. JmdictFurigana (Doublevil) was used to split the furigana kanji by kanji.",
   },
   es: {
     back: "← Lista", see: "Ver", write: "Escribir",
@@ -7392,6 +7414,8 @@ const UI = {
     creditsJlpt: "Los niveles del JLPT se basan en JLPT Resources de Jonathan Waller (https://www.tanos.co.uk/jlpt/, CC BY). El JLPT no publica una lista oficial de kanji, así que los niveles son solo orientativos.",
     creditsJlptData: "Los datos de niveles se tomaron de kanji-data (David Gouveia, licencia MIT), que se basa en esta lista.",
     creditsKanjidic: "Esta aplicación usa el archivo de diccionario KANJIDIC. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
+    creditsJmdict: "Esta aplicación usa el archivo de diccionario JMdict. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
+    creditsJmdictWords: "Algunas de las palabras de ejemplo se eligieron de este archivo y sus traducciones se acortaron. Para separar el furigana kanji por kanji se usó JmdictFurigana (Doublevil).",
   },
 };
 </script>
@@ -7471,7 +7495,7 @@ function route() {
   }
 }
 
-// 出典の画面(KANJIDIC と KanjiVG)。一覧のいちばん下の「出典」から開く
+// 出典の画面(KANJIDIC・JMdict・JLPT・KanjiVG)。一覧のいちばん下の「出典」から開く
 function showCredits() {
   if ($("list-screen").classList.contains("hidden")) {
     cameFromList = false;            // 一覧以外(URLを直接開いたなど)から来た
@@ -7489,6 +7513,8 @@ function showCredits() {
   $("credits-back").textContent = t.back;
   $("credits-title").textContent = t.credits;
   $("credits-kanjidic").textContent = t.creditsKanjidic;
+  $("credits-jmdict").textContent = t.creditsJmdict;
+  $("credits-jmdict-words").textContent = t.creditsJmdictWords;
   $("credits-jlpt").textContent = t.creditsJlpt;
   $("credits-jlpt-data").textContent = t.creditsJlptData;
   $("credits-kanjivg").textContent = t.credit;
