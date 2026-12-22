@@ -37,7 +37,7 @@
   }
   .screen { max-width: 480px; margin: 0 auto; padding: 12px 16px 40px; }
   .hidden { display: none !important; }
-  button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+  button { min-height: 44px; font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; } /* 押せる高さは、どのボタンも44px以上 */
 
   /* ===== はじめの画面: 言語を聞く ===== */
   .lang-question { margin: 48px 0 28px; font-size: 18px; line-height: 2; text-align: center; }
@@ -74,7 +74,7 @@
 
   /* 検索欄。「×」は欄の中の右端に重ねる */
   .search { position: relative; margin-bottom: 10px; }
-  .search input { width: 100%; padding: 10px 40px 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; } /* 16px未満だと、iPhoneは入力時に拡大する */
+  .search input { width: 100%; min-height: 44px; padding: 10px 40px 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; } /* 16px未満だと、iPhoneは入力時に拡大する */
   .search button { position: absolute; top: 0; right: 0; bottom: 0; width: 40px; padding: 0; border: 0; background: none; font-size: 20px; color: #888; }
   .no-result { margin: 24px 0; text-align: center; color: #888; }
 
@@ -104,7 +104,7 @@
   .popup { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100; display: flex; justify-content: center; align-items: flex-start; padding: 20vh 16px 0; background: rgba(0, 0, 0, 0.4); }
   .card { width: 100%; max-width: 360px; padding: 20px 16px 16px; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
   .card h2 { margin: 0 0 12px; padding: 0; border: 0; font-size: 18px; }
-  .card input[type="text"] { width: 100%; padding: 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; }
+  .card input[type="text"] { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; }
   .card p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
   .card .error { margin-top: 6px; }                                   /* 入力欄のすぐ下 */
   .card-buttons { display: flex; gap: 8px; margin-top: 16px; }
@@ -144,10 +144,11 @@
 
   /* JLPT のレベルを選ぶボタン: 横一列(入りきらないときは横にスクロール)。選んでいる印は、フォルダやタブと同じ下線 */
   .level-tabs { display: flex; gap: 2px; margin-bottom: 8px; overflow-x: auto; }
-  .level-tabs button { flex: none; min-height: 36px; padding: 6px 10px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 13px; color: #777; white-space: nowrap; }
+  .level-tabs button { flex: none; padding: 6px 10px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 13px; color: #777; white-space: nowrap; }
   .level-tabs button.active { color: #222; border-bottom-color: #333; }
 
   .credit { margin-top: 20px; font-size: 13px; color: #777; line-height: 1.6; }
+  .credit a, .credits-item a { display: inline-flex; align-items: center; min-height: 44px; } /* リンクも、押せる高さは44px */
   .credit a { color: #777; }
 
   /* ===== 画面4: 出典 ===== */
@@ -168,7 +169,7 @@
   /* ===== 画面2: 漢字の画面 ===== */
   .back { border: 0; background: none; padding: 8px 0; color: #2a62c9; }
   .kanji-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .head { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 12px; }
+  .head { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 12px; } /* 「フォルダに追加」と「書けた」を、押し間違えないように離す */
   .head-text { flex: 1; min-width: 0; }
   .level-badge { display: inline-block; margin-bottom: 4px; padding: 0 8px; font-size: 12px; line-height: 20px; color: #555; border: 1px solid #bbb; border-radius: 10px; }
   /* 「書けた」: 枠だけ。書けたときは✓が付いて、緑の色で分かる(濃いベタにはしない) */
