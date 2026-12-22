@@ -11,7 +11,7 @@
 
 使うデータ(tools/data/ に置く。.gitignore で、リポジトリには入れない。なければ取ってくる):
     JMdict           言葉・読み・英語とスペイン語の訳(EDRDG、CC BY-SA 4.0)
-                     https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
+                     https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html
     JmdictFurigana   言葉の読みを、漢字1字ずつに分けたもの(Doublevil、JMdict と同じ CC BY-SA)
                      https://github.com/Doublevil/JmdictFurigana
 
