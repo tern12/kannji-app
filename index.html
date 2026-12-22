@@ -17,6 +17,7 @@
 <style>
   /* ===== 全体 ===== */
   * { box-sizing: border-box; }
+  html, body { overscroll-behavior-y: none; }  /* いちばん上で下に引っぱっても、再読み込みしない */
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
@@ -42,16 +43,21 @@
   .lang-switch button { padding: 6px 8px; font-size: 13px; }
   .tabs button { flex: 1; padding: 10px 0; }
 
-  /* ===== 一覧のいちばん上: 左にログイン、右に言語。入りきらないときは、ログインを言語の下の行へ ===== */
-  .top-bar { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 4px 8px; margin-bottom: 12px; }
-  .top-bar .lang-switch { margin: 0 0 0 auto; }
-  .account { position: relative; min-width: 0; max-width: 100%; }
+  /* ===== 一覧のいちばん上: 左にログイン、右に言語 ===== */
+  /* いつも1行。幅が足りないときは、言語のボタンはそのままで、ログインの部分を縮める */
+  .top-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .top-bar .lang-switch { flex: none; margin: 0 0 0 auto; }
+  .account { position: relative; display: flex; min-width: 0; }
   .account.pending { visibility: hidden; }             /* ログインの状態がわかるまでは見せない(場所だけ取る) */
-  #login-btn, #account-btn { min-height: 44px; font-size: 14px; }  /* 枠だけ。押せる高さは44px */
-  #account-btn { position: relative; z-index: 11; display: flex; align-items: center; gap: 6px; max-width: 100%; text-align: left; } /* メニューが開いている間も押せるように手前に */
-  .account-label { flex: none; font-size: 12px; color: #777; }
-  .account-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 長いメールは「…」で省略 */
-  #account-menu { left: 0; right: auto; }
+  #login-btn { min-width: 0; min-height: 44px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 枠だけ。押せる高さは44px */
+  /* ログイン中: 丸い人のアイコンだけ(押せる範囲は44px、枠と背景なし)。メニューが開いている間も押せるように手前に */
+  #account-btn { position: relative; z-index: 11; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #555; }
+  #account-btn svg { display: block; }
+  /* アイコンのメニュー: 「ログイン中」、メールアドレス(長いときは「…」)、「ログアウト」 */
+  #account-menu { left: 0; right: auto; max-width: min(300px, calc(100vw - 32px)); }
+  .account-info { padding: 10px 16px; border-bottom: 1px solid #eee; }
+  .account-label { display: block; font-size: 12px; color: #777; }
+  .account-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
   #login-error { margin: -4px 0 10px; }
 
   /* ===== 画面1: 一覧 ===== */
@@ -146,7 +152,7 @@
     background: #fff; border: 2px solid #999; border-radius: 4px;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
-  #frame.writing { touch-action: none; } /* 書くときは、指で画面がスクロールしないように */
+  #frame.writing { touch-action: none; } /* 書くときは、指で画面がスクロールしないように(iPhone 向けに ② でも止める) */
   #frame .guide { stroke: #bbb; stroke-width: 0.6; stroke-dasharray: 2 2; }
   #frame path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
   #frame .model-stroke { stroke: #ddd; }           /* 見本(薄いグレー) */
@@ -207,11 +213,19 @@
   <div class="top-bar">
     <div class="account pending" id="account">
       <button type="button" class="small" id="login-btn"></button>
-      <button type="button" class="small hidden" id="account-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
-        <span class="account-label" id="account-label"></span>
-        <span class="account-email" id="account-email"></span>
+      <button type="button" class="hidden" id="account-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
+        <!-- 丸い人のマーク(画像ファイルは使わない) -->
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="16" cy="12.5" r="5" fill="currentColor"/>
+          <path d="M6.5 26.5c1.6-4.9 5.3-7.5 9.5-7.5s7.9 2.6 9.5 7.5" fill="currentColor"/>
+        </svg>
       </button>
       <div class="menu hidden" id="account-menu">
+        <div class="account-info">
+          <span class="account-label" id="account-label"></span>
+          <span class="account-email" id="account-email"></span>
+        </div>
         <button type="button" id="logout-btn"></button>
       </div>
     </div>
@@ -890,8 +904,9 @@ const UI = {
     pickConfirm: "選んだ{n}字をこのフォルダから消しますか?(字そのものは消えません)",
     errEmpty: "名前を入れてください", errSame: "同じ名前のフォルダがあります", errLong: "名前は{n}文字までです",
     errLimit: "フォルダは{n}個までです", errSave: "保存できませんでした",
-    login: "ログイン", loggedIn: "ログイン中", logout: "ログアウト", logoutConfirm: "ログアウトしますか?",
-    loginError: "ログインできませんでした", logoutError: "ログアウトできませんでした",
+    login: "ログイン", loggedIn: "ログイン中", account: "ログイン中のメニュー", logout: "ログアウト", logoutConfirm: "ログアウトしますか?",
+    loginError: "ログインできませんでした。シークレットモード(プライベートブラウズ)では、ログインできないことがあります。シークレットモードをやめて、もう一度開いてください。",
+    logoutError: "ログアウトできませんでした",
     start: "スタート", again: "もう一度", next: "次へ",
     hideModel: "見本を消す", showModel: "見本を出す", clear: "消す",
     meaning: "意味", reading: "読み",
@@ -914,8 +929,9 @@ const UI = {
     pickConfirm: "Remove {n} kanji from this folder? (The kanji themselves are not deleted.)",
     errEmpty: "Enter a name.", errSame: "A folder with this name already exists.", errLong: "Names can be up to {n} characters.",
     errLimit: "You can make up to {n} folders.", errSave: "Could not save.",
-    login: "Log in", loggedIn: "Logged in", logout: "Log out", logoutConfirm: "Log out?",
-    loginError: "Couldn't log in", logoutError: "Couldn't log out",
+    login: "Log in", loggedIn: "Logged in", account: "Account menu", logout: "Log out", logoutConfirm: "Log out?",
+    loginError: "Couldn't log in. Login may not work in private/incognito mode. Please turn it off and open the page again.",
+    logoutError: "Couldn't log out",
     start: "Start", again: "Again", next: "Next",
     hideModel: "Hide guide", showModel: "Show guide", clear: "Clear",
     meaning: "Meaning", reading: "Reading",
@@ -938,8 +954,9 @@ const UI = {
     pickConfirm: "¿Quitar {n} kanji de esta carpeta? (Los kanji no se borran.)",
     errEmpty: "Escribe un nombre.", errSame: "Ya existe una carpeta con ese nombre.", errLong: "El nombre puede tener hasta {n} caracteres.",
     errLimit: "Puedes crear hasta {n} carpetas.", errSave: "No se pudo guardar.",
-    login: "Iniciar sesión", loggedIn: "Sesión iniciada", logout: "Cerrar sesión", logoutConfirm: "¿Cerrar sesión?",
-    loginError: "No se pudo iniciar sesión", logoutError: "No se pudo cerrar sesión",
+    login: "Entrar", loggedIn: "Sesión iniciada", account: "Menú de la cuenta", logout: "Cerrar sesión", logoutConfirm: "¿Cerrar sesión?",
+    loginError: "No se pudo iniciar sesión. Es posible que no funcione en modo incógnito o privado. Desactívalo y vuelve a abrir la página.",
+    logoutError: "No se pudo cerrar sesión",
     start: "Empezar", again: "Otra vez", next: "Siguiente",
     hideModel: "Ocultar guía", showModel: "Mostrar guía", clear: "Borrar",
     meaning: "Significado", reading: "Lectura",
@@ -1402,6 +1419,7 @@ function renderAccount() {
   $("login-btn").classList.toggle("hidden", !!authUser);
   $("account-btn").classList.toggle("hidden", !authUser);
   $("login-btn").textContent = t.login;
+  $("account-btn").setAttribute("aria-label", t.account);
   $("account-label").textContent = t.loggedIn;
   $("account-email").textContent = authUser ? (authUser.email || authUser.displayName || "") : "";
   $("logout-btn").textContent = t.logout;
@@ -2002,6 +2020,11 @@ function start() {
   frame.addEventListener("pointermove", onPointerMove);
   frame.addEventListener("pointerup", onPointerUp);
   frame.addEventListener("pointercancel", onPointerUp);
+  // 書くときは、枠の中で指を動かしても、ページがスクロールしたり引っぱられたりしないように
+  // (iPhone の Safari は、SVG の touch-action: none だけでは止まらないことがある)。「見る」のときは今までどおり
+  frame.addEventListener("touchmove", function (e) {
+    if (mode === "write") e.preventDefault();
+  }, { passive: false });
 
   window.addEventListener("hashchange", route);
   route();
