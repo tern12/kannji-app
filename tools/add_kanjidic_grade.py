@@ -25,6 +25,7 @@
     - すべての字(今ある字も)に、KANJIDIC2 の学年(grade)を付ける。KANJIDIC2 に学年がない字は null。
     - 最後に、確認用の一覧を出す(足した字、足さなかった字、画数が合わない字、
       スペイン語の意味がない字、訓読みが4つ以上ある字)。
+    - JLPT のレベルは付けない。足したあとに tools/add_jlpt_levels.py --write を動かす。
 """
 
 import argparse
@@ -240,12 +241,12 @@ def main():
     if entries:
         header = "  // ---------- 小学{}年生(KANJIDIC2 から。日本語の意味・例の言葉・例文はまだ) ----------".format(args.grade)
         new = new[:kb] + NL + header + NL + NL.join(entries) + new[kb:]
-    # すべての字に学年を付ける(もう付いていれば、付け直す)
+    # すべての字に学年を付ける(もう付いていれば、付け直す)。JLPT のレベル(jlpt)は、そのまま残す
     def set_grade(m):
         g = kd.get(m.group(1), {}).get("grade")
-        return '    k: "' + m.group(1) + '", grade: ' + json.dumps(g) + ", yomi:"
+        return '    k: "' + m.group(1) + '", grade: ' + json.dumps(g) + "," + (m.group(2) or "") + " yomi:"
     ka2, kb2 = block(new, "const KANJI = [", NL + "];")
-    body, n_grade = re.subn(r'^    k: "(.)",(?: grade: [^,]+,)? yomi:', set_grade, new[ka2:kb2], flags=re.M)
+    body, n_grade = re.subn(r'^    k: "(.)",(?: grade: [^,]+,)?( jlpt: [^,]+,)? yomi:', set_grade, new[ka2:kb2], flags=re.M)
     new = new[:ka2] + body + new[kb2:]
 
     print("学年", args.grade, ": KANJIDIC2 に", len(targets), "字")

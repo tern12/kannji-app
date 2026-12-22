@@ -20,6 +20,8 @@
     KANJIDIC は Electronic Dictionary Research and Development Group(EDRDG)の所有物で、
     同グループのライセンス(CC BY-SA 4.0)に従って使っています。
     https://www.edrdg.org/edrdg/licence.html
+  JLPT のレベル(jlpt)は、Jonathan Waller さんの JLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)を
+  もとにした davidluzgouveia/kanji-data(MIT License)の jlpt_new から取っています(tools/add_jlpt_levels.py)。
   出典はアプリの「出典」の画面にも出しています。
 -->
 <style>
@@ -140,6 +142,11 @@
   .check-toggle input { flex: none; width: 18px; height: 18px; margin: 0; }
   .list-filter { margin: -6px 0 2px; }
 
+  /* JLPT のレベルを選ぶボタン: 横一列(入りきらないときは横にスクロール)。選んでいる印は、フォルダやタブと同じ下線 */
+  .level-tabs { display: flex; gap: 2px; margin-bottom: 8px; overflow-x: auto; }
+  .level-tabs button { flex: none; min-height: 36px; padding: 6px 10px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 13px; color: #777; white-space: nowrap; }
+  .level-tabs button.active { color: #222; border-bottom-color: #333; }
+
   .credit { margin-top: 20px; font-size: 13px; color: #777; line-height: 1.6; }
   .credit a { color: #777; }
 
@@ -163,6 +170,7 @@
   .kanji-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .head { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 12px; }
   .head-text { flex: 1; min-width: 0; }
+  .level-badge { display: inline-block; margin-bottom: 4px; padding: 0 8px; font-size: 12px; line-height: 20px; color: #555; border: 1px solid #bbb; border-radius: 10px; }
   /* 「書けた」: 枠だけ。書けたときは✓が付いて、緑の色で分かる(濃いベタにはしない) */
   #done-btn { flex: none; min-height: 44px; font-size: 14px; white-space: nowrap; }
   #done-btn.on { color: #2e7d32; border-color: #2e7d32; }
@@ -271,6 +279,8 @@
   </div>
   <!-- 「書けた」にしていない字だけを出す(検索・フォルダと一緒に使える) -->
   <label class="check-toggle list-filter"><input type="checkbox" id="learning-only"><span id="learning-label"></span></label>
+  <!-- JLPT のレベル: 「すべて」と、アプリに字があるレベルだけ(中身は ② が作る)。多いときは横にスクロール -->
+  <div class="level-tabs" id="level-tabs" role="group" aria-label="JLPT"></div>
 
   <!-- フォルダ: 「すべて」と作ったフォルダ(中身は ② が作る)、右に「＋」 -->
   <div class="folder-bar">
@@ -311,6 +321,17 @@
     </p>
   </section>
   <section class="credits-item">
+    <h3>JLPT</h3>
+    <p id="credits-jlpt"></p>
+    <p>
+      <a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">https://www.tanos.co.uk/jlpt/</a> (CC BY)
+    </p>
+    <p id="credits-jlpt-data"></p>
+    <p>
+      <a href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">https://github.com/davidluzgouveia/kanji-data</a> (MIT License, © 2019 David Gouveia)
+    </p>
+  </section>
+  <section class="credits-item">
     <h3>KanjiVG</h3>
     <p id="credits-kanjivg"></p>
     <p>
@@ -330,6 +351,7 @@
 
   <div class="head">
     <div class="head-text">
+      <span class="level-badge hidden" id="level-badge"></span>  <!-- JLPT のレベル(ない字では出さない) -->
       <div class="meaning" id="meaning"></div>
       <div class="reading" id="reading"></div>
     </div>
@@ -445,6 +467,7 @@
 //   k    : 漢字
 //   grade: 学年(KANJIDIC2 の grade。1〜6 は小学校の学年、8 は中学校以上の常用漢字、9・10 は人名用漢字。
 //          ないときは null)。画面にはまだ出さない
+//   jlpt : JLPT のレベル(5 が N5 … 1 が N1。ないときは null)。tools/add_jlpt_levels.py で付ける
 //   yomi : 一覧と画面2のいちばん上に出す読み
 //   mean : 意味(ja 日本語 / en 英語 / es スペイン語)。空("")の意味は出さない。es が空なら en を出す
 //   on   : 音読み。words は例の言葉
@@ -459,7 +482,7 @@
 const KANJI = [
   // ---------- 動詞 ----------
   {
-    k: "行", grade: 2, yomi: "いく・コウ",
+    k: "行", grade: 2, jlpt: 5, yomi: "いく・コウ",
     mean: { ja: "いく。おこなう", en: "go; do", es: "ir; hacer" },
     on: [
       { yomi: "コウ", words: [
@@ -480,7 +503,7 @@ const KANJI = [
     ],
   },
   {
-    k: "食", grade: 2, yomi: "たべる・ショク",
+    k: "食", grade: 2, jlpt: 5, yomi: "たべる・ショク",
     mean: { ja: "たべる。たべもの", en: "eat; food", es: "comer; comida" },
     on: [
       { yomi: "ショク", words: [
@@ -495,7 +518,7 @@ const KANJI = [
     ],
   },
   {
-    k: "飲", grade: 3, yomi: "のむ・イン",
+    k: "飲", grade: 3, jlpt: 4, yomi: "のむ・イン",
     mean: { ja: "のむ", en: "drink", es: "beber" },
     on: [
       { yomi: "イン", words: [
@@ -509,7 +532,7 @@ const KANJI = [
     ],
   },
   {
-    k: "買", grade: 2, yomi: "かう・バイ",
+    k: "買", grade: 2, jlpt: 4, yomi: "かう・バイ",
     mean: { ja: "かう", en: "buy", es: "comprar" },
     on: [
       { yomi: "バイ", words: [
@@ -523,7 +546,7 @@ const KANJI = [
     ],
   },
   {
-    k: "読", grade: 2, yomi: "よむ・ドク",
+    k: "読", grade: 2, jlpt: 5, yomi: "よむ・ドク",
     mean: { ja: "よむ", en: "read", es: "leer" },
     on: [
       { yomi: "ドク", words: [
@@ -537,7 +560,7 @@ const KANJI = [
     ],
   },
   {
-    k: "書", grade: 2, yomi: "かく・ショ",
+    k: "書", grade: 2, jlpt: 5, yomi: "かく・ショ",
     mean: { ja: "かく", en: "write", es: "escribir" },
     on: [
       { yomi: "ショ", words: [
@@ -552,7 +575,7 @@ const KANJI = [
     ],
   },
   {
-    k: "入", grade: 1, yomi: "はいる・ニュウ",
+    k: "入", grade: 1, jlpt: 5, yomi: "はいる・ニュウ",
     mean: { ja: "はいる。いれる", en: "enter; put in", es: "entrar; meter" },
     on: [
       { yomi: "ニュウ", words: [
@@ -570,7 +593,7 @@ const KANJI = [
     ],
   },
   {
-    k: "出", grade: 1, yomi: "でる・シュツ",
+    k: "出", grade: 1, jlpt: 5, yomi: "でる・シュツ",
     mean: { ja: "でる。だす", en: "go out; take out", es: "salir; sacar" },
     on: [
       { yomi: "シュツ", words: [
@@ -588,7 +611,7 @@ const KANJI = [
     ],
   },
   {
-    k: "売", grade: 2, yomi: "うる・バイ",
+    k: "売", grade: 2, jlpt: 4, yomi: "うる・バイ",
     mean: { ja: "うる", en: "sell", es: "vender" },
     on: [
       { yomi: "バイ", words: [
@@ -603,7 +626,7 @@ const KANJI = [
     ],
   },
   {
-    k: "住", grade: 3, yomi: "すむ・ジュウ",
+    k: "住", grade: 3, jlpt: 4, yomi: "すむ・ジュウ",
     mean: { ja: "すむ", en: "live (in a place)", es: "vivir (en un lugar)" },
     on: [
       { yomi: "ジュウ", words: [
@@ -619,7 +642,7 @@ const KANJI = [
 
   // ---------- 名詞 ----------
   {
-    k: "病", grade: 3, yomi: "ビョウ",
+    k: "病", grade: 3, jlpt: 4, yomi: "ビョウ",
     mean: { ja: "びょうき", en: "illness", es: "enfermedad" },
     on: [
       { yomi: "ビョウ", words: [
@@ -634,7 +657,7 @@ const KANJI = [
     ],
   },
   {
-    k: "院", grade: 3, yomi: "イン",
+    k: "院", grade: 3, jlpt: 4, yomi: "イン",
     mean: { ja: "おおきな たてもの(びょういん など)", en: "institution (hospital, etc.)", es: "institución (hospital, etc.)" },
     on: [
       { yomi: "イン", words: [
@@ -649,7 +672,7 @@ const KANJI = [
     ],
   },
   {
-    k: "薬", grade: 3, yomi: "くすり・ヤク",
+    k: "薬", grade: 3, jlpt: 3, yomi: "くすり・ヤク",
     mean: { ja: "くすり", en: "medicine", es: "medicina" },
     on: [
       { yomi: "ヤク", words: [
@@ -667,7 +690,7 @@ const KANJI = [
     ],
   },
   {
-    k: "店", grade: 2, yomi: "みせ・テン",
+    k: "店", grade: 2, jlpt: 4, yomi: "みせ・テン",
     mean: { ja: "みせ", en: "shop", es: "tienda" },
     on: [
       { yomi: "テン", words: [
@@ -686,7 +709,7 @@ const KANJI = [
     ],
   },
   {
-    k: "家", grade: 2, yomi: "いえ・カ",
+    k: "家", grade: 2, jlpt: 4, yomi: "いえ・カ",
     mean: { ja: "いえ。うち", en: "house; home", es: "casa; hogar" },
     on: [
       { yomi: "カ", words: [
@@ -709,7 +732,7 @@ const KANJI = [
     ],
   },
   {
-    k: "族", grade: 3, yomi: "ゾク",
+    k: "族", grade: 3, jlpt: 4, yomi: "ゾク",
     mean: { ja: "なかま。おなじ いえの ひと", en: "family; group", es: "familia; grupo" },
     on: [
       { yomi: "ゾク", words: [
@@ -724,7 +747,7 @@ const KANJI = [
     ],
   },
   {
-    k: "学", grade: 1, yomi: "まなぶ・ガク",
+    k: "学", grade: 1, jlpt: 5, yomi: "まなぶ・ガク",
     mean: { ja: "まなぶ。べんきょう", en: "learning; study", es: "aprendizaje; estudio" },
     on: [
       { yomi: "ガク", words: [
@@ -739,7 +762,7 @@ const KANJI = [
     ],
   },
   {
-    k: "校", grade: 1, yomi: "コウ",
+    k: "校", grade: 1, jlpt: 5, yomi: "コウ",
     mean: { ja: "がっこう", en: "school", es: "escuela" },
     on: [
       { yomi: "コウ", words: [
@@ -754,7 +777,7 @@ const KANJI = [
     ],
   },
   {
-    k: "野", grade: 2, yomi: "の・ヤ",
+    k: "野", grade: 2, jlpt: 4, yomi: "の・ヤ",
     mean: { ja: "のはら", en: "field", es: "campo" },
     on: [
       { yomi: "ヤ", words: [
@@ -773,7 +796,7 @@ const KANJI = [
     ],
   },
   {
-    k: "菜", grade: 4, yomi: "な・サイ",
+    k: "菜", grade: 4, jlpt: 2, yomi: "な・サイ",
     mean: { ja: "やさい", en: "vegetable", es: "verdura" },
     on: [
       { yomi: "サイ", words: [
@@ -793,7 +816,7 @@ const KANJI = [
   },
   // ---------- あとから足した字 ----------
   {
-    k: "場", grade: 2, yomi: "ば・ジョウ",
+    k: "場", grade: 2, jlpt: 4, yomi: "ば・ジョウ",
     mean: { ja: "ばしょ", en: "place", es: "lugar" },
     on: [
       { yomi: "ジョウ", words: [
@@ -813,7 +836,7 @@ const KANJI = [
     ],
   },
   {
-    k: "動", grade: 3, yomi: "うごく・ドウ",
+    k: "動", grade: 3, jlpt: 4, yomi: "うごく・ドウ",
     mean: { ja: "うごく。うごかす", en: "move", es: "moverse; mover" },
     on: [
       { yomi: "ドウ", words: [
@@ -831,7 +854,7 @@ const KANJI = [
     ],
   },
   {
-    k: "公", grade: 2, yomi: "コウ",
+    k: "公", grade: 2, jlpt: 4, yomi: "コウ",
     mean: { ja: "みんなの", en: "public", es: "público" },
     on: [
       { yomi: "コウ", words: [
@@ -846,7 +869,7 @@ const KANJI = [
     ],
   },
   {
-    k: "園", grade: 2, yomi: "エン",
+    k: "園", grade: 2, jlpt: 3, yomi: "エン",
     mean: { ja: "にわ。こうえん", en: "garden; park", es: "jardín; parque" },
     on: [
       { yomi: "エン", words: [
@@ -861,7 +884,7 @@ const KANJI = [
     ],
   },
   {
-    k: "鳥", grade: 2, yomi: "とり",
+    k: "鳥", grade: 2, jlpt: 4, yomi: "とり",
     mean: { ja: "とり", en: "bird", es: "pájaro; ave" },
     on: [],
     kun: [
@@ -876,7 +899,7 @@ const KANJI = [
     ],
   },
   {
-    k: "遊", grade: 3, yomi: "あそぶ・ユウ",
+    k: "遊", grade: 3, jlpt: 3, yomi: "あそぶ・ユウ",
     mean: { ja: "あそぶ", en: "play", es: "jugar" },
     on: [
       { yomi: "ユウ", words: [
@@ -890,7 +913,7 @@ const KANJI = [
     ],
   },
   {
-    k: "池", grade: 2, yomi: "いけ・チ",
+    k: "池", grade: 2, jlpt: 2, yomi: "いけ・チ",
     mean: { ja: "いけ", en: "pond", es: "estanque" },
     on: [
       { yomi: "チ", words: [
@@ -904,7 +927,7 @@ const KANJI = [
     ],
   },
   {
-    k: "産", grade: 4, yomi: "うむ・サン",
+    k: "産", grade: 4, jlpt: 3, yomi: "うむ・サン",
     mean: { ja: "うむ。つくる", en: "give birth; produce", es: "dar a luz; producir" },
     on: [
       { yomi: "サン", words: [
@@ -919,7 +942,7 @@ const KANJI = [
     ],
   },
   {
-    k: "軽", grade: 3, yomi: "かるい・ケイ",
+    k: "軽", grade: 3, jlpt: 2, yomi: "かるい・ケイ",
     mean: { ja: "かるい", en: "light (not heavy)", es: "ligero (de poco peso)" },
     on: [
       { yomi: "ケイ", words: [
@@ -935,7 +958,7 @@ const KANJI = [
   },
   // ---------- 小学1年生(KANJIDIC2 から。日本語の意味・例の言葉・例文はまだ) ----------
   {
-    k: "一", grade: 1, yomi: "ひとつ・イチ",
+    k: "一", grade: 1, jlpt: 5, yomi: "ひとつ・イチ",
     mean: { ja: "", en: "one; one radical (no.1)", es: "uno; 1" },
     on: [
       { yomi: "イチ", words: [] },
@@ -947,7 +970,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "右", grade: 1, yomi: "みぎ・ウ",
+    k: "右", grade: 1, jlpt: 5, yomi: "みぎ・ウ",
     mean: { ja: "", en: "right", es: "derecha" },
     on: [
       { yomi: "ウ", words: [] },
@@ -959,7 +982,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "雨", grade: 1, yomi: "あめ・ウ",
+    k: "雨", grade: 1, jlpt: 5, yomi: "あめ・ウ",
     mean: { ja: "", en: "rain", es: "lluvia" },
     on: [
       { yomi: "ウ", words: [] },
@@ -970,7 +993,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "円", grade: 1, yomi: "まるい・エン",
+    k: "円", grade: 1, jlpt: 5, yomi: "まるい・エン",
     mean: { ja: "", en: "circle; yen; round", es: "circular; redondo; yen" },
     on: [
       { yomi: "エン", words: [] },
@@ -985,7 +1008,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "王", grade: 1, yomi: "オウ",
+    k: "王", grade: 1, jlpt: 3, yomi: "オウ",
     mean: { ja: "", en: "king; rule; magnate", es: "rey; regla; magnate" },
     on: [
       { yomi: "オウ", words: [] },
@@ -994,7 +1017,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "音", grade: 1, yomi: "おと・オン",
+    k: "音", grade: 1, jlpt: 4, yomi: "おと・オン",
     mean: { ja: "", en: "sound; noise", es: "sonido; ruido" },
     on: [
       { yomi: "オン", words: [] },
@@ -1007,7 +1030,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "下", grade: 1, yomi: "した・カ",
+    k: "下", grade: 1, jlpt: 5, yomi: "した・カ",
     mean: { ja: "", en: "below; down; descend", es: "debajo; inferior; debajo de" },
     on: [
       { yomi: "カ", words: [] },
@@ -1029,7 +1052,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "火", grade: 1, yomi: "ひ・カ",
+    k: "火", grade: 1, jlpt: 5, yomi: "ひ・カ",
     mean: { ja: "", en: "fire", es: "fuego; flama; llama" },
     on: [
       { yomi: "カ", words: [] },
@@ -1040,7 +1063,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "花", grade: 1, yomi: "はな・カ",
+    k: "花", grade: 1, jlpt: 4, yomi: "はな・カ",
     mean: { ja: "", en: "flower", es: "flor" },
     on: [
       { yomi: "カ", words: [] },
@@ -1052,7 +1075,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "貝", grade: 1, yomi: "かい・バイ",
+    k: "貝", grade: 1, jlpt: 2, yomi: "かい・バイ",
     mean: { ja: "", en: "shellfish", es: "concha" },
     on: [
       { yomi: "バイ", words: [] },
@@ -1063,7 +1086,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "気", grade: 1, yomi: "いき・キ",
+    k: "気", grade: 1, jlpt: 5, yomi: "いき・キ",
     mean: { ja: "", en: "spirit; mind; air", es: "espíritu; mente" },
     on: [
       { yomi: "キ", words: [] },
@@ -1076,7 +1099,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "休", grade: 1, yomi: "やすむ・キュウ",
+    k: "休", grade: 1, jlpt: 5, yomi: "やすむ・キュウ",
     mean: { ja: "", en: "rest; day off; retire", es: "descanso; descansar; tomarse un descanso" },
     on: [
       { yomi: "キュウ", words: [] },
@@ -1089,7 +1112,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "玉", grade: 1, yomi: "たま・ギョク",
+    k: "玉", grade: 1, jlpt: 2, yomi: "たま・ギョク",
     mean: { ja: "", en: "jewel; ball", es: "joya; esfera; bola" },
     on: [
       { yomi: "ギョク", words: [] },
@@ -1100,7 +1123,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "金", grade: 1, yomi: "かね・キン",
+    k: "金", grade: 1, jlpt: 5, yomi: "かね・キン",
     mean: { ja: "", en: "gold", es: "oro; dinero; metal" },
     on: [
       { yomi: "キン", words: [] },
@@ -1113,7 +1136,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "九", grade: 1, yomi: "ここの・キュウ",
+    k: "九", grade: 1, jlpt: 5, yomi: "ここの・キュウ",
     mean: { ja: "", en: "nine", es: "nueve; 9" },
     on: [
       { yomi: "キュウ", words: [] },
@@ -1126,7 +1149,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "空", grade: 1, yomi: "そら・クウ",
+    k: "空", grade: 1, jlpt: 4, yomi: "そら・クウ",
     mean: { ja: "", en: "empty; sky; void", es: "cielo; atmósfera; vacío" },
     on: [
       { yomi: "クウ", words: [] },
@@ -1144,7 +1167,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "月", grade: 1, yomi: "つき・ゲツ",
+    k: "月", grade: 1, jlpt: 5, yomi: "つき・ゲツ",
     mean: { ja: "", en: "month; moon", es: "mes; luna" },
     on: [
       { yomi: "ゲツ", words: [] },
@@ -1156,7 +1179,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "犬", grade: 1, yomi: "いぬ・ケン",
+    k: "犬", grade: 1, jlpt: 4, yomi: "いぬ・ケン",
     mean: { ja: "", en: "dog", es: "perro" },
     on: [
       { yomi: "ケン", words: [] },
@@ -1167,7 +1190,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "見", grade: 1, yomi: "みる・ケン",
+    k: "見", grade: 1, jlpt: 5, yomi: "みる・ケン",
     mean: { ja: "", en: "see; hopes; chances", es: "vista; ver; esperanza" },
     on: [
       { yomi: "ケン", words: [] },
@@ -1180,7 +1203,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "五", grade: 1, yomi: "いつ・ゴ",
+    k: "五", grade: 1, jlpt: 5, yomi: "いつ・ゴ",
     mean: { ja: "", en: "five", es: "cinco; 5" },
     on: [
       { yomi: "ゴ", words: [] },
@@ -1192,7 +1215,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "口", grade: 1, yomi: "くち・コウ",
+    k: "口", grade: 1, jlpt: 4, yomi: "くち・コウ",
     mean: { ja: "", en: "mouth", es: "boca; orificio; apertura" },
     on: [
       { yomi: "コウ", words: [] },
@@ -1204,7 +1227,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "左", grade: 1, yomi: "ひだり・サ",
+    k: "左", grade: 1, jlpt: 5, yomi: "ひだり・サ",
     mean: { ja: "", en: "left", es: "izquierda" },
     on: [
       { yomi: "サ", words: [] },
@@ -1216,7 +1239,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "三", grade: 1, yomi: "み・サン",
+    k: "三", grade: 1, jlpt: 5, yomi: "み・サン",
     mean: { ja: "", en: "three", es: "tres; 3" },
     on: [
       { yomi: "サン", words: [] },
@@ -1230,7 +1253,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "山", grade: 1, yomi: "やま・サン",
+    k: "山", grade: 1, jlpt: 5, yomi: "やま・サン",
     mean: { ja: "", en: "mountain", es: "montaña" },
     on: [
       { yomi: "サン", words: [] },
@@ -1242,7 +1265,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "四", grade: 1, yomi: "よ・シ",
+    k: "四", grade: 1, jlpt: 5, yomi: "よ・シ",
     mean: { ja: "", en: "four", es: "cuatro; 4" },
     on: [
       { yomi: "シ", words: [] },
@@ -1256,7 +1279,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "子", grade: 1, yomi: "こ・シ",
+    k: "子", grade: 1, jlpt: 5, yomi: "こ・シ",
     mean: { ja: "", en: "child; sign of the rat; 11PM-1AM", es: "chiquillo; niño" },
     on: [
       { yomi: "シ", words: [] },
@@ -1270,7 +1293,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "糸", grade: 1, yomi: "いと・シ",
+    k: "糸", grade: 1, jlpt: 2, yomi: "いと・シ",
     mean: { ja: "", en: "thread", es: "hilo; hebra; cuerda" },
     on: [
       { yomi: "シ", words: [] },
@@ -1281,7 +1304,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "字", grade: 1, yomi: "あざ・ジ",
+    k: "字", grade: 1, jlpt: 4, yomi: "あざ・ジ",
     mean: { ja: "", en: "character; letter; word", es: "carácter; letra; palabra" },
     on: [
       { yomi: "ジ", words: [] },
@@ -1293,7 +1316,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "耳", grade: 1, yomi: "みみ・ジ",
+    k: "耳", grade: 1, jlpt: 3, yomi: "みみ・ジ",
     mean: { ja: "", en: "ear", es: "oreja; oído" },
     on: [
       { yomi: "ジ", words: [] },
@@ -1304,7 +1327,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "七", grade: 1, yomi: "なな・シチ",
+    k: "七", grade: 1, jlpt: 5, yomi: "なな・シチ",
     mean: { ja: "", en: "seven", es: "siete; 7" },
     on: [
       { yomi: "シチ", words: [] },
@@ -1317,7 +1340,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "車", grade: 1, yomi: "くるま・シャ",
+    k: "車", grade: 1, jlpt: 5, yomi: "くるま・シャ",
     mean: { ja: "", en: "car", es: "coche; vehículo; rueda" },
     on: [
       { yomi: "シャ", words: [] },
@@ -1328,7 +1351,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "手", grade: 1, yomi: "て・シュ",
+    k: "手", grade: 1, jlpt: 4, yomi: "て・シュ",
     mean: { ja: "", en: "hand", es: "mano" },
     on: [
       { yomi: "シュ", words: [] },
@@ -1340,7 +1363,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "十", grade: 1, yomi: "とお・ジュウ",
+    k: "十", grade: 1, jlpt: 5, yomi: "とお・ジュウ",
     mean: { ja: "", en: "ten", es: "diez; 10" },
     on: [
       { yomi: "ジュウ", words: [] },
@@ -1355,7 +1378,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "女", grade: 1, yomi: "おんな・ジョ",
+    k: "女", grade: 1, jlpt: 5, yomi: "おんな・ジョ",
     mean: { ja: "", en: "woman; female", es: "femenino; mujer" },
     on: [
       { yomi: "ジョ", words: [] },
@@ -1369,7 +1392,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "小", grade: 1, yomi: "ちいさい・ショウ",
+    k: "小", grade: 1, jlpt: 5, yomi: "ちいさい・ショウ",
     mean: { ja: "", en: "little; small", es: "poco; pequeño" },
     on: [
       { yomi: "ショウ", words: [] },
@@ -1380,7 +1403,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "上", grade: 1, yomi: "うえ・ジョウ",
+    k: "上", grade: 1, jlpt: 5, yomi: "うえ・ジョウ",
     mean: { ja: "", en: "above; up", es: "arriba; encima; parte superior" },
     on: [
       { yomi: "ジョウ", words: [] },
@@ -1402,7 +1425,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "森", grade: 1, yomi: "もり・シン",
+    k: "森", grade: 1, jlpt: 2, yomi: "もり・シン",
     mean: { ja: "", en: "forest; woods", es: "bosque" },
     on: [
       { yomi: "シン", words: [] },
@@ -1413,7 +1436,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "人", grade: 1, yomi: "ひと・ジン",
+    k: "人", grade: 1, jlpt: 5, yomi: "ひと・ジン",
     mean: { ja: "", en: "person", es: "persona" },
     on: [
       { yomi: "ジン", words: [] },
@@ -1425,7 +1448,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "水", grade: 1, yomi: "みず・スイ",
+    k: "水", grade: 1, jlpt: 5, yomi: "みず・スイ",
     mean: { ja: "", en: "water", es: "agua" },
     on: [
       { yomi: "スイ", words: [] },
@@ -1436,7 +1459,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "正", grade: 1, yomi: "ただしい・セイ",
+    k: "正", grade: 1, jlpt: 4, yomi: "ただしい・セイ",
     mean: { ja: "", en: "correct; justice; righteous", es: "correcto; justo; arreglar" },
     on: [
       { yomi: "セイ", words: [] },
@@ -1451,7 +1474,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "生", grade: 1, yomi: "いきる・セイ",
+    k: "生", grade: 1, jlpt: 5, yomi: "いきる・セイ",
     mean: { ja: "", en: "life; genuine; birth", es: "vida; nacimiento; vivir" },
     on: [
       { yomi: "セイ", words: [] },
@@ -1478,7 +1501,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "青", grade: 1, yomi: "あお・セイ",
+    k: "青", grade: 1, jlpt: 4, yomi: "あお・セイ",
     mean: { ja: "", en: "blue; green", es: "azul; verde; pálido" },
     on: [
       { yomi: "セイ", words: [] },
@@ -1491,7 +1514,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "石", grade: 1, yomi: "いし・セキ",
+    k: "石", grade: 1, jlpt: 3, yomi: "いし・セキ",
     mean: { ja: "", en: "stone", es: "piedra" },
     on: [
       { yomi: "セキ", words: [] },
@@ -1504,7 +1527,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "赤", grade: 1, yomi: "あか・セキ",
+    k: "赤", grade: 1, jlpt: 4, yomi: "あか・セキ",
     mean: { ja: "", en: "red", es: "rojo; enrojecer; enrojecerse" },
     on: [
       { yomi: "セキ", words: [] },
@@ -1519,7 +1542,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "先", grade: 1, yomi: "さき・セン",
+    k: "先", grade: 1, jlpt: 5, yomi: "さき・セン",
     mean: { ja: "", en: "before; ahead; previous", es: "antes; adelante; previo" },
     on: [
       { yomi: "セン", words: [] },
@@ -1531,7 +1554,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "千", grade: 1, yomi: "ち・セン",
+    k: "千", grade: 1, jlpt: 5, yomi: "ち・セン",
     mean: { ja: "", en: "thousand", es: "mil; muchos" },
     on: [
       { yomi: "セン", words: [] },
@@ -1542,7 +1565,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "川", grade: 1, yomi: "かわ・セン",
+    k: "川", grade: 1, jlpt: 5, yomi: "かわ・セン",
     mean: { ja: "", en: "stream; river; river or three-stroke river radical (no. 47)", es: "arroyo; río" },
     on: [
       { yomi: "セン", words: [] },
@@ -1553,7 +1576,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "早", grade: 1, yomi: "はやい・ソウ",
+    k: "早", grade: 1, jlpt: 4, yomi: "はやい・ソウ",
     mean: { ja: "", en: "early; fast", es: "temprano; rápido; pronto" },
     on: [
       { yomi: "ソウ", words: [] },
@@ -1568,7 +1591,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "草", grade: 1, yomi: "くさ・ソウ",
+    k: "草", grade: 1, jlpt: 3, yomi: "くさ・ソウ",
     mean: { ja: "", en: "grass; weeds; herbs", es: "hierba; planta" },
     on: [
       { yomi: "ソウ", words: [] },
@@ -1579,7 +1602,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "足", grade: 1, yomi: "あし・ソク",
+    k: "足", grade: 1, jlpt: 4, yomi: "あし・ソク",
     mean: { ja: "", en: "leg; foot; be sufficient", es: "pierna; pie; ser suficiente" },
     on: [
       { yomi: "ソク", words: [] },
@@ -1593,7 +1616,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "村", grade: 1, yomi: "むら・ソン",
+    k: "村", grade: 1, jlpt: 2, yomi: "むら・ソン",
     mean: { ja: "", en: "village; town", es: "ciudad; pueblo" },
     on: [
       { yomi: "ソン", words: [] },
@@ -1604,7 +1627,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "大", grade: 1, yomi: "おおきい・ダイ",
+    k: "大", grade: 1, jlpt: 5, yomi: "おおきい・ダイ",
     mean: { ja: "", en: "large; big", es: "grande; muy; mucho" },
     on: [
       { yomi: "ダイ", words: [] },
@@ -1616,7 +1639,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "男", grade: 1, yomi: "おとこ・ダン",
+    k: "男", grade: 1, jlpt: 5, yomi: "おとこ・ダン",
     mean: { ja: "", en: "male", es: "masculino; hombre" },
     on: [
       { yomi: "ダン", words: [] },
@@ -1629,7 +1652,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "竹", grade: 1, yomi: "たけ・チク",
+    k: "竹", grade: 1, jlpt: 2, yomi: "たけ・チク",
     mean: { ja: "", en: "bamboo", es: "bambú" },
     on: [
       { yomi: "チク", words: [] },
@@ -1640,7 +1663,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "中", grade: 1, yomi: "なか・チュウ",
+    k: "中", grade: 1, jlpt: 5, yomi: "なか・チュウ",
     mean: { ja: "", en: "in; inside; middle", es: "centro; dentro; interior" },
     on: [
       { yomi: "チュウ", words: [] },
@@ -1653,7 +1676,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "虫", grade: 1, yomi: "むし・チュウ",
+    k: "虫", grade: 1, jlpt: 2, yomi: "むし・チュウ",
     mean: { ja: "", en: "insect; bug; temper", es: "insecto; bicho" },
     on: [
       { yomi: "チュウ", words: [] },
@@ -1665,7 +1688,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "町", grade: 1, yomi: "まち・チョウ",
+    k: "町", grade: 1, jlpt: 4, yomi: "まち・チョウ",
     mean: { ja: "", en: "town; village; block", es: "pueblo; ciudad; bloque" },
     on: [
       { yomi: "チョウ", words: [] },
@@ -1676,7 +1699,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "天", grade: 1, yomi: "あまつ・テン",
+    k: "天", grade: 1, jlpt: 5, yomi: "あまつ・テン",
     mean: { ja: "", en: "heavens; sky; imperial", es: "paraíso; cielo; imperial" },
     on: [
       { yomi: "テン", words: [] },
@@ -1688,7 +1711,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "田", grade: 1, yomi: "た・デン",
+    k: "田", grade: 1, jlpt: 4, yomi: "た・デン",
     mean: { ja: "", en: "rice field; rice paddy", es: "campo de arroz; arrozal" },
     on: [
       { yomi: "デン", words: [] },
@@ -1699,7 +1722,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "土", grade: 1, yomi: "つち・ド",
+    k: "土", grade: 1, jlpt: 5, yomi: "つち・ド",
     mean: { ja: "", en: "soil; earth; ground", es: "suelo; tierra; Turquía" },
     on: [
       { yomi: "ド", words: [] },
@@ -1711,7 +1734,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "二", grade: 1, yomi: "ふた・ニ",
+    k: "二", grade: 1, jlpt: 5, yomi: "ふた・ニ",
     mean: { ja: "", en: "two; two radical (no. 7)", es: "dos; 2" },
     on: [
       { yomi: "ニ", words: [] },
@@ -1725,7 +1748,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "日", grade: 1, yomi: "ひ・ニチ",
+    k: "日", grade: 1, jlpt: 5, yomi: "ひ・ニチ",
     mean: { ja: "", en: "day; sun; Japan", es: "día; solar; Japón" },
     on: [
       { yomi: "ニチ", words: [] },
@@ -1737,7 +1760,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "年", grade: 1, yomi: "とし・ネン",
+    k: "年", grade: 1, jlpt: 5, yomi: "とし・ネン",
     mean: { ja: "", en: "year; counter for years", es: "año; edad" },
     on: [
       { yomi: "ネン", words: [] },
@@ -1748,7 +1771,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "白", grade: 1, yomi: "しろ・ハク",
+    k: "白", grade: 1, jlpt: 5, yomi: "しろ・ハク",
     mean: { ja: "", en: "white", es: "blanco" },
     on: [
       { yomi: "ハク", words: [] },
@@ -1761,7 +1784,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "八", grade: 1, yomi: "や・ハチ",
+    k: "八", grade: 1, jlpt: 5, yomi: "や・ハチ",
     mean: { ja: "", en: "eight; eight radical (no. 12)", es: "ocho; 8" },
     on: [
       { yomi: "ハチ", words: [] },
@@ -1776,7 +1799,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "百", grade: 1, yomi: "もも・ヒャク",
+    k: "百", grade: 1, jlpt: 5, yomi: "もも・ヒャク",
     mean: { ja: "", en: "hundred", es: "cien; muchos" },
     on: [
       { yomi: "ヒャク", words: [] },
@@ -1788,7 +1811,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "文", grade: 1, yomi: "ふみ・ブン",
+    k: "文", grade: 1, jlpt: 4, yomi: "ふみ・ブン",
     mean: { ja: "", en: "sentence; literature; style", es: "letras; literatura" },
     on: [
       { yomi: "ブン", words: [] },
@@ -1801,7 +1824,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "本", grade: 1, yomi: "もと・ホン",
+    k: "本", grade: 1, jlpt: 5, yomi: "もと・ホン",
     mean: { ja: "", en: "book; present; main", es: "libro; origen; base" },
     on: [
       { yomi: "ホン", words: [] },
@@ -1812,7 +1835,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "名", grade: 1, yomi: "な・メイ",
+    k: "名", grade: 1, jlpt: 5, yomi: "な・メイ",
     mean: { ja: "", en: "name; noted; distinguished", es: "nombre; célebre; distinguido" },
     on: [
       { yomi: "メイ", words: [] },
@@ -1824,7 +1847,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "木", grade: 1, yomi: "き・ボク",
+    k: "木", grade: 1, jlpt: 5, yomi: "き・ボク",
     mean: { ja: "", en: "tree; wood", es: "árbol; madera" },
     on: [
       { yomi: "ボク", words: [] },
@@ -1836,7 +1859,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "目", grade: 1, yomi: "め・モク",
+    k: "目", grade: 1, jlpt: 4, yomi: "め・モク",
     mean: { ja: "", en: "eye; class; look", es: "ojo; mirada; percepción" },
     on: [
       { yomi: "モク", words: [] },
@@ -1848,7 +1871,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "夕", grade: 1, yomi: "ゆう・セキ",
+    k: "夕", grade: 1, jlpt: 4, yomi: "ゆう・セキ",
     mean: { ja: "", en: "evening", es: "tarde; noche" },
     on: [
       { yomi: "セキ", words: [] },
@@ -1859,7 +1882,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "立", grade: 1, yomi: "たつ・リツ",
+    k: "立", grade: 1, jlpt: 4, yomi: "たつ・リツ",
     mean: { ja: "", en: "stand up; rise; set up", es: "levantarse; alzarse; ponerse en pie" },
     on: [
       { yomi: "リツ", words: [] },
@@ -1873,7 +1896,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "力", grade: 1, yomi: "ちから・リョク",
+    k: "力", grade: 1, jlpt: 4, yomi: "ちから・リョク",
     mean: { ja: "", en: "power; strength; strong", es: "potencia; poder; fuerza" },
     on: [
       { yomi: "リョク", words: [] },
@@ -1886,7 +1909,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "林", grade: 1, yomi: "はやし・リン",
+    k: "林", grade: 1, jlpt: 2, yomi: "はやし・リン",
     mean: { ja: "", en: "grove; forest", es: "arboleda; soto" },
     on: [
       { yomi: "リン", words: [] },
@@ -1897,7 +1920,7 @@ const KANJI = [
     ex: [],
   },
   {
-    k: "六", grade: 1, yomi: "む・ロク",
+    k: "六", grade: 1, jlpt: 5, yomi: "む・ロク",
     mean: { ja: "", en: "six", es: "seis; 6" },
     on: [
       { yomi: "ロク", words: [] },
@@ -1931,7 +1954,7 @@ const UI = {
     back: "← 一覧", see: "見る", write: "書く",
     strokes: "画", related: "次はこれ",
     searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
-    done: "書けた", learningOnly: "練習中の字だけ",
+    done: "書けた", learningOnly: "練習中の字だけ", levelAll: "すべて",
     folder: "フォルダに追加", folderDone: "保存して閉じる", folderAll: "すべて", folderAdd: "フォルダを作る", folderNew: "＋ 新しいフォルダ", folderTitle: "新しいフォルダ",
     folderName: "フォルダの名前({n}文字まで)", folderSave: "保存", folderCancel: "やめる", folderEdit: "編集", folderCount: "{n}字",
     menuAdd: "字を追加", menuRemove: "字を消す", menuRename: "名前を変える", menuDelete: "フォルダを消す",
@@ -1953,13 +1976,15 @@ const UI = {
     none: "—", noEx: "例文はこれから入れます",
     credit: "書き順のデータは KanjiVG を使っています。",
     credits: "出典",
+    creditsJlpt: "JLPTのレベルは、Jonathan WallerさんのJLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)をもとにしています。JLPTは公式の漢字リストを出していないため、レベルは目安です。",
+    creditsJlptData: "レベルのデータは、このリストをもとにした kanji-data(David Gouveia、MIT License)から取りました。",
     creditsKanjidic: "このアプリは、KANJIDICの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
   },
   en: {
     back: "← List", see: "Watch", write: "Write",
     strokes: " strokes", related: "Next",
     searchHint: "Search kanji, reading, meaning", noResult: "No results",
-    done: "I can write it", learningOnly: "Still learning",
+    done: "I can write it", learningOnly: "Still learning", levelAll: "All",
     folder: "Add to folder", folderDone: "Save and close", folderAll: "All", folderAdd: "New folder", folderNew: "＋ New folder", folderTitle: "New folder",
     folderName: "Folder name (up to {n})", folderSave: "Save", folderCancel: "Cancel", folderEdit: "Edit", folderCount: "{n} kanji",
     menuAdd: "Add kanji", menuRemove: "Remove kanji", menuRename: "Rename", menuDelete: "Delete folder",
@@ -1981,13 +2006,15 @@ const UI = {
     none: "—", noEx: "Examples coming soon.",
     credit: "Stroke order data: KanjiVG.",
     credits: "Credits",
+    creditsJlpt: "JLPT levels are based on Jonathan Waller's JLPT Resources (https://www.tanos.co.uk/jlpt/, CC BY). The JLPT does not publish an official kanji list, so the levels are only a guide.",
+    creditsJlptData: "The level data was taken from kanji-data (David Gouveia, MIT License), which is based on this list.",
     creditsKanjidic: "This app uses the KANJIDIC dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
   },
   es: {
     back: "← Lista", see: "Ver", write: "Escribir",
     strokes: " trazos", related: "Siguiente",
     searchHint: "Buscar kanji, lectura, significado", noResult: "Sin resultados",
-    done: "Ya lo escribo", learningOnly: "Aún practicando",
+    done: "Ya lo escribo", learningOnly: "Aún practicando", levelAll: "Todos",
     folder: "Añadir a carpeta", folderDone: "Guardar y cerrar", folderAll: "Todos", folderAdd: "Nueva carpeta", folderNew: "＋ Nueva carpeta", folderTitle: "Nueva carpeta",
     folderName: "Nombre (máx. {n})", folderSave: "Guardar", folderCancel: "Cancelar", folderEdit: "Editar", folderCount: "{n} kanji",
     menuAdd: "Añadir kanji", menuRemove: "Quitar kanji", menuRename: "Cambiar nombre", menuDelete: "Eliminar carpeta",
@@ -2009,6 +2036,8 @@ const UI = {
     none: "—", noEx: "Pronto habrá ejemplos.",
     credit: "Datos del orden de los trazos: KanjiVG.",
     credits: "Créditos",
+    creditsJlpt: "Los niveles del JLPT se basan en JLPT Resources de Jonathan Waller (https://www.tanos.co.uk/jlpt/, CC BY). El JLPT no publica una lista oficial de kanji, así que los niveles son solo orientativos.",
+    creditsJlptData: "Los datos de niveles se tomaron de kanji-data (David Gouveia, licencia MIT), que se basa en esta lista.",
     creditsKanjidic: "Esta aplicación usa el archivo de diccionario KANJIDIC. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
   },
 };
@@ -2107,6 +2136,8 @@ function showCredits() {
   $("credits-back").textContent = t.back;
   $("credits-title").textContent = t.credits;
   $("credits-kanjidic").textContent = t.creditsKanjidic;
+  $("credits-jlpt").textContent = t.creditsJlpt;
+  $("credits-jlpt-data").textContent = t.creditsJlptData;
   $("credits-kanjivg").textContent = t.credit;
 }
 
@@ -2156,6 +2187,7 @@ function renderList() {
   $("search-input").setAttribute("aria-label", UI[lang].searchHint);
   $("search-clear").setAttribute("aria-label", UI[lang].clear);
   $("learning-label").textContent = UI[lang].learningOnly;
+  renderLevels();
   renderAccount();
   renderFolders();
   renderItems();
@@ -2170,9 +2202,11 @@ function renderItems() {
     .replace(/([ぁ-ゖー々一-龯])[a-z]{1,3}$/, "$1");
   const folder = selectedFolder();  // 「すべて」のときは undefined
   const learningOnly = $("learning-only").checked;  // 「練習中の字だけ」
+  // 検索・フォルダ・「練習中の字だけ」・レベルの、全部を満たす字だけ
   const items = sortedKanji().filter(function (item) {
     if (folder && !folder.kanji.includes(item.k)) return false;
     if (learningOnly && written.has(item.k)) return false;
+    if (levelFilter && String(item.jlpt) !== levelFilter) return false;  // レベルがない字は「すべて」のときだけ
     return query === "" || searchTargets(item).some(function (text) { return text.includes(query); });
   });
 
@@ -2710,6 +2744,39 @@ function saveKanjiFolders() {
 }
 
 
+// ---------- JLPT のレベルで絞り込む ----------
+// 選んだレベルは、次に開いたときも覚えておく("" は「すべて」、"5" は N5 … "1" は N1)
+let levelFilter = loadLevel();
+
+function loadLevel() {
+  try {
+    const saved = localStorage.getItem("jlpt");
+    return /^[1-5]$/.test(saved) ? saved : "";
+  } catch (e) { return ""; }
+}
+
+// 「すべて」と、アプリに字があるレベルだけを、N5 から順に出す
+function renderLevels() {
+  const present = [5, 4, 3, 2, 1].filter(function (n) {
+    return KANJI.some(function (x) { return x.jlpt === n; });
+  });
+  if (levelFilter && !present.includes(Number(levelFilter))) levelFilter = "";  // 覚えていたレベルの字がもうないとき
+  let html = '<button type="button" data-level="">' + UI[lang].levelAll + '</button>';
+  for (const n of present) html += '<button type="button" data-level="' + n + '">N' + n + '</button>';
+  const tabs = $("level-tabs");
+  tabs.innerHTML = html;
+  tabs.querySelectorAll("button").forEach(function (button) {
+    const active = button.dataset.level === levelFilter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+    if (active && (button.offsetLeft < tabs.scrollLeft ||
+                   button.offsetLeft + button.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) {
+      tabs.scrollLeft = button.offsetLeft;  // 選んでいるボタンが見える位置へ
+    }
+  });
+}
+
+
 // ---------- 書けた(書けるようになった字の記録) ----------
 // フォルダと同じく、このブラウザの localStorage に保存する(フォルダはログインしてもクラウドに保存しないので、これも同じ)
 let written = loadWritten();  // 「書けた」にした字の集まり
@@ -2774,6 +2841,8 @@ function showKanji(item) {
   $("reading").innerHTML = '<span class="tag">' + escapeHtml(t.reading) + '</span>' + escapeHtml(item.yomi);
   renderDone();
   showError("done-error", "");
+  $("level-badge").textContent = item.jlpt ? "N" + item.jlpt : "";
+  $("level-badge").classList.toggle("hidden", !item.jlpt);
   $("tab-see").textContent = t.see;
   $("tab-write").textContent = t.write;
   $("next-btn").textContent = t.next;
@@ -3072,6 +3141,15 @@ function start() {
   // 検索欄: 入力のたびに絞り込む(日本語入力の変換中も input は起きる)
   $("search-input").addEventListener("input", renderItems);
   $("learning-only").addEventListener("change", renderItems);  // 「練習中の字だけ」
+  // JLPT のレベル: 選んだら絞り込んで、覚えておく
+  $("level-tabs").addEventListener("click", function (e) {
+    const button = e.target.closest("button");
+    if (!button) return;
+    levelFilter = button.dataset.level;
+    try { localStorage.setItem("jlpt", levelFilter); } catch (e2) { /* 覚えられなくても、今は絞り込む */ }
+    renderLevels();
+    renderItems();
+  });
   // 「書けた」: 押すたびに付ける・外す
   $("done-btn").addEventListener("click", function () {
     const saved = toggleWritten(current.k);
