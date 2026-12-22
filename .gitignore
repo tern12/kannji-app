@@ -2,3 +2,5 @@
 tools/data/
 kanjidic2.xml.gz
 kanjidic2.xml
+# Python が作るキャッシュ
+__pycache__/
