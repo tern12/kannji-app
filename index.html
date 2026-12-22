@@ -7289,6 +7289,7 @@ const KANJI = [
 ];
 
 // 関連する字のグループ(同じ場面の字)。書き終わったときの「次はこれ」で使う。
+// どのグループにもない字は、例の言葉で一緒に使われている字から選ぶ(② の relatedByWords)。
 // ここを直すと、出る字が変わる。1字が複数のグループに入ってもよい(KANJI にない字は無視する)
 const GROUPS = {
   "病院":   "病院薬飲",
@@ -8353,7 +8354,7 @@ function clearInk() {
 // ---------- 書き終わったら: 次はこれ ----------
 // 関連する字を3つ選ぶ。同じグループの中で、今の字の次から順に(最後まで行ったら先頭へ)。
 // 複数のグループに入る字は、グループから交互に1つずつ。3つに足りなければ、一覧で次の字で埋める。
-// どのグループにも入っていない字は、関連する字がないので、空(「次はこれ」を出さない)
+// どのグループにも入っていない字は、例の言葉から選ぶ(relatedByWords)
 function relatedKanji(k) {
   const lists = Object.values(GROUPS)
     .map(function (members) { return Array.from(members); })
@@ -8362,7 +8363,7 @@ function relatedKanji(k) {
       const i = members.indexOf(k);
       return members.slice(i + 1).concat(members.slice(0, i));
     });
-  if (lists.length === 0) return [];
+  if (lists.length === 0) return relatedByWords(k);
 
   const picked = [];
   function add(c) {
@@ -8382,6 +8383,32 @@ function relatedKanji(k) {
   return picked;
 }
 
+// グループがない字の、関連する字を3つ選ぶ。
+// 1. その字の例の言葉の中で、一緒に使われている字(アプリにある字だけ。言葉の順番に)
+// 2. 足りなければ、同じ JLPT のレベルで、画数が近い字(同じ近さなら、一覧で先に出る字)。レベルがない字は、レベルがない字から
+function relatedByWords(k) {
+  const item = KANJI.find(function (x) { return x.k === k; });
+  const picked = [];
+  function add(x) {
+    if (x && x !== item && picked.length < 3 && !picked.includes(x)) picked.push(x);
+  }
+
+  for (const r of item.on.concat(item.kun)) {
+    for (const word of r.words || []) {
+      const text = word.w.replace(/\{([^|}]+)\|[^}]+\}/g, "$1");  // ふりがなを外す: {学生|がくせい} → 学生
+      for (const c of text) add(KANJI.find(function (x) { return x.k === c; }));
+    }
+  }
+
+  const count = STROKES[k].length;
+  function distance(x) { return Math.abs(STROKES[x.k].length - count); }
+  sortedKanji()
+    .filter(function (x) { return x.jlpt === item.jlpt; })
+    .sort(function (a, b) { return distance(a) - distance(b); })
+    .forEach(add);
+  return picked;
+}
+
 // 意味を短くする(最初の「。」「;」「(」より前だけ)
 function shortMeaning(item) {
   return meaningOf(item).split(/[。;(（]/)[0].trim();
@@ -8389,7 +8416,7 @@ function shortMeaning(item) {
 
 function showRelated() {
   const items = relatedKanji(current.k);
-  if (items.length === 0) return;  // 関連する字がない字では、出さない
+  if (items.length === 0) return;  // 関連する字が1つもなければ、出さない
   $("related-title").textContent = UI[lang].related;
   let html = "";
   for (const item of items) {
