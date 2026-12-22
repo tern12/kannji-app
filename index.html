@@ -212,10 +212,7 @@
   @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } }
   .related-title { margin-bottom: 6px; font-size: 14px; color: #777; text-align: center; }
   .related-list { display: flex; gap: 8px; }
-  .related-list button { flex: 1; min-width: 0; padding: 8px 4px; border: 1px solid #999; background: none; border-radius: 8px; }
-  .related-list span { display: block; }
-  .related-list .rk { font-size: 28px; }
-  .related-list .rm { font-size: 12px; color: #666; line-height: 1.4; overflow-wrap: anywhere; }
+  .related-list button { flex: 1; min-width: 0; padding: 8px 4px; border: 1px solid #999; background: none; border-radius: 8px; font-size: 28px; text-align: center; } /* 漢字だけ */
 
   /* 読み・例文 */
   h2 { font-size: 16px; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #ddd; }
@@ -8435,22 +8432,14 @@ function relatedByWords(k) {
   return picked;
 }
 
-// 意味を短くする(最初の「。」「;」「(」より前だけ)
-function shortMeaning(item) {
-  return meaningOf(item).split(/[。;(（]/)[0].trim();
-}
-
+// カードには漢字だけを出す(意味は出さない)
 function showRelated() {
   const items = relatedKanji(current.k);
   if (items.length === 0) return;  // 関連する字が1つもなければ、出さない
   $("related-title").textContent = UI[lang].related;
   let html = "";
   for (const item of items) {
-    const meaning = shortMeaning(item);  // 意味がない字は、字だけ
-    html += '<button data-k="' + item.k + '">' +
-              '<span class="rk">' + item.k + '</span>' +
-              (meaning ? '<span class="rm">' + escapeHtml(meaning) + '</span>' : '') +
-            '</button>';
+    html += '<button data-k="' + item.k + '">' + item.k + '</button>';
   }
   $("related-list").innerHTML = html;
   $("related").classList.remove("hidden");
