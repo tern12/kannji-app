@@ -1,6 +1,6 @@
 # 自動で入れた例の言葉
 
-- 作った日: 2026-12-22
+- 作った日: 2026-12-23
 - 作り方: `python tools/add_example_words.py --write`(選び方は、スクリプトの最初の説明に書いてある)
 - データ: JMdict(EDRDG、CC BY-SA 4.0)、JmdictFurigana(Doublevil、CC BY-SA)
 - index.html の中では、`auto: true` が付いている。手で直したら `auto: true` を消す
@@ -9,18 +9,18 @@
 
 | | 数 |
 |---|---|
-| 例の言葉を入れた字 | 412 字 |
-| 入れた言葉 | 821 |
+| 例の言葉を入れた字 | 413 字 |
+| 入れた言葉 | 822 |
 | 音読みと訓読みの言葉が1つずつある字 | 306 字 |
-| 言葉が1つだけの字 | 3 字 |
+| 言葉が1つだけの字 | 4 字 |
 | スペイン語の訳がない言葉 | 15 |
 | その字より難しいレベルの字がまざる言葉 | 15 |
 | アプリにない字がまざる言葉 | 19 |
-| 条件に合う言葉が見つからなかった字 | 1 字 |
+| 条件に合う言葉が見つからなかった字 | 0 字 |
 
 ## 条件に合う言葉が見つからなかった字
 
-昭
+なし
 
 ## 選んだ言葉
 
@@ -645,6 +645,7 @@
 | 勝 | N3 | 訓 か[つ] | 勝ち | かち | win; victory | victoria |  |
 | 商 | N3 | 音 ショウ | 商品 | しょうひん | commodity; article of commerce | artículo; producto |  |
 | 商 | N3 | 訓 あきな[う] | 商い | あきない | trade; business | (なし) |  |
+| 昭 | N1 | 音 ショウ | 昭和 | しょうわ | Shōwa era (1926-1989) | era Shōwa (1926-1989) |  |
 | 消 | N3 | 音 ショウ | 消息 | しょうそく | news (from someone); letter | paradero; acontecimiento |  |
 | 消 | N3 | 訓 き[える] | 消える | きえる | to disappear; to vanish | apagarse; desvanecer |  |
 | 章 | N2 | 音 ショウ | 文章 | ぶんしょう | writing; composition | frase; escrito |  |
