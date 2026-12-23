@@ -32,6 +32,7 @@
   1字ずつ見て選んだ言葉(「昭」の「昭和」。tools/pick_example_words.py)も、同じ JMdict からです。スペイン語の訳は AI が付けました。
   例の言葉の読みを1字ずつに分けるのに、JmdictFurigana(Doublevil、JMdict と同じ CC BY-SA)を使っています。
     https://github.com/Doublevil/JmdictFurigana
+  例文(ex)と、その英語・スペイン語の訳は、AI で作りました(tools/check_example_sentences.py で確かめています)。
   JLPT のレベル(jlpt)は、Jonathan Waller さんの JLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)を
   もとにした davidluzgouveia/kanji-data(MIT License)の jlpt_new から取っています(tools/add_jlpt_levels.py)。
   出典はアプリの「出典」の画面にも出しています。
@@ -280,7 +281,8 @@
   .tr { color: #666; font-size: 14px; }
   .oku { color: #d9534f; }                           /* 送り仮名の色 */
   .sentence { margin: 12px 0; }
-  .sentence .ja { font-size: 18px; line-height: 2.2; }
+  .sentence .ja { font-size: 18px; line-height: 2.2; } /* ふりがなの分だけ、行の間を広くする(折り返しても、上の行と重ならない) */
+  .sentence b rt { font-weight: normal; }            /* 例の言葉は太字(赤は送り仮名の色なので使わない)。ふりがなは細いまま */
   rt { font-size: 0.55em; color: #555; }
   .empty { color: #999; }
 </style>
@@ -400,6 +402,10 @@
       <a href="https://github.com/Doublevil/JmdictFurigana" target="_blank" rel="noopener">https://github.com/Doublevil/JmdictFurigana</a><br>
       <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
     </p>
+  </section>
+  <section class="credits-item">
+    <h3 id="credits-ex-title"></h3>
+    <p id="credits-ex"></p>
   </section>
   <section class="credits-item">
     <h3>JLPT</h3>
@@ -603,9 +609,11 @@
 //   kun  : 訓読み。yomi の [ ] の中が送り仮名(赤くなる)。forms の [ ] は位置を示すだけで、表示では黒。
 //          words は例の言葉(音読みの words と同じ形。なくてもよい)。
 //          送り仮名がない読み(forms に [ ] がない)は、words があれば forms は出さない。forms と同じ言葉が words にあるときも出さない
-//   ex   : 例文。{漢字|ふりがな} と書くと、漢字の上にふりがなが付く
+//   ex   : 例文。{漢字|ふりがな} と書くと、漢字の上にふりがなが付く。
+//          words と同じ形で書いた例の言葉(活用していないもの)は、画面で太字になる
 //
-//   例文は今は見本の3字(行・飲・病)だけ。ほかは 3.4 で入れる
+//   「小学1年生」から下の字の例文と訳は、AI が1字に1つずつ書いたもの(手で直してよい)。
+//   直したり足したりしたら、tools/check_example_sentences.py で確かめる
 //   「小学1年生」から下の字は、tools/add_kanjidic_grade.py が KANJIDIC2 から作ったもの(手で直してよい)
 //   その字の読みは、常用漢字表(文化庁)にある読みだけ(tools/remove_non_joyo_readings.py・add_kanjidic_grade.py)
 // =====================================================
@@ -1086,7 +1094,7 @@ const KANJI = [
       { ja: "{昼|ひる}は{軽|かる}い{食事|しょくじ}にします。", en: "I'll have a light meal for lunch.", es: "Al mediodía voy a comer algo ligero." },
     ],
   },
-  // ---------- 小学1年生(KANJIDIC2 から。日本語の意味・例文はまだ。例の言葉は JMdict から自動で入れた) ----------
+  // ---------- 小学1年生(KANJIDIC2 から。日本語の意味はまだ。例の言葉は JMdict から自動で入れた。例文は AI が書いた) ----------
   {
     k: "一", grade: 1, jlpt: 5, yomi: "ひとつ・イチ",
     mean: { ja: "", en: "one; one radical (no.1)", es: "uno; 1" },
@@ -1101,7 +1109,9 @@ const KANJI = [
         { w: "{一休|ひとやす}み", en: "(short) rest; breather", es: "descanso", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{午後|ごご}{一時|いちじ}に、{駅|えき}で{会|あ}いましょう。", en: "Let's meet at the station at 1 p.m.", es: "Nos vemos en la estación a la una de la tarde." },
+    ],
   },
   {
     k: "右", grade: 1, jlpt: 5, yomi: "みぎ・ウ",
@@ -1117,7 +1127,9 @@ const KANJI = [
         { w: "{右手|みぎて}", en: "right hand", es: "mano derecha", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{道|みち}をわたる{前|まえ}に、{左右|さゆう}を{見|み}ます。", en: "I look left and right before I cross the street.", es: "Miro a los dos lados antes de cruzar la calle." },
+    ],
   },
   {
     k: "雨", grade: 1, jlpt: 5, yomi: "あめ・ウ",
@@ -1132,7 +1144,9 @@ const KANJI = [
         { w: "{大雨|おおあめ}", en: "heavy rain; torrential rainfall", es: "chaparrón; chubasco", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{雨天|うてん}の{場合|ばあい}、{運動会|うんどうかい}は{中止|ちゅうし}です。", en: "If it rains, the sports day will be canceled.", es: "Si llueve, se cancelará el día deportivo." },
+    ],
   },
   {
     k: "円", grade: 1, jlpt: 5, yomi: "まるい・エン",
@@ -1147,7 +1161,9 @@ const KANJI = [
         { w: "{円|まる}い", en: "round; circular", es: "redondo; circular", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{円高|えんだか}で、{海外|かいがい}{旅行|りょこう}が{安|やす}くなりました。", en: "The yen is strong, so trips abroad are cheaper now.", es: "El yen está fuerte y ahora es más barato viajar al extranjero." },
+    ],
   },
   {
     k: "王", grade: 1, jlpt: 3, yomi: "オウ",
@@ -1159,7 +1175,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{絵本|えほん}の{女王|じょおう}は、{赤|あか}い{服|ふく}を{着|き}ています。", en: "The queen in the picture book is dressed in red.", es: "La reina del libro ilustrado va vestida de rojo." },
+    ],
   },
   {
     k: "音", grade: 1, jlpt: 4, yomi: "おと・オン",
@@ -1176,7 +1194,9 @@ const KANJI = [
         { w: "{本音|ほんね}", en: "real intention; motive", es: "intenciones verdaderas", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{音楽|おんがく}を{聞|き}きながら、そうじをします。", en: "I listen to music while I clean.", es: "Escucho música mientras limpio." },
+    ],
   },
   {
     k: "下", grade: 1, jlpt: 5, yomi: "した・カ",
@@ -1201,7 +1221,9 @@ const KANJI = [
       { yomi: "お[ろす]", forms: "下[ろす]" },
       { yomi: "お[りる]", forms: "下[りる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{服|ふく}は、{上下|じょうげ}で{五千円|ごせんえん}でした。", en: "The top and bottom together cost 5,000 yen.", es: "La parte de arriba y la de abajo costaron 5000 yenes en total." },
+    ],
   },
   {
     k: "火", grade: 1, jlpt: 5, yomi: "ひ・カ",
@@ -1216,7 +1238,9 @@ const KANJI = [
         { w: "{花火|はなび}", en: "fireworks", es: "fuegos artificiales", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "ハワイ{旅行|りょこう}で、{火山|かざん}を{見|み}ました。", en: "I saw a volcano on my trip to Hawaii.", es: "Vi un volcán en mi viaje a Hawái." },
+    ],
   },
   {
     k: "花", grade: 1, jlpt: 4, yomi: "はな・カ",
@@ -1231,7 +1255,9 @@ const KANJI = [
         { w: "{花火|はなび}", en: "fireworks", es: "fuegos artificiales", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "さくらの{開花|かいか}は、いつごろですか。", en: "When do the cherry trees bloom?", es: "¿Cuándo florecen los cerezos?" },
+    ],
   },
   {
     k: "貝", grade: 1, jlpt: 2, yomi: "かい",
@@ -1243,7 +1269,9 @@ const KANJI = [
         { w: "{貝殻|かいがら}", en: "seashell; shell", es: "concha; caparazón", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{海|うみ}で、きれいな{貝|かい}を{拾|ひろ}いました。", en: "I picked up a pretty shell at the beach.", es: "Recogí una concha bonita en la playa." },
+    ],
   },
   {
     k: "気", grade: 1, jlpt: 5, yomi: "キ",
@@ -1256,7 +1284,9 @@ const KANJI = [
       { yomi: "ケ", words: [] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "このパン{屋|や}は、とても{人気|にんき}です。", en: "This bakery is very popular.", es: "Esta panadería es muy popular." },
+    ],
   },
   {
     k: "休", grade: 1, jlpt: 5, yomi: "やすむ・キュウ",
@@ -1273,7 +1303,9 @@ const KANJI = [
       { yomi: "やす[まる]", forms: "休[まる]" },
       { yomi: "やす[める]", forms: "休[める]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{休日|きゅうじつ}は、{子|こ}どもと{公園|こうえん}に{行|い}きます。", en: "On my days off, I go to the park with my child.", es: "En mis días libres voy al parque con mi hijo." },
+    ],
   },
   {
     k: "玉", grade: 1, jlpt: 2, yomi: "たま・ギョク",
@@ -1287,7 +1319,9 @@ const KANJI = [
         { w: "{目玉|めだま}", en: "eyeball", es: "", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "おじいちゃんがお{年玉|としだま}をくれました。", en: "My grandpa gave me New Year's money.", es: "Mi abuelo me dio dinero de Año Nuevo." },
+    ],
   },
   {
     k: "金", grade: 1, jlpt: 5, yomi: "かね・キン",
@@ -1303,7 +1337,9 @@ const KANJI = [
         { w: "お{金|かね}", en: "money", es: "dinero", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大金|たいきん}を{持|も}って{歩|ある}くのは、こわいです。", en: "It's scary to walk around with a lot of money.", es: "Me da miedo llevar mucho dinero encima." },
+    ],
   },
   {
     k: "九", grade: 1, jlpt: 5, yomi: "ここの・キュウ",
@@ -1320,7 +1356,9 @@ const KANJI = [
       ] },
       { yomi: "ここの[つ]", forms: "九[つ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{九月|くがつ}になっても、まだ{暑|あつ}いです。", en: "It's September, but it's still hot.", es: "Ya es septiembre, pero todavía hace calor." },
+    ],
   },
   {
     k: "空", grade: 1, jlpt: 4, yomi: "そら・クウ",
@@ -1338,7 +1376,9 @@ const KANJI = [
       { yomi: "あ[ける]", forms: "空[ける]" },
       { yomi: "から", forms: "空" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{山|やま}の{空気|くうき}は、とてもきれいです。", en: "The mountain air is very clean.", es: "El aire de la montaña es muy puro." },
+    ],
   },
   {
     k: "月", grade: 1, jlpt: 5, yomi: "つき・ゲツ",
@@ -1354,7 +1394,9 @@ const KANJI = [
         { w: "{半月|はんつき}", en: "half a month", es: "media luna", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今月|こんげつ}は、{仕事|しごと}がいそがしいです。", en: "I'm busy with work this month.", es: "Este mes tengo mucho trabajo." },
+    ],
   },
   {
     k: "犬", grade: 1, jlpt: 4, yomi: "いぬ・ケン",
@@ -1369,7 +1411,9 @@ const KANJI = [
         { w: "{子犬|こいぬ}", en: "puppy", es: "cachorro; perrito", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{毎朝|まいあさ}、{愛犬|あいけん}とさんぽをします。", en: "I take my dog for a walk every morning.", es: "Todas las mañanas saco a pasear a mi perro." },
+    ],
   },
   {
     k: "見", grade: 1, jlpt: 5, yomi: "みる・ケン",
@@ -1386,7 +1430,9 @@ const KANJI = [
       { yomi: "み[える]", forms: "見[える]" },
       { yomi: "み[せる]", forms: "見[せる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{来週|らいしゅう}、パンの{工場|こうじょう}を{見学|けんがく}します。", en: "We're visiting a bread factory next week.", es: "La próxima semana visitaremos una fábrica de pan." },
+    ],
   },
   {
     k: "五", grade: 1, jlpt: 5, yomi: "いつ・ゴ",
@@ -1402,7 +1448,9 @@ const KANJI = [
       ] },
       { yomi: "いつ[つ]", forms: "五[つ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{五月|ごがつ}は、{天気|てんき}がいい{日|ひ}が{多|おお}いです。", en: "There are a lot of nice days in May.", es: "En mayo hace buen tiempo muchos días." },
+    ],
   },
   {
     k: "口", grade: 1, jlpt: 4, yomi: "くち・コウ",
@@ -1418,7 +1466,9 @@ const KANJI = [
         { w: "{入|い}り{口|ぐち}", en: "entrance; entry", es: "entrada; puerta", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "わたしの{町|まち}は、{人口|じんこう}が{少|すく}ないです。", en: "My town has a small population.", es: "Mi pueblo tiene pocos habitantes." },
+    ],
   },
   {
     k: "左", grade: 1, jlpt: 5, yomi: "ひだり・サ",
@@ -1433,7 +1483,9 @@ const KANJI = [
         { w: "{左手|ひだりて}", en: "left hand", es: "mano izquierda", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{子|こ}どもが、くつの{左右|さゆう}をまちがえました。", en: "My child put their shoes on the wrong feet.", es: "Mi hijo se puso los zapatos al revés." },
+    ],
   },
   {
     k: "三", grade: 1, jlpt: 5, yomi: "み・サン",
@@ -1450,7 +1502,9 @@ const KANJI = [
       { yomi: "み[つ]", forms: "三[つ]" },
       { yomi: "みっ[つ]", forms: "三[つ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "わたしは{三人|さんにん}{兄弟|きょうだい}の{真|ま}ん{中|なか}です。", en: "I'm the middle child of three.", es: "Somos tres hermanos y yo soy el del medio." },
+    ],
   },
   {
     k: "山", grade: 1, jlpt: 5, yomi: "やま・サン",
@@ -1465,7 +1519,9 @@ const KANJI = [
         { w: "{山登|やまのぼ}り", en: "mountain climbing; mountaineering", es: "alpinismo; montañismo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{火山|かざん}の{近|ちか}くには、おんせんが{多|おお}いです。", en: "There are many hot springs near volcanoes.", es: "Hay muchas aguas termales cerca de los volcanes." },
+    ],
   },
   {
     k: "四", grade: 1, jlpt: 5, yomi: "よ・シ",
@@ -1483,7 +1539,9 @@ const KANJI = [
       ] },
       { yomi: "よん", forms: "四" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{四月|しがつ}に、{新|あたら}しい{仕事|しごと}を{始|はじ}めます。", en: "I'm starting a new job in April.", es: "En abril empiezo un trabajo nuevo." },
+    ],
   },
   {
     k: "子", grade: 1, jlpt: 5, yomi: "こ・シ",
@@ -1499,7 +1557,9 @@ const KANJI = [
         { w: "{女|おんな}の{子|こ}", en: "girl; daughter", es: "chica; muchacha", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "テレビで{女子|じょし}サッカーを{見|み}ました。", en: "I watched women's soccer on TV.", es: "Vi fútbol femenino en la tele." },
+    ],
   },
   {
     k: "糸", grade: 1, jlpt: 2, yomi: "いと・シ",
@@ -1513,7 +1573,9 @@ const KANJI = [
         { w: "{糸|いと}", en: "thread; yarn", es: "hilo; filamento", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{母|はは}が{毛糸|けいと}のぼうしを{作|つく}ってくれました。", en: "My mother made me a wool hat.", es: "Mi madre me hizo un gorro de lana." },
+    ],
   },
   {
     k: "字", grade: 1, jlpt: 4, yomi: "あざ・ジ",
@@ -1527,7 +1589,9 @@ const KANJI = [
     kun: [
       { yomi: "あざ", forms: "字" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{毎日|まいにち}、{漢字|かんじ}を{五|いつ}つおぼえます。", en: "I learn five kanji every day.", es: "Aprendo cinco kanji cada día." },
+    ],
   },
   {
     k: "耳", grade: 1, jlpt: 3, yomi: "みみ・ジ",
@@ -1542,7 +1606,9 @@ const KANJI = [
         { w: "{耳元|みみもと}", en: "close to the ear", es: "cercano al oído; cerca de la oreja", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{耳|みみ}がいたいので、{耳鼻科|じびか}に{行|い}きます。", en: "My ear hurts, so I'm going to an ear, nose and throat doctor.", es: "Me duele el oído, así que voy al otorrino." },
+    ],
   },
   {
     k: "七", grade: 1, jlpt: 5, yomi: "なな・シチ",
@@ -1559,7 +1625,9 @@ const KANJI = [
         { w: "{七日|なのか}", en: "7th day of the month", es: "séptimo día del año", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{七月|しちがつ}から、{夏休|なつやす}みが{始|はじ}まります。", en: "Summer vacation starts in July.", es: "Las vacaciones de verano empiezan en julio." },
+    ],
   },
   {
     k: "車", grade: 1, jlpt: 5, yomi: "くるま・シャ",
@@ -1574,7 +1642,9 @@ const KANJI = [
         { w: "{歯車|はぐるま}", en: "gear; cogwheel", es: "engranaje; rueda dentada", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{電車|でんしゃ}の{中|なか}で、いつも{本|ほん}を{読|よ}みます。", en: "I always read a book on the train.", es: "Siempre leo un libro en el tren." },
+    ],
   },
   {
     k: "手", grade: 1, jlpt: 4, yomi: "て・シュ",
@@ -1589,7 +1659,9 @@ const KANJI = [
         { w: "{手紙|てがみ}", en: "letter; note", es: "carta", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{歌手|かしゅ}は、{声|こえ}がとてもきれいです。", en: "This singer has a beautiful voice.", es: "Esta cantante tiene una voz muy bonita." },
+    ],
   },
   {
     k: "十", grade: 1, jlpt: 5, yomi: "とお・ジュウ",
@@ -1606,7 +1678,9 @@ const KANJI = [
       ] },
       { yomi: "と", forms: "十" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{店|みせ}は、{何十|なんじゅう}{年|ねん}も{前|まえ}からあります。", en: "This shop has been here for decades.", es: "Esta tienda lleva décadas aquí." },
+    ],
   },
   {
     k: "女", grade: 1, jlpt: 5, yomi: "おんな・ジョ",
@@ -1624,7 +1698,9 @@ const KANJI = [
       ] },
       { yomi: "め", forms: "女" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{女子|じょし}トイレはどこですか。", en: "Where is the women's restroom?", es: "¿Dónde está el baño de mujeres?" },
+    ],
   },
   {
     k: "小", grade: 1, jlpt: 5, yomi: "ちいさい・ショウ",
@@ -1639,7 +1715,9 @@ const KANJI = [
         { w: "{小|ちい}さい", en: "small; little", es: "pequeño", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "むすこは{来年|らいねん}、{小学校|しょうがっこう}に{入|はい}ります。", en: "My son starts elementary school next year.", es: "Mi hijo empieza la escuela primaria el año que viene." },
+    ],
   },
   {
     k: "上", grade: 1, jlpt: 5, yomi: "うえ・ジョウ",
@@ -1661,7 +1739,9 @@ const KANJI = [
       { yomi: "のぼ[せる]", forms: "上[せる]" },
       { yomi: "のぼ[す]", forms: "上[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{箱|はこ}の{上下|じょうげ}に{気|き}をつけてください。", en: "Please keep the box right side up.", es: "Por favor, no ponga la caja al revés." },
+    ],
   },
   {
     k: "森", grade: 1, jlpt: 2, yomi: "もり・シン",
@@ -1676,7 +1756,9 @@ const KANJI = [
         { w: "{森|もり}", en: "forest", es: "bosque", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{森林|しんりん}の{中|なか}を{歩|ある}くと、{気持|きも}ちがいいです。", en: "It feels good to walk in the forest.", es: "Es agradable caminar por el bosque." },
+    ],
   },
   {
     k: "人", grade: 1, jlpt: 5, yomi: "ひと・ジン",
@@ -1692,7 +1774,9 @@ const KANJI = [
         { w: "{人々|ひとびと}", en: "people; men and women", es: "personas (gente)", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "どのケーキが{一番|いちばん}{人気|にんき}ですか。", en: "Which cake is the most popular?", es: "¿Cuál es el pastel más popular?" },
+    ],
   },
   {
     k: "水", grade: 1, jlpt: 5, yomi: "みず・スイ",
@@ -1707,7 +1791,9 @@ const KANJI = [
         { w: "{水着|みずぎ}", en: "bathing suit; swimsuit", es: "traje de baño; bañador", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{水中|すいちゅう}でも{使|つか}えるカメラを{買|か}いました。", en: "I bought a camera that works underwater.", es: "Compré una cámara que funciona bajo el agua." },
+    ],
   },
   {
     k: "正", grade: 1, jlpt: 4, yomi: "ただしい・セイ",
@@ -1725,7 +1811,9 @@ const KANJI = [
       { yomi: "ただ[す]", forms: "正[す]" },
       { yomi: "まさ", forms: "正" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{電車|でんしゃ}は、{正午|しょうご}に{京都|きょうと}に{着|つ}きます。", en: "The train arrives in Kyoto at noon.", es: "El tren llega a Kioto al mediodía." },
+    ],
   },
   {
     k: "生", grade: 1, jlpt: 5, yomi: "いきる・セイ",
@@ -1751,7 +1839,9 @@ const KANJI = [
       { yomi: "き", forms: "生" },
       { yomi: "なま", forms: "生" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{学生|がくせい}の{時|とき}、よく{旅行|りょこう}をしました。", en: "I traveled a lot when I was a student.", es: "Viajaba mucho cuando era estudiante." },
+    ],
   },
   {
     k: "青", grade: 1, jlpt: 4, yomi: "あお・セイ",
@@ -1768,7 +1858,9 @@ const KANJI = [
       ] },
       { yomi: "あお[い]", forms: "青[い]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{親切|しんせつ}な{青年|せいねん}が{道|みち}を{教|おし}えてくれました。", en: "A kind young man showed me the way.", es: "Un joven amable me indicó el camino." },
+    ],
   },
   {
     k: "石", grade: 1, jlpt: 3, yomi: "いし・セキ",
@@ -1785,7 +1877,9 @@ const KANJI = [
         { w: "{石|いし}", en: "stone; rock", es: "piedra", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{化石|かせき}は、{魚|さかな}の{形|かたち}をしています。", en: "This fossil is shaped like a fish.", es: "Este fósil tiene forma de pez." },
+    ],
   },
   {
     k: "赤", grade: 1, jlpt: 4, yomi: "あか・セキ",
@@ -1804,7 +1898,9 @@ const KANJI = [
       { yomi: "あか[らむ]", forms: "赤[らむ]" },
       { yomi: "あか[らめる]", forms: "赤[らめる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{赤道|せきどう}の{近|ちか}くは、{一年中|いちねんじゅう}{暑|あつ}いです。", en: "It's hot all year round near the equator.", es: "Cerca del ecuador hace calor todo el año." },
+    ],
   },
   {
     k: "先", grade: 1, jlpt: 5, yomi: "さき・セン",
@@ -1819,7 +1915,9 @@ const KANJI = [
         { w: "{先|さき}に", en: "previously; before", es: "primero; por adelantado", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{先月|せんげつ}、{駅|えき}の{近|ちか}くにひっこしました。", en: "I moved to a place near the station last month.", es: "El mes pasado me mudé cerca de la estación." },
+    ],
   },
   {
     k: "千", grade: 1, jlpt: 5, yomi: "ち・セン",
@@ -1833,7 +1931,9 @@ const KANJI = [
     kun: [
       { yomi: "ち", forms: "千" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{花火|はなび}を{見|み}に、{何千|なんぜん}{人|にん}も{来|き}ました。", en: "Thousands of people came to see the fireworks.", es: "Miles de personas vinieron a ver los fuegos artificiales." },
+    ],
   },
   {
     k: "川", grade: 1, jlpt: 5, yomi: "かわ・セン",
@@ -1848,7 +1948,9 @@ const KANJI = [
         { w: "{小川|おがわ}", en: "stream; brook", es: "arroyo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大雨|おおあめ}の{時|とき}は、{河川|かせん}に{近|ちか}づかないでください。", en: "Please stay away from rivers during heavy rain.", es: "No se acerque a los ríos cuando llueva mucho." },
+    ],
   },
   {
     k: "早", grade: 1, jlpt: 4, yomi: "はやい・ソウ",
@@ -1866,7 +1968,9 @@ const KANJI = [
       { yomi: "はや[まる]", forms: "早[まる]" },
       { yomi: "はや[める]", forms: "早[める]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{早春|そうしゅん}の{山|やま}は、まだ{寒|さむ}いです。", en: "The mountains are still cold in early spring.", es: "Al principio de la primavera todavía hace frío en la montaña." },
+    ],
   },
   {
     k: "草", grade: 1, jlpt: 3, yomi: "くさ・ソウ",
@@ -1881,7 +1985,9 @@ const KANJI = [
         { w: "{草花|くさばな}", en: "flower; flowering plant", es: "flores; hierbas que dan flores", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{広|ひろ}い{草原|そうげん}で、{馬|うま}が{走|はし}っています。", en: "Horses are running across a wide grassland.", es: "Los caballos corren por una gran pradera." },
+    ],
   },
   {
     k: "足", grade: 1, jlpt: 4, yomi: "あし・ソク",
@@ -1899,7 +2005,9 @@ const KANJI = [
       { yomi: "た[る]", forms: "足[る]" },
       { yomi: "た[す]", forms: "足[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{新|あたら}しいサッカーチームが{発足|ほっそく}しました。", en: "A new soccer team was started.", es: "Se formó un nuevo equipo de fútbol." },
+    ],
   },
   {
     k: "村", grade: 1, jlpt: 2, yomi: "むら・ソン",
@@ -1914,7 +2022,9 @@ const KANJI = [
         { w: "{村|むら}", en: "village", es: "aldea; villa", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父|ちち}は、{小|ちい}さな{農村|のうそん}で{生|う}まれました。", en: "My father was born in a small farming village.", es: "Mi padre nació en un pequeño pueblo agrícola." },
+    ],
   },
   {
     k: "大", grade: 1, jlpt: 5, yomi: "おおきい・ダイ",
@@ -1930,7 +2040,9 @@ const KANJI = [
         { w: "{大雨|おおあめ}", en: "heavy rain; torrential rainfall", es: "chaparrón; chubasco", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{妹|いもうと}は{大学|だいがく}で、{音楽|おんがく}を{勉強|べんきょう}しています。", en: "My younger sister studies music at university.", es: "Mi hermana menor estudia música en la universidad." },
+    ],
   },
   {
     k: "男", grade: 1, jlpt: 5, yomi: "おとこ・ダン",
@@ -1946,7 +2058,9 @@ const KANJI = [
         { w: "{男|おとこ}の{子|こ}", en: "boy; son", es: "chico; chaval", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{男子|だんし}のバスケットチームに{入|はい}りました。", en: "I joined the boys' basketball team.", es: "Entré en el equipo masculino de baloncesto." },
+    ],
   },
   {
     k: "竹", grade: 1, jlpt: 2, yomi: "たけ・チク",
@@ -1961,7 +2075,9 @@ const KANJI = [
         { w: "{竹|たけ}", en: "bamboo", es: "bambú", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{爆竹|ばくちく}の{大|おお}きな{音|おと}におどろきました。", en: "I was startled by the loud noise of the firecrackers.", es: "Me asustó el ruido de los petardos." },
+    ],
   },
   {
     k: "中", grade: 1, jlpt: 5, yomi: "なか・チュウ",
@@ -1976,7 +2092,9 @@ const KANJI = [
         { w: "{中身|なかみ}", en: "contents; interior", es: "interior; contenido", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{中学|ちゅうがく}の{友|とも}だちと、{今|いま}でも{会|あ}います。", en: "I still see my friends from junior high school.", es: "Todavía veo a mis amigos de la secundaria." },
+    ],
   },
   {
     k: "虫", grade: 1, jlpt: 2, yomi: "むし・チュウ",
@@ -1991,7 +2109,9 @@ const KANJI = [
         { w: "{虫歯|むしば}", en: "tooth decay; decayed tooth", es: "caries dental", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{弟|おとうと}は、{昆虫|こんちゅう}の{本|ほん}をよく{読|よ}みます。", en: "My younger brother often reads books about insects.", es: "Mi hermano menor lee mucho sobre insectos." },
+    ],
   },
   {
     k: "町", grade: 1, jlpt: 4, yomi: "まち・チョウ",
@@ -2006,7 +2126,9 @@ const KANJI = [
         { w: "{町中|まちなか}", en: "downtown", es: "el centro (ciudad)", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "お{祭|まつ}りで、{町長|ちょうちょう}があいさつをしました。", en: "The mayor gave a short speech at the festival.", es: "El alcalde dijo unas palabras en la fiesta." },
+    ],
   },
   {
     k: "天", grade: 1, jlpt: 5, yomi: "あめ・テン",
@@ -2020,7 +2142,9 @@ const KANJI = [
     kun: [
       { yomi: "あめ", forms: "天" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{天気|てんき}がいいから、{外|そと}で{食|た}べましょう。", en: "The weather is nice, so let's eat outside.", es: "Hace buen tiempo, así que comamos fuera." },
+    ],
   },
   {
     k: "田", grade: 1, jlpt: 4, yomi: "た・デン",
@@ -2035,7 +2159,9 @@ const KANJI = [
         { w: "{田|た}んぼ", en: "rice field; rice paddy", es: "arrozal; campo de arroz", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{電車|でんしゃ}から、{広|ひろ}い{水田|すいでん}が{見|み}えました。", en: "I could see wide rice paddies from the train.", es: "Desde el tren se veían grandes arrozales." },
+    ],
   },
   {
     k: "土", grade: 1, jlpt: 5, yomi: "つち・ド",
@@ -2051,7 +2177,9 @@ const KANJI = [
         { w: "{土|つち}", en: "earth; soil", es: "tierra; suelo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{国|くに}は、{国土|こくど}の{半分|はんぶん}が{森|もり}です。", en: "Half of this country's land is forest.", es: "La mitad del territorio de este país es bosque." },
+    ],
   },
   {
     k: "二", grade: 1, jlpt: 5, yomi: "ふた・ニ",
@@ -2067,7 +2195,9 @@ const KANJI = [
       ] },
       { yomi: "ふた[つ]", forms: "二[つ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{二十|にじゅう}ページまで{読|よ}んでください。", en: "Please read up to page twenty.", es: "Lean hasta la página veinte, por favor." },
+    ],
   },
   {
     k: "日", grade: 1, jlpt: 5, yomi: "ひ・ニチ",
@@ -2083,7 +2213,9 @@ const KANJI = [
         { w: "{月日|つきひ}", en: "time; years", es: "", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{毎日|まいにち}、{日本語|にほんご}で{日記|にっき}を{書|か}いています。", en: "I keep a diary in Japanese every day.", es: "Todos los días escribo un diario en japonés." },
+    ],
   },
   {
     k: "年", grade: 1, jlpt: 5, yomi: "とし・ネン",
@@ -2098,7 +2230,9 @@ const KANJI = [
         { w: "{毎年|まいとし}", en: "every year; yearly", es: "cada año; anualmente", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{三|さん}{年間|ねんかん}、{日本語|にほんご}を{習|なら}いました。", en: "I took Japanese lessons for three years.", es: "Estudié japonés durante tres años." },
+    ],
   },
   {
     k: "白", grade: 1, jlpt: 5, yomi: "しろ・ハク",
@@ -2115,7 +2249,9 @@ const KANJI = [
       ] },
       { yomi: "しろ[い]", forms: "白[い]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{問題|もんだい}の{答|こた}えは{明白|めいはく}です。", en: "The answer to this question is obvious.", es: "La respuesta a esta pregunta es obvia." },
+    ],
   },
   {
     k: "八", grade: 1, jlpt: 5, yomi: "や・ハチ",
@@ -2133,7 +2269,9 @@ const KANJI = [
         { w: "{八日|ようか}", en: "8th day of the month", es: "octavo día del mes", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{八月|はちがつ}に、{家族|かぞく}で{海|うみ}へ{行|い}きます。", en: "I'm going to the beach with my family in August.", es: "En agosto voy a la playa con mi familia." },
+    ],
   },
   {
     k: "百", grade: 1, jlpt: 5, yomi: "ヒャク",
@@ -2145,7 +2283,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{何百|なんびゃく}{回|かい}も{練習|れんしゅう}して、{上手|じょうず}になりました。", en: "I practiced hundreds of times and got good at it.", es: "Practiqué cientos de veces y ahora se me da bien." },
+    ],
   },
   {
     k: "文", grade: 1, jlpt: 4, yomi: "ふみ・ブン",
@@ -2161,7 +2301,9 @@ const KANJI = [
     kun: [
       { yomi: "ふみ", forms: "文" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大学|だいがく}で{日本|にほん}の{文学|ぶんがく}を{学|まな}びました。", en: "I studied Japanese literature at university.", es: "Estudié literatura japonesa en la universidad." },
+    ],
   },
   {
     k: "本", grade: 1, jlpt: 5, yomi: "もと・ホン",
@@ -2175,7 +2317,9 @@ const KANJI = [
     kun: [
       { yomi: "もと", forms: "本" },
     ],
-    ex: [],
+    ex: [
+      { ja: "このカードは、{本人|ほんにん}しか{使|つか}えません。", en: "Only the cardholder can use this card.", es: "Solo el titular puede usar esta tarjeta." },
+    ],
   },
   {
     k: "名", grade: 1, jlpt: 5, yomi: "な・メイ",
@@ -2191,7 +2335,9 @@ const KANJI = [
         { w: "{名前|なまえ}", en: "name", es: "nombre", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{歌手|かしゅ}の{本名|ほんみょう}を{知|し}っていますか。", en: "Do you know this singer's real name?", es: "¿Sabes el nombre real de este cantante?" },
+    ],
   },
   {
     k: "木", grade: 1, jlpt: 5, yomi: "き・ボク",
@@ -2207,7 +2353,9 @@ const KANJI = [
         { w: "{植木|うえき}", en: "garden plant; garden tree", es: "plantas de macetas", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父|ちち}は、{土木|どぼく}の{仕事|しごと}をしています。", en: "My father works in civil engineering.", es: "Mi padre trabaja en ingeniería civil." },
+    ],
   },
   {
     k: "目", grade: 1, jlpt: 4, yomi: "め・モク",
@@ -2223,7 +2371,9 @@ const KANJI = [
         { w: "{目安|めやす}", en: "criterion; standard", es: "guía; objetivo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{新|あたら}しい{店|みせ}は、{注目|ちゅうもく}されています。", en: "This new shop is getting a lot of attention.", es: "Esta tienda nueva está llamando la atención." },
+    ],
   },
   {
     k: "夕", grade: 1, jlpt: 4, yomi: "ゆう・セキ",
@@ -2237,7 +2387,9 @@ const KANJI = [
         { w: "{夕方|ゆうがた}", en: "early evening (usu. from 3pm to 6pm)", es: "tarde; noche", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夕食|ゆうしょく}の{前|まえ}に、{宿題|しゅくだい}をします。", en: "I do my homework before dinner.", es: "Hago los deberes antes de cenar." },
+    ],
   },
   {
     k: "立", grade: 1, jlpt: 4, yomi: "たつ・リツ",
@@ -2254,7 +2406,9 @@ const KANJI = [
       ] },
       { yomi: "た[てる]", forms: "立[てる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{国立|こくりつ}の{大学|だいがく}で{勉強|べんきょう}したいです。", en: "I want to study at a national university.", es: "Quiero estudiar en una universidad nacional." },
+    ],
   },
   {
     k: "力", grade: 1, jlpt: 4, yomi: "ちから・リョク",
@@ -2270,7 +2424,9 @@ const KANJI = [
         { w: "{力強|ちからづよ}い", en: "powerful; strong", es: "fuerte; vigoroso", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夏|なつ}は、{電力|でんりょく}をたくさん{使|つか}います。", en: "We use a lot of electricity in summer.", es: "En verano se usa mucha electricidad." },
+    ],
   },
   {
     k: "林", grade: 1, jlpt: 2, yomi: "はやし・リン",
@@ -2285,7 +2441,9 @@ const KANJI = [
         { w: "{林|はやし}", en: "wood; woods", es: "bosque; bosquecillo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{日本|にほん}は、{森林|しんりん}が{多|おお}い{国|くに}です。", en: "Japan is a country with a lot of forest.", es: "Japón es un país con muchos bosques." },
+    ],
   },
   {
     k: "六", grade: 1, jlpt: 5, yomi: "む・ロク",
@@ -2303,9 +2461,11 @@ const KANJI = [
         { w: "{六日|むいか}", en: "6th day of the month", es: "sexto día del mes", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{六月|ろくがつ}に{入|はい}って、{雨|あめ}が{多|おお}くなりました。", en: "It's been raining more since June started.", es: "Desde que empezó junio, llueve más." },
+    ],
   },
-  // ---------- 小学2年生(KANJIDIC2 から。日本語の意味・例文はまだ。例の言葉は JMdict から自動で入れた) ----------
+  // ---------- 小学2年生(KANJIDIC2 から。日本語の意味はまだ。例の言葉は JMdict から自動で入れた。例文は AI が書いた) ----------
   {
     k: "引", grade: 2, jlpt: 3, yomi: "ひく・イン",
     mean: { ja: "", en: "pull; tug; jerk", es: "tirar; remolcar; retroceder" },
@@ -2320,7 +2480,9 @@ const KANJI = [
       ] },
       { yomi: "ひ[ける]", forms: "引[ける]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{店員|てんいん}が{少|すこ}し{強引|ごういん}で、こまりました。", en: "The shop clerk was a little pushy, and I felt uncomfortable.", es: "El dependiente insistía demasiado y me sentí incómodo." },
+    ],
   },
   {
     k: "羽", grade: 2, jlpt: 2, yomi: "は・ウ",
@@ -2336,7 +2498,9 @@ const KANJI = [
       ] },
       { yomi: "はね", forms: "羽" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{羽毛|うもう}のふとんは、{軽|かる}くてあたたかいです。", en: "Down comforters are light and warm.", es: "Los edredones de plumas son ligeros y abrigan mucho." },
+    ],
   },
   {
     k: "雲", grade: 2, jlpt: 2, yomi: "くも・ウン",
@@ -2351,7 +2515,9 @@ const KANJI = [
         { w: "{雲|くも}", en: "cloud", es: "nube", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{山|やま}の{上|うえ}に、{暗雲|あんうん}が{広|ひろ}がっています。", en: "Dark clouds are spreading over the mountain.", es: "Unas nubes oscuras se extienden sobre la montaña." },
+    ],
   },
   {
     k: "遠", grade: 2, jlpt: 3, yomi: "とおい・エン",
@@ -2367,7 +2533,9 @@ const KANJI = [
         { w: "{遠|とお}い", en: "far; distant", es: "lejos; distante", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{遠足|えんそく}のおべんとうを{作|つく}りました。", en: "I made a packed lunch for the school trip.", es: "Preparé el almuerzo para la excursión." },
+    ],
   },
   {
     k: "黄", grade: 2, jlpt: 2, yomi: "き・コウ",
@@ -2383,7 +2551,9 @@ const KANJI = [
         { w: "{黄色|きいろ}", en: "yellow; amber", es: "amarillo; ámbar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "はくぶつかんで、{黄金|おうごん}の{皿|さら}を{見|み}ました。", en: "I saw a gold plate at the museum.", es: "Vi un plato de oro en el museo." },
+    ],
   },
   {
     k: "何", grade: 2, jlpt: 5, yomi: "なに・カ",
@@ -2399,7 +2569,9 @@ const KANJI = [
         { w: "{何十|なんじゅう}", en: "(several) tens; dozens", es: "cientos", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{何|なに}か{温|あたた}かいものが{飲|の}みたいです。", en: "I'd like something warm to drink.", es: "Quiero beber algo caliente." },
+    ],
   },
   {
     k: "夏", grade: 2, jlpt: 4, yomi: "なつ・カ",
@@ -2415,7 +2587,9 @@ const KANJI = [
         { w: "{夏休|なつやす}み", en: "summer vacation; summer holiday", es: "vacaciones de verano", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{春夏秋冬|しゅんかしゅうとう}の{中|なか}で、{夏|なつ}が{一番|いちばん}すきです。", en: "Of the four seasons, I like summer best.", es: "De las cuatro estaciones, la que más me gusta es el verano." },
+    ],
   },
   {
     k: "科", grade: 2, jlpt: 3, yomi: "カ",
@@ -2427,7 +2601,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{子|こ}どもに{科学|かがく}の{本|ほん}を{買|か}いました。", en: "I bought my child a science book.", es: "Le compré a mi hijo un libro de ciencia." },
+    ],
   },
   {
     k: "歌", grade: 2, jlpt: 4, yomi: "うた・カ",
@@ -2443,7 +2619,9 @@ const KANJI = [
       ] },
       { yomi: "うた[う]", forms: "歌[う]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "むすめのゆめは、{歌手|かしゅ}になることです。", en: "My daughter's dream is to become a singer.", es: "El sueño de mi hija es ser cantante." },
+    ],
   },
   {
     k: "画", grade: 2, jlpt: 4, yomi: "ガ",
@@ -2457,7 +2635,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "この{絵|え}をかいた{画家|がか}は、だれですか。", en: "Who is the artist who painted this picture?", es: "¿Quién es el pintor de este cuadro?" },
+    ],
   },
   {
     k: "会", grade: 2, jlpt: 4, yomi: "あう・カイ",
@@ -2473,7 +2653,9 @@ const KANJI = [
         { w: "{出会|であ}う", en: "to meet (by chance); to come across", es: "conocer por casualidad; encontrarse con", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{会員|かいいん}になると、{少|すこ}し{安|やす}くなります。", en: "You get a small discount if you become a member.", es: "Si te haces socio, te sale un poco más barato." },
+    ],
   },
   {
     k: "回", grade: 2, jlpt: 3, yomi: "まわる・カイ",
@@ -2490,7 +2672,9 @@ const KANJI = [
         { w: "{後回|あとまわ}し", en: "putting off; postponing", es: "posposición", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今回|こんかい}の{旅行|りょこう}は、とても{楽|たの}しかったです。", en: "This trip was a lot of fun.", es: "Este viaje fue muy divertido." },
+    ],
   },
   {
     k: "海", grade: 2, jlpt: 4, yomi: "うみ・カイ",
@@ -2505,7 +2689,9 @@ const KANJI = [
         { w: "{海|うみ}", en: "sea; ocean", es: "mar; playa", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{来年|らいねん}、{海外|かいがい}で{仕事|しごと}をします。", en: "I'm going to work abroad next year.", es: "El año que viene trabajaré en el extranjero." },
+    ],
   },
   {
     k: "絵", grade: 2, jlpt: 3, yomi: "カイ",
@@ -2519,7 +2705,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "かべに、{古|ふる}い{絵画|かいが}がかかっています。", en: "There's an old painting hanging on the wall.", es: "Hay un cuadro antiguo colgado en la pared." },
+    ],
   },
   {
     k: "外", grade: 2, jlpt: 5, yomi: "そと・ガイ",
@@ -2538,7 +2726,9 @@ const KANJI = [
       ] },
       { yomi: "はず[れる]", forms: "外[れる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{外国|がいこく}の{友|とも}だちから、{手紙|てがみ}が{来|き}ました。", en: "I got a letter from a friend in another country.", es: "Recibí una carta de un amigo de otro país." },
+    ],
   },
   {
     k: "角", grade: 2, jlpt: 2, yomi: "かど・カク",
@@ -2554,7 +2744,9 @@ const KANJI = [
       ] },
       { yomi: "つの", forms: "角" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{角度|かくど}から、{写真|しゃしん}をとってください。", en: "Please take the photo from this angle.", es: "Saca la foto desde este ángulo, por favor." },
+    ],
   },
   {
     k: "楽", grade: 2, jlpt: 4, yomi: "たのしい・ガク",
@@ -2571,7 +2763,9 @@ const KANJI = [
       ] },
       { yomi: "たの[しむ]", forms: "楽[しむ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{音楽|おんがく}を{聞|き}くと、{元気|げんき}になります。", en: "This music cheers me up.", es: "Esta música me anima." },
+    ],
   },
   {
     k: "活", grade: 2, jlpt: 3, yomi: "カツ",
@@ -2583,7 +2777,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{休|やす}みの{日|ひ}に、ボランティア{活動|かつどう}をします。", en: "I do volunteer work on my days off.", es: "En mis días libres hago voluntariado." },
+    ],
   },
   {
     k: "間", grade: 2, jlpt: 5, yomi: "あいだ・カン",
@@ -2600,7 +2796,9 @@ const KANJI = [
       ] },
       { yomi: "ま", forms: "間" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{人間|にんげん}は、{水|みず}がないと{生|い}きられません。", en: "People can't live without water.", es: "El ser humano no puede vivir sin agua." },
+    ],
   },
   {
     k: "丸", grade: 2, jlpt: 2, yomi: "まる・ガン",
@@ -2616,7 +2814,9 @@ const KANJI = [
       { yomi: "まる[める]", forms: "丸[める]" },
       { yomi: "まる[い]", forms: "丸[い]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今夜|こんや}の{月|つき}は、{真|ま}ん{丸|まる}です。", en: "The moon is perfectly round tonight.", es: "Esta noche la luna está completamente redonda." },
+    ],
   },
   {
     k: "岩", grade: 2, jlpt: 2, yomi: "いわ・ガン",
@@ -2631,7 +2831,9 @@ const KANJI = [
         { w: "{岩|いわ}", en: "rock; boulder", es: "roca; peña", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{学校|がっこう}で、{岩石|がんせき}について{習|なら}いました。", en: "We learned about rocks at school.", es: "En la escuela aprendimos sobre las rocas." },
+    ],
   },
   {
     k: "顔", grade: 2, jlpt: 3, yomi: "かお・ガン",
@@ -2646,7 +2848,9 @@ const KANJI = [
         { w: "{顔色|かおいろ}", en: "complexion; skin tone", es: "semblante; fisonomía", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "ボールが{顔面|がんめん}に{当|あ}たりました。", en: "The ball hit me in the face.", es: "La pelota me dio en la cara." },
+    ],
   },
   {
     k: "帰", grade: 2, jlpt: 4, yomi: "かえる・キ",
@@ -2662,7 +2866,9 @@ const KANJI = [
       ] },
       { yomi: "かえ[す]", forms: "帰[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{来月|らいげつ}、{帰国|きこく}するつもりです。", en: "I plan to go back to my country next month.", es: "Pienso volver a mi país el mes que viene." },
+    ],
   },
   {
     k: "汽", grade: 2, jlpt: 1, yomi: "キ",
@@ -2674,7 +2880,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{公園|こうえん}で、{古|ふる}い{汽車|きしゃ}に{乗|の}りました。", en: "I rode an old steam train at the park.", es: "Subí a un antiguo tren de vapor en el parque." },
+    ],
   },
   {
     k: "記", grade: 2, jlpt: 3, yomi: "しるす・キ",
@@ -2689,7 +2897,9 @@ const KANJI = [
         { w: "{記|しる}す", en: "to write down; to note down", es: "apuntar; escribir", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今年|ことし}は、クラブの{書記|しょき}をしています。", en: "I'm the club secretary this year.", es: "Este año soy secretario del club." },
+    ],
   },
   {
     k: "弓", grade: 2, jlpt: 1, yomi: "ゆみ・キュウ",
@@ -2702,7 +2912,9 @@ const KANJI = [
         { w: "{弓|ゆみ}", en: "bow (weapon)", es: "arco (y flecha); tiro con arco", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{学校|がっこう}で、{弓|ゆみ}の{練習|れんしゅう}をしています。", en: "I practice archery at school.", es: "Practico tiro con arco en la escuela." },
+    ],
   },
   {
     k: "牛", grade: 2, jlpt: 4, yomi: "うし・ギュウ",
@@ -2717,7 +2929,9 @@ const KANJI = [
         { w: "{牛|うし}", en: "cattle (Bos taurus); cow", es: "ganado; vaca", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "スーパーで、{牛肉|ぎゅうにく}が{安|やす}かったです。", en: "Beef was cheap at the supermarket.", es: "La carne de res estaba barata en el supermercado." },
+    ],
   },
   {
     k: "魚", grade: 2, jlpt: 4, yomi: "うお・ギョ",
@@ -2733,7 +2947,9 @@ const KANJI = [
         { w: "{魚|さかな}", en: "fish", es: "pez; pescado", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{子|こ}どもが{金魚|きんぎょ}にえさをやっています。", en: "My child is feeding the goldfish.", es: "Mi hijo está dando de comer al pez dorado." },
+    ],
   },
   {
     k: "京", grade: 2, jlpt: 4, yomi: "キョウ",
@@ -2746,7 +2962,9 @@ const KANJI = [
       { yomi: "ケイ", words: [] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{姉|あね}は、{大学|だいがく}に{入|はい}る{時|とき}に{上京|じょうきょう}しました。", en: "My older sister moved to Tokyo when she started university.", es: "Mi hermana mayor se mudó a Tokio al entrar en la universidad." },
+    ],
   },
   {
     k: "強", grade: 2, jlpt: 4, yomi: "つよい・キョウ",
@@ -2765,7 +2983,9 @@ const KANJI = [
       { yomi: "つよ[める]", forms: "強[める]" },
       { yomi: "し[いる]", forms: "強[いる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{図書館|としょかん}で、{三時間|さんじかん}{勉強|べんきょう}しました。", en: "I studied for three hours at the library.", es: "Estudié tres horas en la biblioteca." },
+    ],
   },
   {
     k: "教", grade: 2, jlpt: 4, yomi: "おしえる・キョウ",
@@ -2781,7 +3001,9 @@ const KANJI = [
       ] },
       { yomi: "おそ[わる]", forms: "教[わる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{教室|きょうしつ}では、{日本語|にほんご}で{話|はな}しましょう。", en: "Let's speak Japanese in the classroom.", es: "Hablemos en japonés en el aula." },
+    ],
   },
   {
     k: "近", grade: 2, jlpt: 4, yomi: "ちかい・キン",
@@ -2796,7 +3018,9 @@ const KANJI = [
         { w: "{間近|まぢか}", en: "near; close (to)", es: "cerca; cercano", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{近代|きんだい}の{日本|にほん}の{絵|え}を{見|み}に{行|い}きました。", en: "I went to see modern Japanese paintings.", es: "Fui a ver pinturas japonesas modernas." },
+    ],
   },
   {
     k: "兄", grade: 2, jlpt: 4, yomi: "あに・ケイ",
@@ -2812,7 +3036,9 @@ const KANJI = [
         { w: "{兄|あに}", en: "older brother; elder brother", es: "hermano mayor", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{兄弟|きょうだい}は{何人|なんにん}いますか。", en: "How many brothers and sisters do you have?", es: "¿Cuántos hermanos tienes?" },
+    ],
   },
   {
     k: "形", grade: 2, jlpt: 3, yomi: "かた・ケイ",
@@ -2829,7 +3055,9 @@ const KANJI = [
       ] },
       { yomi: "かたち", forms: "形" },
     ],
-    ex: [],
+    ex: [
+      { ja: "むすめに、かわいい{人形|にんぎょう}を{買|か}いました。", en: "I bought my daughter a cute doll.", es: "Le compré a mi hija una muñeca bonita." },
+    ],
   },
   {
     k: "計", grade: 2, jlpt: 4, yomi: "はかる・ケイ",
@@ -2845,7 +3073,9 @@ const KANJI = [
       ] },
       { yomi: "はか[らう]", forms: "計[らう]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夏休|なつやす}みの{計画|けいかく}を{立|た}てましょう。", en: "Let's make plans for summer vacation.", es: "Hagamos planes para las vacaciones de verano." },
+    ],
   },
   {
     k: "元", grade: 2, jlpt: 4, yomi: "もと・ゲン",
@@ -2861,7 +3091,9 @@ const KANJI = [
         { w: "{地元|じもと}", en: "home area; home town", es: "residentes locales; nativos", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{子|こ}どもたちは、いつも{元気|げんき}です。", en: "The children are always full of energy.", es: "Los niños siempre están llenos de energía." },
+    ],
   },
   {
     k: "原", grade: 2, jlpt: 3, yomi: "はら・ゲン",
@@ -2876,7 +3108,9 @@ const KANJI = [
         { w: "{原|はら}っぱ", en: "open field; empty lot", es: "llanura; llano", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大学|だいがく}で、{原子力|げんしりょく}を{勉強|べんきょう}しています。", en: "I'm studying nuclear energy at university.", es: "Estudio energía nuclear en la universidad." },
+    ],
   },
   {
     k: "言", grade: 2, jlpt: 4, yomi: "いう・ゲン",
@@ -2893,7 +3127,9 @@ const KANJI = [
         { w: "{一言|ひとこと}", en: "single word; a few words", es: "una palabra; palabra simple", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{手|て}を{上|あ}げてから、{発言|はつげん}してください。", en: "Please raise your hand before you speak.", es: "Levanten la mano antes de hablar, por favor." },
+    ],
   },
   {
     k: "古", grade: 2, jlpt: 4, yomi: "ふるい・コ",
@@ -2908,7 +3144,9 @@ const KANJI = [
         { w: "{古本|ふるほん}", en: "secondhand book", es: "libro de segunda mano", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{古代|こだい}の{人|ひと}は、{何|なに}を{食|た}べていましたか。", en: "What did people eat in ancient times?", es: "¿Qué comía la gente en la antigüedad?" },
+    ],
   },
   {
     k: "戸", grade: 2, jlpt: 2, yomi: "と・コ",
@@ -2923,7 +3161,9 @@ const KANJI = [
         { w: "{雨戸|あまど}", en: "sliding storm shutter", es: "puerta corrediza a prueba de tormentas", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{大学|だいがく}は、{世界|せかい}に{門戸|もんこ}を{開|ひら}いています。", en: "This university opens its doors to the whole world.", es: "Esta universidad abre sus puertas a todo el mundo." },
+    ],
   },
   {
     k: "午", grade: 2, jlpt: 5, yomi: "ゴ",
@@ -2935,7 +3175,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{午前|ごぜん}は{晴|は}れ、{午後|ごご}は{雨|あめ}でしょう。", en: "It will be sunny in the morning and rainy in the afternoon.", es: "Por la mañana hará sol y por la tarde lloverá." },
+    ],
   },
   {
     k: "後", grade: 2, jlpt: 5, yomi: "のち・ゴ",
@@ -2955,7 +3197,9 @@ const KANJI = [
       ] },
       { yomi: "おく[れる]", forms: "後[れる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{午後|ごご}から、{友|とも}だちと{買|か}い{物|もの}に{行|い}きます。", en: "I'm going shopping with a friend this afternoon.", es: "Esta tarde voy de compras con un amigo." },
+    ],
   },
   {
     k: "語", grade: 2, jlpt: 5, yomi: "かたる・ゴ",
@@ -2971,7 +3215,9 @@ const KANJI = [
       ] },
       { yomi: "かた[らう]", forms: "語[らう]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{一時間目|いちじかんめ}は、{国語|こくご}のじゅぎょうです。", en: "First period is Japanese class.", es: "La primera clase es la de lengua japonesa." },
+    ],
   },
   {
     k: "交", grade: 2, jlpt: 3, yomi: "まじわる・コウ",
@@ -2993,7 +3239,9 @@ const KANJI = [
       { yomi: "か[わす]", forms: "交[わす]" },
       { yomi: "かわ[す]", forms: "交[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{外国|がいこく}の{学生|がくせい}と{交流|こうりゅう}しました。", en: "I spent time with students from other countries.", es: "Conviví con estudiantes de otros países." },
+    ],
   },
   {
     k: "光", grade: 2, jlpt: 3, yomi: "ひかる・コウ",
@@ -3009,7 +3257,9 @@ const KANJI = [
       ] },
       { yomi: "ひかり", forms: "光" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{日光|にっこう}が{強|つよ}いので、ぼうしをかぶります。", en: "The sun is strong, so I wear a hat.", es: "El sol está fuerte, así que me pongo un sombrero." },
+    ],
   },
   {
     k: "工", grade: 2, jlpt: 4, yomi: "コウ",
@@ -3023,7 +3273,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{兄|あに}は、{車|くるま}の{工場|こうじょう}につとめています。", en: "My older brother works at a car factory.", es: "Mi hermano mayor trabaja en una fábrica de coches." },
+    ],
   },
   {
     k: "広", grade: 2, jlpt: 4, yomi: "ひろい・コウ",
@@ -3042,7 +3294,9 @@ const KANJI = [
       { yomi: "ひろ[がる]", forms: "広[がる]" },
       { yomi: "ひろ[げる]", forms: "広[げる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{北海道|ほっかいどう}で、{広大|こうだい}な{花畑|はなばたけ}を{見|み}ました。", en: "I saw vast flower fields in Hokkaido.", es: "Vi enormes campos de flores en Hokkaido." },
+    ],
   },
   {
     k: "考", grade: 2, jlpt: 4, yomi: "かんがえる・コウ",
@@ -3057,7 +3311,9 @@ const KANJI = [
         { w: "{考|かんが}え", en: "thinking; thought", es: "idea", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "よくねると、{思考|しこう}がはっきりします。", en: "When I sleep well, I can think clearly.", es: "Cuando duermo bien, pienso con claridad." },
+    ],
   },
   {
     k: "高", grade: 2, jlpt: 5, yomi: "たかい・コウ",
@@ -3075,7 +3331,9 @@ const KANJI = [
       { yomi: "たか[まる]", forms: "高[まる]" },
       { yomi: "たか[める]", forms: "高[める]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{高校|こうこう}の{時|とき}、テニス{部|ぶ}に{入|はい}っていました。", en: "I was in the tennis club in high school.", es: "En el instituto estaba en el club de tenis." },
+    ],
   },
   {
     k: "合", grade: 2, jlpt: 3, yomi: "あう・ゴウ",
@@ -3094,7 +3352,9 @@ const KANJI = [
       { yomi: "あ[わす]", forms: "合[わす]" },
       { yomi: "あ[わせる]", forms: "合[わせる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "みんなで{話|はな}して、やっと{合意|ごうい}しました。", en: "We all talked and finally reached an agreement.", es: "Hablamos todos y por fin llegamos a un acuerdo." },
+    ],
   },
   {
     k: "国", grade: 2, jlpt: 5, yomi: "くに・コク",
@@ -3109,7 +3369,9 @@ const KANJI = [
         { w: "{国々|くにぐに}", en: "countries; (various) nations", es: "países", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "いつか、{外国|がいこく}に{住|す}みたいです。", en: "I'd like to live in a foreign country someday.", es: "Algún día quiero vivir en otro país." },
+    ],
   },
   {
     k: "黒", grade: 2, jlpt: 4, yomi: "くろ・コク",
@@ -3125,7 +3387,9 @@ const KANJI = [
       ] },
       { yomi: "くろ[い]", forms: "黒[い]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{先生|せんせい}が、{黒板|こくばん}に{地図|ちず}をかきました。", en: "The teacher drew a map on the blackboard.", es: "El profesor dibujó un mapa en la pizarra." },
+    ],
   },
   {
     k: "今", grade: 2, jlpt: 5, yomi: "いま・コン",
@@ -3141,7 +3405,9 @@ const KANJI = [
         { w: "{今|いま}に", en: "before long; even now", es: "pronto; en breve", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今月|こんげつ}の{休|やす}みは、{三日|みっか}だけです。", en: "I only have three days off this month.", es: "Este mes solo tengo tres días libres." },
+    ],
   },
   {
     k: "才", grade: 2, jlpt: 3, yomi: "サイ",
@@ -3153,7 +3419,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "あの{子|こ}は、ピアノの{天才|てんさい}です。", en: "That kid is a piano genius.", es: "Ese niño es un genio del piano." },
+    ],
   },
   {
     k: "細", grade: 2, jlpt: 2, yomi: "ほそい・サイ",
@@ -3171,7 +3439,9 @@ const KANJI = [
       { yomi: "こま[か]", forms: "細[か]" },
       { yomi: "こま[かい]", forms: "細[かい]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{箱|はこ}は、{竹|たけ}の{細工|さいく}がきれいです。", en: "The bamboo work on this box is beautiful.", es: "El trabajo de bambú de esta caja es precioso." },
+    ],
   },
   {
     k: "作", grade: 2, jlpt: 4, yomi: "つくる・サク",
@@ -3187,7 +3457,9 @@ const KANJI = [
         { w: "{作|つく}り{話|ばなし}", en: "fiction; made-up story", es: "historia falsa; cuento falso", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{作品|さくひん}は、どうやって{作|つく}りましたか。", en: "How did you make this piece?", es: "¿Cómo hiciste esta obra?" },
+    ],
   },
   {
     k: "算", grade: 2, jlpt: 2, yomi: "サン",
@@ -3199,7 +3471,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{旅行|りょこう}の{予算|よさん}は、{五万円|ごまんえん}です。", en: "My budget for the trip is 50,000 yen.", es: "Mi presupuesto para el viaje es de 50 000 yenes." },
+    ],
   },
   {
     k: "姉", grade: 2, jlpt: 4, yomi: "あね・シ",
@@ -3214,7 +3488,9 @@ const KANJI = [
         { w: "{姉|あね}", en: "older sister; elder sister", es: "hermana mayor", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "あの{姉妹|しまい}は、{顔|かお}がよくにています。", en: "Those sisters look a lot alike.", es: "Esas hermanas se parecen mucho." },
+    ],
   },
   {
     k: "市", grade: 2, jlpt: 3, yomi: "いち・シ",
@@ -3229,7 +3505,9 @@ const KANJI = [
         { w: "{市場|いちば}", en: "(town) market", es: "mercado; plaza", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大|おお}きい{都市|とし}は、{電車|でんしゃ}がべんりです。", en: "Trains are convenient in big cities.", es: "En las ciudades grandes el tren es muy práctico." },
+    ],
   },
   {
     k: "思", grade: 2, jlpt: 4, yomi: "おもう・シ",
@@ -3244,7 +3522,9 @@ const KANJI = [
         { w: "{思|おも}い{出|で}", en: "memories; recollections", es: "recuerdo; memoria", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{本|ほん}を{読|よ}むと、{思考|しこう}{力|りょく}がつきます。", en: "Reading books builds your thinking skills.", es: "Leer libros desarrolla la capacidad de pensar." },
+    ],
   },
   {
     k: "止", grade: 2, jlpt: 4, yomi: "とまる・シ",
@@ -3260,7 +3540,9 @@ const KANJI = [
         { w: "{口止|くちど}め", en: "forbidding mentioning", es: "tapaboca", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{台風|たいふう}で、{花火|はなび}が{中止|ちゅうし}になりました。", en: "The fireworks were canceled because of the typhoon.", es: "Cancelaron los fuegos artificiales por el tifón." },
+    ],
   },
   {
     k: "紙", grade: 2, jlpt: 4, yomi: "かみ・シ",
@@ -3275,7 +3557,9 @@ const KANJI = [
         { w: "{手紙|てがみ}", en: "letter; note", es: "carta", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{用紙|ようし}に、{名前|なまえ}を{書|か}いてください。", en: "Please write your name on this form.", es: "Escriba su nombre en este formulario, por favor." },
+    ],
   },
   {
     k: "寺", grade: 2, jlpt: 2, yomi: "てら・ジ",
@@ -3290,7 +3574,9 @@ const KANJI = [
         { w: "{寺|てら}", en: "temple (Buddhist)", es: "templo (budista)", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{京都|きょうと}で、{古|ふる}い{寺院|じいん}を{見|み}て{回|まわ}りました。", en: "I went around looking at old temples in Kyoto.", es: "Recorrí los templos antiguos de Kioto." },
+    ],
   },
   {
     k: "時", grade: 2, jlpt: 5, yomi: "とき・ジ",
@@ -3305,7 +3591,9 @@ const KANJI = [
         { w: "{時々|ときどき}", en: "sometimes; occasionally", es: "a veces", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{昼休|ひるやす}みは、{一時|いちじ}までです。", en: "Lunch break is until one o'clock.", es: "El descanso del almuerzo es hasta la una." },
+    ],
   },
   {
     k: "自", grade: 2, jlpt: 4, yomi: "みずから・ジ",
@@ -3321,7 +3609,9 @@ const KANJI = [
         { w: "{自|みずか}ら", en: "oneself", es: "para uno mismo; personalmente", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{道|みち}は、{自動車|じどうしゃ}が{通|とお}れません。", en: "Cars can't use this road.", es: "Los coches no pueden pasar por esta calle." },
+    ],
   },
   {
     k: "室", grade: 2, jlpt: 4, yomi: "むろ・シツ",
@@ -3335,7 +3625,9 @@ const KANJI = [
     kun: [
       { yomi: "むろ", forms: "室" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{水曜日|すいようび}に、りょうり{教室|きょうしつ}に{通|かよ}っています。", en: "I go to a cooking class on Wednesdays.", es: "Los miércoles voy a clases de cocina." },
+    ],
   },
   {
     k: "社", grade: 2, jlpt: 4, yomi: "やしろ・シャ",
@@ -3349,7 +3641,9 @@ const KANJI = [
     kun: [
       { yomi: "やしろ", forms: "社" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{会社|かいしゃ}まで、{電車|でんしゃ}で{一時間|いちじかん}かかります。", en: "It takes an hour to get to work by train.", es: "Tardo una hora en tren hasta la oficina." },
+    ],
   },
   {
     k: "弱", grade: 2, jlpt: 2, yomi: "よわい・ジャク",
@@ -3367,7 +3661,9 @@ const KANJI = [
       { yomi: "よわ[まる]", forms: "弱[まる]" },
       { yomi: "よわ[める]", forms: "弱[める]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{病弱|びょうじゃく}だった{妹|いもうと}も、{今|いま}は{元気|げんき}です。", en: "My younger sister used to be sickly, but she's healthy now.", es: "Mi hermana menor era enfermiza, pero ahora está sana." },
+    ],
   },
   {
     k: "首", grade: 2, jlpt: 3, yomi: "くび・シュ",
@@ -3382,7 +3678,9 @@ const KANJI = [
         { w: "{足首|あしくび}", en: "ankle", es: "tobillo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{足首|あしくび}を{回|まわ}してから、{走|はし}りましょう。", en: "Let's roll our ankles before we run.", es: "Giremos los tobillos antes de correr." },
+    ],
   },
   {
     k: "秋", grade: 2, jlpt: 4, yomi: "あき・シュウ",
@@ -3397,7 +3695,9 @@ const KANJI = [
         { w: "{秋風|あきかぜ}", en: "autumn breeze; fall breeze", es: "brisa de otoño; aire frío", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{公園|こうえん}は、{春夏秋冬|しゅんかしゅうとう}の{花|はな}が{見|み}られます。", en: "You can see flowers of every season in this park.", es: "En este parque se ven flores en las cuatro estaciones." },
+    ],
   },
   {
     k: "週", grade: 2, jlpt: 4, yomi: "シュウ",
@@ -3409,7 +3709,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{今週|こんしゅう}は、ずっと{天気|てんき}が{悪|わる}いです。", en: "The weather has been bad all week.", es: "Toda esta semana ha hecho mal tiempo." },
+    ],
   },
   {
     k: "春", grade: 2, jlpt: 4, yomi: "はる・シュン",
@@ -3424,7 +3726,9 @@ const KANJI = [
         { w: "{春|はる}", en: "spring; springtime", es: "primavera", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{歌|うた}は、{青春|せいしゅん}の{思|おも}い{出|で}です。", en: "This song brings back memories of my youth.", es: "Esta canción es un recuerdo de mi juventud." },
+    ],
   },
   {
     k: "少", grade: 2, jlpt: 4, yomi: "すくない・ショウ",
@@ -3440,7 +3744,9 @@ const KANJI = [
       ] },
       { yomi: "すこ[し]", forms: "少[し]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{公園|こうえん}で、{少年|しょうねん}たちが{野球|やきゅう}をしています。", en: "Some boys are playing baseball in the park.", es: "Unos chicos juegan al béisbol en el parque." },
+    ],
   },
   {
     k: "色", grade: 2, jlpt: 4, yomi: "いろ・ショク",
@@ -3456,7 +3762,9 @@ const KANJI = [
         { w: "{茶色|ちゃいろ}", en: "brown; light brown", es: "café (castaño, marrón) claro", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "このおかしは、{着色|ちゃくしょく}していません。", en: "These sweets have no added coloring.", es: "Estos dulces no llevan colorantes." },
+    ],
   },
   {
     k: "心", grade: 2, jlpt: 4, yomi: "こころ・シン",
@@ -3471,7 +3779,9 @@ const KANJI = [
         { w: "{真心|まごころ}", en: "sincerity; true heart", es: "(en el fondo del) corazón", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大学|だいがく}で、{子|こ}どもの{心理|しんり}を{学|まな}びました。", en: "I studied child psychology at university.", es: "Estudié psicología infantil en la universidad." },
+    ],
   },
   {
     k: "新", grade: 2, jlpt: 4, yomi: "あたらしい・シン",
@@ -3487,7 +3797,9 @@ const KANJI = [
       ] },
       { yomi: "あら[た]", forms: "新[た]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父|ちち}は、{朝|あさ}ごはんの{前|まえ}に{新聞|しんぶん}を{読|よ}みます。", en: "My father reads the newspaper before breakfast.", es: "Mi padre lee el periódico antes de desayunar." },
+    ],
   },
   {
     k: "親", grade: 2, jlpt: 4, yomi: "おや・シン",
@@ -3504,7 +3816,9 @@ const KANJI = [
       { yomi: "した[しい]", forms: "親[しい]" },
       { yomi: "した[しむ]", forms: "親[しむ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "となりの{人|ひと}は、{肉親|にくしん}のように{親切|しんせつ}です。", en: "My neighbor is as kind to me as family.", es: "Mi vecino es tan amable como alguien de mi familia." },
+    ],
   },
   {
     k: "図", grade: 2, jlpt: 4, yomi: "はかる・ズ",
@@ -3520,7 +3834,9 @@ const KANJI = [
         { w: "{図|はか}る", en: "to plan; to attempt", es: "tramar; intentar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "スマホの{地図|ちず}を{見|み}ながら{歩|ある}きました。", en: "I walked while looking at the map on my phone.", es: "Caminé mirando el mapa en el móvil." },
+    ],
   },
   {
     k: "数", grade: 2, jlpt: 3, yomi: "かず・スウ",
@@ -3537,7 +3853,9 @@ const KANJI = [
         { w: "{数|かぞ}える", en: "to count; to enumerate", es: "contar; enumerar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今日|きょう}は、{多数|たすう}のお{客|きゃく}さんが{来|き}ました。", en: "A large number of customers came today.", es: "Hoy vino una gran cantidad de clientes." },
+    ],
   },
   {
     k: "星", grade: 2, jlpt: 2, yomi: "ほし・セイ",
@@ -3553,7 +3871,9 @@ const KANJI = [
         { w: "{星|ほし}", en: "star (usu. excluding the Sun)", es: "estrella", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "いつか、{火星|かせい}に{行|い}ってみたいです。", en: "I'd like to go to Mars someday.", es: "Algún día me gustaría ir a Marte." },
+    ],
   },
   {
     k: "晴", grade: 2, jlpt: 3, yomi: "はれる・セイ",
@@ -3569,7 +3889,9 @@ const KANJI = [
       ] },
       { yomi: "は[らす]", forms: "晴[らす]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{運動会|うんどうかい}の{日|ひ}は、{晴天|せいてん}でした。", en: "We had clear skies on the day of the sports festival.", es: "El día de la competición deportiva hizo un sol espléndido." },
+    ],
   },
   {
     k: "声", grade: 2, jlpt: 3, yomi: "こえ・セイ",
@@ -3585,7 +3907,9 @@ const KANJI = [
         { w: "{大声|おおごえ}", en: "loud voice", es: "voz alta", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{音声|おんせい}を{聞|き}いて、{答|こた}えを{書|か}いてください。", en: "Listen to the audio and write the answers.", es: "Escuchen el audio y escriban las respuestas." },
+    ],
   },
   {
     k: "西", grade: 2, jlpt: 5, yomi: "にし・セイ",
@@ -3601,7 +3925,9 @@ const KANJI = [
         { w: "{西|にし}", en: "west", es: "oeste; occidente", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{町|まち}は、{東西|とうざい}に{長|なが}いです。", en: "This town is long from east to west.", es: "Este pueblo es alargado de este a oeste." },
+    ],
   },
   {
     k: "切", grade: 2, jlpt: 4, yomi: "きる・セツ",
@@ -3618,7 +3944,9 @@ const KANJI = [
       ] },
       { yomi: "き[れる]", forms: "切[れる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{家族|かぞく}との{時間|じかん}を、{大切|たいせつ}にしています。", en: "I value the time I spend with my family.", es: "Valoro mucho el tiempo con mi familia." },
+    ],
   },
   {
     k: "雪", grade: 2, jlpt: 3, yomi: "ゆき・セツ",
@@ -3633,7 +3961,9 @@ const KANJI = [
         { w: "{大雪|おおゆき}", en: "heavy snow; heavy snowfall", es: "nevada profusa", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{積雪|せきせつ}で、バスがおくれています。", en: "The buses are running late because of the snow.", es: "Los autobuses van con retraso por la nieve." },
+    ],
   },
   {
     k: "線", grade: 2, jlpt: 2, yomi: "セン",
@@ -3645,7 +3975,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{線路|せんろ}の{近|ちか}くで、{遊|あそ}ばないでください。", en: "Please don't play near the train tracks.", es: "No jueguen cerca de las vías del tren." },
+    ],
   },
   {
     k: "船", grade: 2, jlpt: 3, yomi: "ふね・セン",
@@ -3660,7 +3992,9 @@ const KANJI = [
         { w: "{船|ふね}", en: "ship; boat", es: "buque; barco", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{船長|せんちょう}が、{海|うみ}の{話|はなし}をしてくれました。", en: "The captain told us stories about the sea.", es: "El capitán nos contó historias del mar." },
+    ],
   },
   {
     k: "前", grade: 2, jlpt: 5, yomi: "まえ・ゼン",
@@ -3675,7 +4009,9 @@ const KANJI = [
         { w: "{名前|なまえ}", en: "name", es: "nombre", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{店|みせ}は、{午前|ごぜん}{十時|じゅうじ}からです。", en: "This shop opens at 10 a.m.", es: "Esta tienda abre a las diez de la mañana." },
+    ],
   },
   {
     k: "組", grade: 2, jlpt: 3, yomi: "くむ・ソ",
@@ -3691,7 +4027,9 @@ const KANJI = [
         { w: "{番組|ばんぐみ}", en: "program (e.g. TV)", es: "programa (ej. TV)", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大|おお}きな{組織|そしき}で{仕事|しごと}をしています。", en: "I work for a large organization.", es: "Trabajo en una organización grande." },
+    ],
   },
   {
     k: "走", grade: 2, jlpt: 4, yomi: "はしる・ソウ",
@@ -3706,7 +4044,9 @@ const KANJI = [
         { w: "{走|はし}る", en: "to run", es: "correr", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "バスの{走行|そうこう}{中|ちゅう}は、{立|た}たないでください。", en: "Please don't stand up while the bus is moving.", es: "No se levante mientras el autobús esté en marcha." },
+    ],
   },
   {
     k: "多", grade: 2, jlpt: 4, yomi: "おおい・タ",
@@ -3721,7 +4061,9 @@ const KANJI = [
         { w: "{多|おお}い", en: "many; numerous", es: "muchos; numeroso", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{多少|たしょう}{高|たか}くても、いい{物|もの}を{買|か}います。", en: "I buy good things even if they cost a little more.", es: "Compro cosas buenas aunque sean un poco más caras." },
+    ],
   },
   {
     k: "太", grade: 2, jlpt: 3, yomi: "ふとい・タイ",
@@ -3738,7 +4080,9 @@ const KANJI = [
       ] },
       { yomi: "ふと[る]", forms: "太[る]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{太陽|たいよう}がまぶしくて、{目|め}が{開|あ}けられません。", en: "The sun is so bright that I can't open my eyes.", es: "El sol brilla tanto que no puedo abrir los ojos." },
+    ],
   },
   {
     k: "体", grade: 2, jlpt: 4, yomi: "からだ・タイ",
@@ -3754,7 +4098,9 @@ const KANJI = [
         { w: "{体|からだ}", en: "body", es: "cuerpo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{毎日|まいにち}{走|はし}って、{体力|たいりょく}をつけます。", en: "I run every day to build up my strength.", es: "Corro todos los días para tener más resistencia." },
+    ],
   },
   {
     k: "台", grade: 2, jlpt: 4, yomi: "ダイ",
@@ -3768,7 +4114,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "この{家|いえ}の{土台|どだい}は、{石|いし}でできています。", en: "The foundation of this house is made of stone.", es: "Los cimientos de esta casa son de piedra." },
+    ],
   },
   {
     k: "谷", grade: 2, jlpt: 2, yomi: "たに・コク",
@@ -3783,7 +4131,9 @@ const KANJI = [
         { w: "{谷川|たにがわ}", en: "mountain stream", es: "arroyo montañoso", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{秋|あき}に、{美|うつく}しい{渓谷|けいこく}を{歩|ある}きました。", en: "In autumn, I walked through a beautiful valley.", es: "En otoño caminé por un valle precioso." },
+    ],
   },
   {
     k: "知", grade: 2, jlpt: 4, yomi: "しる・チ",
@@ -3798,7 +4148,9 @@ const KANJI = [
         { w: "{知|し}る", en: "to know; to be aware (of)", es: "saber; entender", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "スマホの{通知|つうち}を{消|け}しました。", en: "I turned off the notifications on my phone.", es: "Desactivé las notificaciones del móvil." },
+    ],
   },
   {
     k: "地", grade: 2, jlpt: 4, yomi: "チ",
@@ -3812,7 +4164,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{駅前|えきまえ}の{土地|とち}は、とても{高|たか}いです。", en: "Land in front of the station is very expensive.", es: "El terreno frente a la estación es muy caro." },
+    ],
   },
   {
     k: "茶", grade: 2, jlpt: 4, yomi: "チャ",
@@ -3826,7 +4180,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "この{茶色|ちゃいろ}のくつを{見|み}せてください。", en: "Could you show me these brown shoes?", es: "¿Me enseña estos zapatos marrones, por favor?" },
+    ],
   },
   {
     k: "昼", grade: 2, jlpt: 4, yomi: "ひる・チュウ",
@@ -3841,7 +4197,9 @@ const KANJI = [
         { w: "{昼間|ひるま}", en: "daytime; during the day", es: "día; durante el día", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{町|まち}は、{昼夜|ちゅうや}の{気温|きおん}がかなりちがいます。", en: "Day and night temperatures are quite different in this town.", es: "En este pueblo la temperatura cambia mucho entre el día y la noche." },
+    ],
   },
   {
     k: "朝", grade: 2, jlpt: 4, yomi: "あさ・チョウ",
@@ -3856,7 +4214,9 @@ const KANJI = [
         { w: "{毎朝|まいあさ}", en: "every morning", es: "cada mañana", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "ホテルの{朝食|ちょうしょく}は、{七時|しちじ}からです。", en: "Breakfast at the hotel starts at seven.", es: "El desayuno del hotel empieza a las siete." },
+    ],
   },
   {
     k: "長", grade: 2, jlpt: 5, yomi: "ながい・チョウ",
@@ -3871,7 +4231,9 @@ const KANJI = [
         { w: "{長年|ながねん}", en: "many years; a long time", es: "muchos años; mucho tiempo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{長男|ちょうなん}は、{今年|ことし}{大学生|だいがくせい}になりました。", en: "My oldest son started university this year.", es: "Mi hijo mayor entró en la universidad este año." },
+    ],
   },
   {
     k: "直", grade: 2, jlpt: 3, yomi: "ただちに・チョク",
@@ -3889,7 +4251,9 @@ const KANJI = [
       ] },
       { yomi: "なお[る]", forms: "直[る]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{出発|しゅっぱつ}の{直前|ちょくぜん}に、{雨|あめ}がやみました。", en: "The rain stopped just before we left.", es: "Dejó de llover justo antes de salir." },
+    ],
   },
   {
     k: "通", grade: 2, jlpt: 4, yomi: "とおる・ツウ",
@@ -3907,7 +4271,9 @@ const KANJI = [
       ] },
       { yomi: "かよ[う]", forms: "通[う]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{銀行|ぎんこう}から、{通知|つうち}が{来|き}ました。", en: "I got a notice from the bank.", es: "Me llegó un aviso del banco." },
+    ],
   },
   {
     k: "弟", grade: 2, jlpt: 4, yomi: "おとうと・テイ",
@@ -3924,7 +4290,9 @@ const KANJI = [
         { w: "{弟|おとうと}", en: "younger brother; little brother", es: "hermano menor", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{兄弟|きょうだい}で、{同|おな}じ{野球|やきゅう}チームに{入|はい}っています。", en: "The brothers are on the same baseball team.", es: "Los hermanos están en el mismo equipo de béisbol." },
+    ],
   },
   {
     k: "点", grade: 2, jlpt: 3, yomi: "テン",
@@ -3936,7 +4304,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{今日|きょう}は、{会話|かいわ}に{重点|じゅうてん}をおいて{練習|れんしゅう}します。", en: "Today we'll practice with a focus on conversation.", es: "Hoy practicaremos sobre todo la conversación." },
+    ],
   },
   {
     k: "電", grade: 2, jlpt: 5, yomi: "デン",
@@ -3948,7 +4318,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "あとで{電話|でんわ}してもいいですか。", en: "Can I call you later?", es: "¿Puedo llamarte más tarde?" },
+    ],
   },
   {
     k: "冬", grade: 2, jlpt: 4, yomi: "ふゆ・トウ",
@@ -3963,7 +4335,9 @@ const KANJI = [
         { w: "{冬休|ふゆやす}み", en: "winter vacation; winter holidays", es: "vacaciones de invierno", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父|ちち}は{春夏秋冬|しゅんかしゅうとう}、{毎朝|まいあさ}{走|はし}っています。", en: "My father runs every morning, all year round.", es: "Mi padre corre todas las mañanas, en cualquier estación." },
+    ],
   },
   {
     k: "刀", grade: 2, jlpt: 1, yomi: "かたな・トウ",
@@ -3976,7 +4350,9 @@ const KANJI = [
         { w: "{刀|かたな}", en: "sword (esp. Japanese single-edged)", es: "espada; cuchilla", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{刀|かたな}は、{三百年|さんびゃくねん}{前|まえ}に{作|つく}られました。", en: "This sword was made three hundred years ago.", es: "Esta espada se hizo hace trescientos años." },
+    ],
   },
   {
     k: "東", grade: 2, jlpt: 5, yomi: "ひがし・トウ",
@@ -3991,7 +4367,9 @@ const KANJI = [
         { w: "{東|ひがし}", en: "east", es: "este; oriente", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大|おお}きな{川|かわ}が、{町|まち}を{東西|とうざい}に{分|わ}けています。", en: "A big river divides the town into east and west.", es: "Un gran río divide la ciudad en este y oeste." },
+    ],
   },
   {
     k: "当", grade: 2, jlpt: 3, yomi: "あたる・トウ",
@@ -4007,7 +4385,9 @@ const KANJI = [
         { w: "{手当|てあて}", en: "salary; pay", es: "pago; salario", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{水|みず}の{問題|もんだい}を、{当局|とうきょく}が{調|しら}べています。", en: "The authorities are looking into the water problem.", es: "Las autoridades están investigando el problema del agua." },
+    ],
   },
   {
     k: "答", grade: 2, jlpt: 4, yomi: "こたえる・トウ",
@@ -4023,7 +4403,9 @@ const KANJI = [
         { w: "{答|こた}え", en: "answer; reply", es: "respuesta; contestación", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{先生|せんせい}との{問答|もんどう}は、おもしろかったです。", en: "The questions and answers with the teacher were interesting.", es: "Las preguntas y respuestas con el profesor fueron interesantes." },
+    ],
   },
   {
     k: "頭", grade: 2, jlpt: 3, yomi: "あたま・トウ",
@@ -4041,7 +4423,9 @@ const KANJI = [
       ] },
       { yomi: "かしら", forms: "頭" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{列|れつ}の{先頭|せんとう}で、{一時間|いちじかん}{待|ま}ちました。", en: "I waited at the front of the line for an hour.", es: "Esperé una hora al principio de la fila." },
+    ],
   },
   {
     k: "同", grade: 2, jlpt: 4, yomi: "おなじ・ドウ",
@@ -4056,7 +4440,9 @@ const KANJI = [
         { w: "{同|おな}じ", en: "same; identical", es: "el mismo; igual", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{二人|ふたり}は、{同時|どうじ}に{答|こた}えました。", en: "The two of them answered at the same time.", es: "Los dos contestaron al mismo tiempo." },
+    ],
   },
   {
     k: "道", grade: 2, jlpt: 4, yomi: "みち・ドウ",
@@ -4072,7 +4458,9 @@ const KANJI = [
         { w: "{使|つか}い{道|みち}", en: "purpose; utility", es: "uso; aprovechamiento", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{水道|すいどう}の{水|みず}を、そのまま{飲|の}めますか。", en: "Can you drink the tap water?", es: "¿Se puede beber el agua del grifo?" },
+    ],
   },
   {
     k: "内", grade: 2, jlpt: 3, yomi: "うち・ナイ",
@@ -4088,7 +4476,9 @@ const KANJI = [
         { w: "{内気|うちき}", en: "shy; bashful", es: "timidez; reserva", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今年|ことし}の{夏|なつ}は、{国内|こくない}を{旅行|りょこう}します。", en: "This summer I'm traveling within the country.", es: "Este verano voy a viajar dentro del país." },
+    ],
   },
   {
     k: "南", grade: 2, jlpt: 5, yomi: "みなみ・ナン",
@@ -4104,7 +4494,9 @@ const KANJI = [
         { w: "{南|みなみ}", en: "south", es: "sur; procedente del sur", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{日本|にほん}は、{南北|なんぼく}に{長|なが}い{国|くに}です。", en: "Japan is a long country from north to south.", es: "Japón es un país alargado de norte a sur." },
+    ],
   },
   {
     k: "肉", grade: 2, jlpt: 4, yomi: "ニク",
@@ -4116,7 +4508,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "カレーに{牛肉|ぎゅうにく}を{入|い}れます。", en: "I put beef in my curry.", es: "Le pongo carne de res al curry." },
+    ],
   },
   {
     k: "馬", grade: 2, jlpt: 3, yomi: "うま・バ",
@@ -4132,7 +4526,9 @@ const KANJI = [
       ] },
       { yomi: "ま", forms: "馬" },
     ],
-    ex: [],
+    ex: [
+      { ja: "ぼくじょうで、{白馬|はくば}に{乗|の}りました。", en: "I rode a white horse at the ranch.", es: "Monté un caballo blanco en el rancho." },
+    ],
   },
   {
     k: "麦", grade: 2, jlpt: 2, yomi: "むぎ・バク",
@@ -4146,7 +4542,9 @@ const KANJI = [
         { w: "{小麦|こむぎ}", en: "wheat", es: "trigo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大麦|おおむぎ}を{入|い}れて、ごはんをたきます。", en: "I cook my rice with barley in it.", es: "Cocino el arroz con cebada." },
+    ],
   },
   {
     k: "半", grade: 2, jlpt: 5, yomi: "なかば・ハン",
@@ -4161,7 +4559,9 @@ const KANJI = [
         { w: "{半|なか}ば", en: "middle; halfway", es: "medio; mitad", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "えいがの{後半|こうはん}は、ねてしまいました。", en: "I fell asleep in the second half of the movie.", es: "Me quedé dormido en la segunda mitad de la película." },
+    ],
   },
   {
     k: "番", grade: 2, jlpt: 3, yomi: "バン",
@@ -4173,7 +4573,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "この{店|みせ}で{一番|いちばん}{安|やす}いくつはどれですか。", en: "Which shoes are the cheapest in this store?", es: "¿Cuáles son los zapatos más baratos de esta tienda?" },
+    ],
   },
   {
     k: "父", grade: 2, jlpt: 5, yomi: "ちち・フ",
@@ -4188,7 +4590,9 @@ const KANJI = [
         { w: "{父|ちち}", en: "father", es: "padre", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父母|ふぼ}に、{旅行|りょこう}をプレゼントしました。", en: "I gave my parents a trip as a present.", es: "Les regalé un viaje a mis padres." },
+    ],
   },
   {
     k: "風", grade: 2, jlpt: 4, yomi: "かぜ・フウ",
@@ -4204,7 +4608,9 @@ const KANJI = [
         { w: "{北風|きたかぜ}", en: "north wind; northerly wind", es: "viento del norte", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{台風|たいふう}が{来|く}るので、{早|はや}く{帰|かえ}りましょう。", en: "A typhoon is coming, so let's go home early.", es: "Viene un tifón, así que volvamos pronto a casa." },
+    ],
   },
   {
     k: "分", grade: 2, jlpt: null, yomi: "わける・ブン",
@@ -4224,7 +4630,9 @@ const KANJI = [
       { yomi: "わ[かる]", forms: "分[かる]" },
       { yomi: "わ[かつ]", forms: "分[かつ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "どの{分野|ぶんや}の{仕事|しごと}をしていますか。", en: "What field do you work in?", es: "¿En qué campo trabajas?" },
+    ],
   },
   {
     k: "聞", grade: 2, jlpt: 5, yomi: "きく・ブン",
@@ -4241,7 +4649,9 @@ const KANJI = [
       ] },
       { yomi: "き[こえる]", forms: "聞[こえる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{旅行|りょこう}をして、{見聞|けんぶん}を{広|ひろ}めたいです。", en: "I want to travel and see more of the world.", es: "Quiero viajar y conocer más mundo." },
+    ],
   },
   {
     k: "米", grade: 2, jlpt: 3, yomi: "こめ・ベイ",
@@ -4257,7 +4667,9 @@ const KANJI = [
         { w: "{米|こめ}", en: "(husked grains of) rice", es: "arroz no cocinado", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "テレビで、{日米|にちべい}の{野球|やきゅう}を{見|み}ました。", en: "I watched Japan and the U.S. play baseball on TV.", es: "Vi en la tele un partido de béisbol entre Japón y Estados Unidos." },
+    ],
   },
   {
     k: "歩", grade: 2, jlpt: 4, yomi: "あるく・ホ",
@@ -4275,7 +4687,9 @@ const KANJI = [
       ] },
       { yomi: "あゆ[む]", forms: "歩[む]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{歩行者|ほこうしゃ}は、{右|みぎ}がわを{歩|ある}いてください。", en: "Pedestrians, please walk on the right side.", es: "Los peatones deben caminar por la derecha." },
+    ],
   },
   {
     k: "母", grade: 2, jlpt: 5, yomi: "はは・ボ",
@@ -4290,7 +4704,9 @@ const KANJI = [
         { w: "{母|はは}", en: "mother", es: "madre", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父母|ふぼ}に、{毎週|まいしゅう}{電話|でんわ}をしています。", en: "I call my father and mother every week.", es: "Llamo a mis padres todas las semanas." },
+    ],
   },
   {
     k: "方", grade: 2, jlpt: 4, yomi: "かた・ホウ",
@@ -4305,7 +4721,9 @@ const KANJI = [
         { w: "{見方|みかた}", en: "viewpoint; point of view", es: "punto de vista", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "もう{一方|いっぽう}の{手|て}で、{持|も}ってください。", en: "Please hold it with your other hand.", es: "Sujételo con la otra mano, por favor." },
+    ],
   },
   {
     k: "北", grade: 2, jlpt: 5, yomi: "きた・ホク",
@@ -4320,7 +4738,9 @@ const KANJI = [
         { w: "{北風|きたかぜ}", en: "north wind; northerly wind", es: "viento del norte", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{町|まち}を{南北|なんぼく}に{走|はし}る{電車|でんしゃ}に{乗|の}りました。", en: "I took a train that runs north and south through the town.", es: "Tomé un tren que cruza la ciudad de norte a sur." },
+    ],
   },
   {
     k: "妹", grade: 2, jlpt: 4, yomi: "いもうと・マイ",
@@ -4335,7 +4755,9 @@ const KANJI = [
         { w: "{妹|いもうと}", en: "younger sister", es: "hermana menor", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{姉妹|しまい}で、{同|おな}じ{服|ふく}を{買|か}いました。", en: "My sister and I bought the same clothes.", es: "Mi hermana y yo compramos la misma ropa." },
+    ],
   },
   {
     k: "毎", grade: 2, jlpt: 5, yomi: "マイ",
@@ -4347,7 +4769,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{毎日|まいにち}、{八時間|はちじかん}ねるようにしています。", en: "I try to sleep eight hours every day.", es: "Intento dormir ocho horas todos los días." },
+    ],
   },
   {
     k: "万", grade: 2, jlpt: 5, yomi: "マン",
@@ -4361,7 +4785,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{万一|まんいち}の{時|とき}は、ここに{電話|でんわ}してください。", en: "In an emergency, please call this number.", es: "En caso de emergencia, llame a este número." },
+    ],
   },
   {
     k: "明", grade: 2, jlpt: 4, yomi: "あかり・メイ",
@@ -4385,7 +4811,9 @@ const KANJI = [
       { yomi: "あ[くる]", forms: "明[くる]" },
       { yomi: "あ[かす]", forms: "明[かす]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{古|ふる}い{文明|ぶんめい}の{本|ほん}を{読|よ}んでいます。", en: "I'm reading a book about an ancient civilization.", es: "Estoy leyendo un libro sobre una civilización antigua." },
+    ],
   },
   {
     k: "鳴", grade: 2, jlpt: 3, yomi: "なく・メイ",
@@ -4402,7 +4830,9 @@ const KANJI = [
       { yomi: "な[る]", forms: "鳴[る]" },
       { yomi: "な[らす]", forms: "鳴[らす]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{虫|むし}を{見|み}て、{妹|いもうと}が{悲鳴|ひめい}を{上|あ}げました。", en: "My younger sister screamed when she saw a bug.", es: "Mi hermana menor gritó al ver un bicho." },
+    ],
   },
   {
     k: "毛", grade: 2, jlpt: 2, yomi: "け・モウ",
@@ -4417,7 +4847,9 @@ const KANJI = [
         { w: "{毛皮|けがわ}", en: "fur; skin", es: "peletería; pieles finas", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{羊毛|ようもう}のセーターは、とてもあたたかいです。", en: "Wool sweaters are very warm.", es: "Los suéteres de lana abrigan mucho." },
+    ],
   },
   {
     k: "門", grade: 2, jlpt: 2, yomi: "かど・モン",
@@ -4431,7 +4863,9 @@ const KANJI = [
     kun: [
       { yomi: "かど", forms: "門" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今|いま}の{部門|ぶもん}は、{仕事|しごと}が{楽|たの}しいです。", en: "I enjoy the work in my current department.", es: "Me gusta el trabajo en mi departamento actual." },
+    ],
   },
   {
     k: "夜", grade: 2, jlpt: 4, yomi: "よ・ヤ",
@@ -4447,7 +4881,9 @@ const KANJI = [
       ] },
       { yomi: "よる", forms: "夜" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{旅行|りょこう}の{前夜|ぜんや}は、なかなかねむれません。", en: "I can hardly sleep the night before a trip.", es: "La noche antes de un viaje me cuesta dormir." },
+    ],
   },
   {
     k: "矢", grade: 2, jlpt: 1, yomi: "や・シ",
@@ -4461,7 +4897,9 @@ const KANJI = [
         { w: "{矢印|やじるし}", en: "arrow (symbol)", es: "flecha", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{矢|や}が、まとの{真|ま}ん{中|なか}に{当|あ}たりました。", en: "The arrow hit the center of the target.", es: "La flecha dio en el centro del blanco." },
+    ],
   },
   {
     k: "友", grade: 2, jlpt: 5, yomi: "とも・ユウ",
@@ -4476,7 +4914,9 @@ const KANJI = [
         { w: "{友|とも}", en: "friend; companion", es: "amigo; compañero", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{友人|ゆうじん}の{家|いえ}で、{夕食|ゆうしょく}を{食|た}べました。", en: "I had dinner at a friend's house.", es: "Cené en casa de un amigo." },
+    ],
   },
   {
     k: "曜", grade: 2, jlpt: 4, yomi: "ヨウ",
@@ -4488,7 +4928,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{土曜|どよう}の{夜|よる}は、{友|とも}だちと{出|で}かけます。", en: "I go out with my friends on Saturday nights.", es: "Los sábados por la noche salgo con mis amigos." },
+    ],
   },
   {
     k: "用", grade: 2, jlpt: 4, yomi: "もちいる・ヨウ",
@@ -4503,7 +4945,9 @@ const KANJI = [
         { w: "{用|もち}いる", en: "to use; to make use of", es: "usar; hacer uso de", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "このトイレは{使用|しよう}できません。", en: "This toilet cannot be used.", es: "Este baño no se puede usar." },
+    ],
   },
   {
     k: "来", grade: 2, jlpt: 5, yomi: "くる・ライ",
@@ -4522,7 +4966,9 @@ const KANJI = [
       ] },
       { yomi: "き[たる]", forms: "来[たる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{来年|らいねん}、{妹|いもうと}が{高校生|こうこうせい}になります。", en: "My younger sister will be in high school next year.", es: "Mi hermana menor empezará el instituto el año que viene." },
+    ],
   },
   {
     k: "理", grade: 2, jlpt: 4, yomi: "リ",
@@ -4534,7 +4980,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{父|ちち}の{代理|だいり}で{来|き}ました。", en: "I'm here on behalf of my father.", es: "Vengo en representación de mi padre." },
+    ],
   },
   {
     k: "里", grade: 2, jlpt: null, yomi: "さと・リ",
@@ -4549,7 +4997,9 @@ const KANJI = [
         { w: "{里帰|さとがえ}り", en: "returning home to one's parents", es: "", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{一|いち}{里|り}は、{四|よん}キロぐらいです。", en: "One ri is about four kilometers.", es: "Un ri son unos cuatro kilómetros." },
+    ],
   },
   {
     k: "話", grade: 2, jlpt: 5, yomi: "はなす・ワ",
@@ -4565,9 +5015,11 @@ const KANJI = [
       ] },
       { yomi: "はなし", forms: "話" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{母|はは}と{電話|でんわ}で{一時間|いちじかん}{話|はな}しました。", en: "I talked with my mother on the phone for an hour.", es: "Hablé una hora por teléfono con mi madre." },
+    ],
   },
-  // ---------- 小学3年生(KANJIDIC2 から。日本語の意味・例文はまだ。例の言葉は JMdict から自動で入れた) ----------
+  // ---------- 小学3年生(KANJIDIC2 から。日本語の意味はまだ。例の言葉は JMdict から自動で入れた。例文は AI が書いた) ----------
   {
     k: "悪", grade: 3, jlpt: 4, yomi: "わるい・アク",
     mean: { ja: "", en: "bad; vice; rascal", es: "malo; incorrecto; equivocado" },
@@ -4582,7 +5034,9 @@ const KANJI = [
         { w: "{意地悪|いじわる}", en: "malicious; ill-tempered", es: "malicioso; mal dispuesto", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{写真|しゃしん}を{悪用|あくよう}しないでください。", en: "Please don't misuse this photo.", es: "Por favor, no haga mal uso de esta foto." },
+    ],
   },
   {
     k: "安", grade: 3, jlpt: 4, yomi: "やすい・アン",
@@ -4597,7 +5051,9 @@ const KANJI = [
         { w: "{目安|めやす}", en: "criterion; standard", es: "guía; objetivo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{家族|かぞく}の{声|こえ}を{聞|き}いて、{安心|あんしん}しました。", en: "I felt relieved when I heard my family's voices.", es: "Me tranquilicé al oír la voz de mi familia." },
+    ],
   },
   {
     k: "暗", grade: 3, jlpt: 3, yomi: "くらい・アン",
@@ -4612,7 +5068,9 @@ const KANJI = [
         { w: "{真|ま}っ{暗|くら}", en: "pitch-dark; pitch-black", es: "oscuro", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{絵|え}は、{明暗|めいあん}がとてもきれいです。", en: "The light and shade in this painting are beautiful.", es: "Las luces y sombras de este cuadro son muy bonitas." },
+    ],
   },
   {
     k: "委", grade: 3, jlpt: 2, yomi: "ゆだねる・イ",
@@ -4627,7 +5085,9 @@ const KANJI = [
         { w: "{委|ゆだ}ねる", en: "to entrust (a matter) to; to leave to", es: "confiar a; dedicarse a", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今年|ことし}は、{図書|としょ}{委員|いいん}になりました。", en: "I'm on the library committee this year.", es: "Este año estoy en el comité de la biblioteca." },
+    ],
   },
   {
     k: "意", grade: 3, jlpt: 4, yomi: "イ",
@@ -4639,7 +5099,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "この{言葉|ことば}の{意味|いみ}を{教|おし}えてください。", en: "Please tell me what this word means.", es: "Dígame qué significa esta palabra, por favor." },
+    ],
   },
   {
     k: "医", grade: 3, jlpt: 4, yomi: "イ",
@@ -4651,7 +5113,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{兄|あに}は、{大学|だいがく}で{医学|いがく}を{学|まな}んでいます。", en: "My older brother is studying medicine at university.", es: "Mi hermano mayor estudia medicina en la universidad." },
+    ],
   },
   {
     k: "育", grade: 3, jlpt: 3, yomi: "そだつ・イク",
@@ -4668,7 +5132,9 @@ const KANJI = [
       { yomi: "そだ[てる]", forms: "育[てる]" },
       { yomi: "はぐく[む]", forms: "育[む]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{子|こ}どもの{教育|きょういく}に、お{金|かね}がかかります。", en: "Educating children costs money.", es: "La educación de los hijos cuesta dinero." },
+    ],
   },
   {
     k: "員", grade: 3, jlpt: 4, yomi: "イン",
@@ -4680,7 +5146,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{会員|かいいん}カードを{見|み}せてください。", en: "Please show me your membership card.", es: "Enséñeme su tarjeta de socio, por favor." },
+    ],
   },
   {
     k: "運", grade: 3, jlpt: 4, yomi: "はこぶ・ウン",
@@ -4695,7 +5163,9 @@ const KANJI = [
         { w: "{運|はこ}ぶ", en: "to carry; to transport", es: "transportar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{毎日|まいにち}{少|すこ}し{運動|うんどう}したほうがいいです。", en: "You should get a little exercise every day.", es: "Es mejor hacer un poco de ejercicio todos los días." },
+    ],
   },
   {
     k: "泳", grade: 3, jlpt: 3, yomi: "およぐ・エイ",
@@ -4710,7 +5180,9 @@ const KANJI = [
         { w: "{泳|およ}ぐ", en: "to swim", es: "nadar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{週|しゅう}に{一回|いっかい}、{水泳|すいえい}を{習|なら}っています。", en: "I take swimming lessons once a week.", es: "Voy a clases de natación una vez por semana." },
+    ],
   },
   {
     k: "駅", grade: 3, jlpt: 4, yomi: "エキ",
@@ -4722,7 +5194,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{駅前|えきまえ}のパン{屋|や}で、{朝|あさ}ごはんを{買|か}います。", en: "I buy breakfast at the bakery in front of the station.", es: "Compro el desayuno en la panadería frente a la estación." },
+    ],
   },
   {
     k: "央", grade: 3, jlpt: 2, yomi: "オウ",
@@ -4733,7 +5207,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{部屋|へや}の{中央|ちゅうおう}に、テーブルをおきました。", en: "I put a table in the middle of the room.", es: "Puse una mesa en el centro de la habitación." },
+    ],
   },
   {
     k: "横", grade: 3, jlpt: 3, yomi: "よこ・オウ",
@@ -4748,7 +5224,9 @@ const KANJI = [
         { w: "{横書|よこが}き", en: "writing horizontally; horizontal writing", es: "escritura horizontal", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "おもちゃの{車|くるま}が、{横転|おうてん}しました。", en: "The toy car tipped over onto its side.", es: "El coche de juguete volcó." },
+    ],
   },
   {
     k: "屋", grade: 3, jlpt: 4, yomi: "や・オク",
@@ -4763,7 +5241,9 @@ const KANJI = [
         { w: "{小屋|こや}", en: "hut; cabin", es: "choza; cabaña", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "ビルの{屋上|おくじょう}で、{昼|ひる}ごはんを{食|た}べます。", en: "I eat lunch on the roof of the building.", es: "Como en la azotea del edificio." },
+    ],
   },
   {
     k: "温", grade: 3, jlpt: 2, yomi: "あたたか・オン",
@@ -4781,7 +5261,9 @@ const KANJI = [
       { yomi: "あたた[まる]", forms: "温[まる]" },
       { yomi: "あたた[める]", forms: "温[める]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今日|きょう}の{気温|きおん}は、{三十五|さんじゅうご}{度|ど}です。", en: "It's 35 degrees today.", es: "Hoy estamos a 35 grados." },
+    ],
   },
   {
     k: "化", grade: 3, jlpt: 3, yomi: "ばける・カ",
@@ -4798,7 +5280,9 @@ const KANJI = [
       ] },
       { yomi: "ば[かす]", forms: "化[かす]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "チームを{強化|きょうか}するために、{練習|れんしゅう}します。", en: "We practice to make our team stronger.", es: "Entrenamos para reforzar el equipo." },
+    ],
   },
   {
     k: "荷", grade: 3, jlpt: 2, yomi: "に・カ",
@@ -4813,7 +5297,9 @@ const KANJI = [
         { w: "{荷物|にもつ}", en: "luggage; baggage", es: "equipaje", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{朝|あさ}{早|はや}く、{野菜|やさい}を{出荷|しゅっか}します。", en: "We ship the vegetables early in the morning.", es: "Enviamos las verduras por la mañana temprano." },
+    ],
   },
   {
     k: "界", grade: 3, jlpt: 4, yomi: "カイ",
@@ -4825,7 +5311,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{世界|せかい}のいろいろな{国|くに}に{行|い}きたいです。", en: "I want to visit many countries around the world.", es: "Quiero visitar muchos países del mundo." },
+    ],
   },
   {
     k: "開", grade: 3, jlpt: 4, yomi: "ひらく・カイ",
@@ -4843,7 +5331,9 @@ const KANJI = [
       { yomi: "あ[く]", forms: "開[く]" },
       { yomi: "あ[ける]", forms: "開[ける]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{会社|かいしゃ}で、{新|あたら}しいアプリを{開発|かいはつ}しています。", en: "We're developing a new app at work.", es: "En la empresa estamos desarrollando una nueva aplicación." },
+    ],
   },
   {
     k: "階", grade: 3, jlpt: 2, yomi: "カイ",
@@ -4855,7 +5345,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "くつの{売|う}り{場|ば}は、{二階|にかい}です。", en: "The shoe department is on the second floor.", es: "La sección de zapatos está en el segundo piso." },
+    ],
   },
   {
     k: "寒", grade: 3, jlpt: 3, yomi: "さむい・カン",
@@ -4870,7 +5362,9 @@ const KANJI = [
         { w: "{寒|さむ}い", en: "cold (e.g. weather)", es: "frío (ej. clima)", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{北|きた}から、{強|つよ}い{寒気|かんき}が{来|き}ています。", en: "Very cold air is coming from the north.", es: "Está llegando aire muy frío del norte." },
+    ],
   },
   {
     k: "感", grade: 3, jlpt: 3, yomi: "カン",
@@ -4882,7 +5376,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{本|ほん}を{読|よ}んだ{感想|かんそう}を{聞|き}かせてください。", en: "Please tell me what you thought of the book.", es: "Cuéntame qué te pareció el libro." },
+    ],
   },
   {
     k: "漢", grade: 3, jlpt: 4, yomi: "カン",
@@ -4894,7 +5390,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "この{漢字|かんじ}は、{何|なん}と{読|よ}みますか。", en: "How do you read this kanji?", es: "¿Cómo se lee este kanji?" },
+    ],
   },
   {
     k: "館", grade: 3, jlpt: 4, yomi: "やかた・カン",
@@ -4908,7 +5406,9 @@ const KANJI = [
     kun: [
       { yomi: "やかた", forms: "館" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大使館|たいしかん}で、ビザをもらいました。", en: "I got my visa at the embassy.", es: "Me dieron el visado en la embajada." },
+    ],
   },
   {
     k: "岸", grade: 3, jlpt: 2, yomi: "きし・ガン",
@@ -4923,7 +5423,9 @@ const KANJI = [
         { w: "{岸|きし}", en: "bank; coast", es: "playa; costa", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{朝|あさ}、{犬|いぬ}と{海岸|かいがん}を{歩|ある}きます。", en: "I walk along the beach with my dog in the morning.", es: "Por la mañana camino por la playa con mi perro." },
+    ],
   },
   {
     k: "期", grade: 3, jlpt: 3, yomi: "キ",
@@ -4936,7 +5438,9 @@ const KANJI = [
       { yomi: "ゴ", words: [] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{今|いま}の{時期|じき}は、{魚|さかな}がおいしいです。", en: "Fish is delicious at this time of year.", es: "En esta época del año el pescado está muy rico." },
+    ],
   },
   {
     k: "起", grade: 3, jlpt: 4, yomi: "おきる・キ",
@@ -4954,7 +5458,9 @@ const KANJI = [
       { yomi: "お[こす]", forms: "起[こす]" },
       { yomi: "おこ[す]", forms: "起[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{会|かい}の{発起人|ほっきにん}は、わたしの{父|ちち}です。", en: "My father is the one who started this group.", es: "Mi padre es quien fundó este grupo." },
+    ],
   },
   {
     k: "客", grade: 3, jlpt: 3, yomi: "キャク",
@@ -4968,7 +5474,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{朝|あさ}のバスは、{乗客|じょうきゃく}が{多|おお}いです。", en: "There are a lot of passengers on the morning bus.", es: "En el autobús de la mañana hay muchos pasajeros." },
+    ],
   },
   {
     k: "宮", grade: 3, jlpt: 1, yomi: "みや・キュウ",
@@ -4985,7 +5493,9 @@ const KANJI = [
     kun: [
       { yomi: "みや", forms: "宮" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{昔|むかし}、{宮中|きゅうちゅう}ではどんな{服|ふく}を{着|き}ていましたか。", en: "What did people wear at the imperial court long ago?", es: "¿Qué ropa se usaba antiguamente en la corte imperial?" },
+    ],
   },
   {
     k: "急", grade: 3, jlpt: 4, yomi: "いそぐ・キュウ",
@@ -5000,7 +5510,9 @@ const KANJI = [
         { w: "{大急|おおいそ}ぎ", en: "great hurry; great haste", es: "urgente", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{急行|きゅうこう}に{乗|の}れば、{早|はや}く{着|つ}きます。", en: "If you take the express train, you'll get there sooner.", es: "Si tomas el tren expreso, llegarás antes." },
+    ],
   },
   {
     k: "球", grade: 3, jlpt: 3, yomi: "たま・キュウ",
@@ -5014,7 +5526,9 @@ const KANJI = [
     kun: [
       { yomi: "たま", forms: "球" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{月|つき}から{見|み}た{地球|ちきゅう}は、{青|あお}くてきれいです。", en: "Seen from the Moon, the Earth is blue and beautiful.", es: "Vista desde la Luna, la Tierra es azul y hermosa." },
+    ],
   },
   {
     k: "究", grade: 3, jlpt: 4, yomi: "きわめる・キュウ",
@@ -5028,7 +5542,9 @@ const KANJI = [
     kun: [
       { yomi: "きわ[める]", forms: "究[める]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{兄|あに}は、{星|ほし}の{研究|けんきゅう}をしています。", en: "My older brother does research on stars.", es: "Mi hermano mayor investiga las estrellas." },
+    ],
   },
   {
     k: "級", grade: 3, jlpt: 1, yomi: "キュウ",
@@ -5040,7 +5556,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{一度|いちど}、{高級|こうきゅう}なホテルにとまりたいです。", en: "I'd like to stay at a luxury hotel once.", es: "Me gustaría alojarme una vez en un hotel de lujo." },
+    ],
   },
   {
     k: "去", grade: 3, jlpt: 4, yomi: "さる・キョ",
@@ -5056,7 +5574,9 @@ const KANJI = [
         { w: "{去|さ}る", en: "to leave; to go away", es: "salir; irse", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{台風|たいふう}が{去|さ}るまで、{家|いえ}にいましょう。", en: "Let's stay home until the typhoon passes.", es: "Quedémonos en casa hasta que pase el tifón." },
+    ],
   },
   {
     k: "橋", grade: 3, jlpt: 2, yomi: "はし・キョウ",
@@ -5071,7 +5591,9 @@ const KANJI = [
         { w: "{橋|はし}", en: "bridge", es: "puente", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{電車|でんしゃ}が、{長|なが}い{鉄橋|てっきょう}をわたります。", en: "The train crosses a long iron bridge.", es: "El tren cruza un largo puente de hierro." },
+    ],
   },
   {
     k: "業", grade: 3, jlpt: 4, yomi: "わざ・ギョウ",
@@ -5087,7 +5609,9 @@ const KANJI = [
         { w: "{仕業|しわざ}", en: "deed (esp. negative); act", es: "acto; acción", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{作業|さぎょう}は、{一時間|いちじかん}で{終|お}わります。", en: "This work will be done in an hour.", es: "Este trabajo se termina en una hora." },
+    ],
   },
   {
     k: "局", grade: 3, jlpt: 3, yomi: "キョク",
@@ -5099,7 +5623,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "くわしいことは、{当局|とうきょく}に{聞|き}いてください。", en: "Please ask the authorities for details.", es: "Para más detalles, pregunte a las autoridades." },
+    ],
   },
   {
     k: "曲", grade: 3, jlpt: 3, yomi: "まがる・キョク",
@@ -5115,7 +5641,9 @@ const KANJI = [
       ] },
       { yomi: "ま[げる]", forms: "曲[げる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{兄|あに}は、ギターで{作曲|さっきょく}をします。", en: "My older brother composes music on the guitar.", es: "Mi hermano mayor compone música con la guitarra." },
+    ],
   },
   {
     k: "銀", grade: 3, jlpt: 4, yomi: "ギン",
@@ -5127,7 +5655,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{銀行|ぎんこう}でお{金|かね}を{下|お}ろしてから{行|い}きます。", en: "I'll go after I take out some money at the bank.", es: "Iré después de sacar dinero del banco." },
+    ],
   },
   {
     k: "区", grade: 3, jlpt: 2, yomi: "ク",
@@ -5139,7 +5669,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "この{区画|くかく}には、{車|くるま}を{止|と}められません。", en: "You can't park in this section.", es: "No se puede aparcar en esta zona." },
+    ],
   },
   {
     k: "苦", grade: 3, jlpt: 3, yomi: "くるしい・ク",
@@ -5158,7 +5690,9 @@ const KANJI = [
       ] },
       { yomi: "にが[る]", forms: "苦[る]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父|ちち}が{苦心|くしん}して{作|つく}ったいすです。", en: "This is a chair my father worked hard to make.", es: "Es una silla que mi padre hizo con mucho esfuerzo." },
+    ],
   },
   {
     k: "具", grade: 3, jlpt: 3, yomi: "グ",
@@ -5170,7 +5704,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{体|からだ}の{具合|ぐあい}はどうですか。", en: "How are you feeling?", es: "¿Cómo te encuentras?" },
+    ],
   },
   {
     k: "君", grade: 3, jlpt: 3, yomi: "きみ・クン",
@@ -5185,7 +5721,9 @@ const KANJI = [
         { w: "{君|きみ}", en: "you; buddy", es: "(fam) tú; ti", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{話|はなし}の{君主|くんしゅ}は、{動物|どうぶつ}と{話|はな}せます。", en: "The monarch in this story can talk to animals.", es: "El monarca de este cuento puede hablar con los animales." },
+    ],
   },
   {
     k: "係", grade: 3, jlpt: 3, yomi: "かかる・ケイ",
@@ -5201,7 +5739,9 @@ const KANJI = [
         { w: "{係員|かかりいん}", en: "person in charge; official", es: "", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "となりの{人|ひと}とは、いい{関係|かんけい}です。", en: "I have a good relationship with my neighbor.", es: "Tengo una buena relación con mi vecino." },
+    ],
   },
   {
     k: "決", grade: 3, jlpt: 3, yomi: "きめる・ケツ",
@@ -5217,7 +5757,9 @@ const KANJI = [
       ] },
       { yomi: "き[まる]", forms: "決[まる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{旅行|りょこう}の{日|ひ}が、{決定|けってい}しました。", en: "The date of the trip has been decided.", es: "Ya está decidida la fecha del viaje." },
+    ],
   },
   {
     k: "血", grade: 3, jlpt: 2, yomi: "ち・ケツ",
@@ -5232,7 +5774,9 @@ const KANJI = [
         { w: "{血|ち}", en: "blood", es: "sangre; consanguinidad", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{出血|しゅっけつ}は、もう{止|と}まりました。", en: "The bleeding has already stopped.", es: "Ya dejó de sangrar." },
+    ],
   },
   {
     k: "研", grade: 3, jlpt: 4, yomi: "とぐ・ケン",
@@ -5247,7 +5791,9 @@ const KANJI = [
         { w: "{研|と}ぐ", en: "to sharpen; to hone", es: "afilar; pulir", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大学|だいがく}で、{動物|どうぶつ}の{研究|けんきゅう}をしたいです。", en: "I want to do research on animals at university.", es: "Quiero investigar sobre animales en la universidad." },
+    ],
   },
   {
     k: "県", grade: 3, jlpt: 2, yomi: "ケン",
@@ -5259,7 +5805,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{県立|けんりつ}の{図書館|としょかん}で、{本|ほん}をかりました。", en: "I borrowed a book from the prefectural library.", es: "Saqué un libro de la biblioteca de la prefectura." },
+    ],
   },
   {
     k: "庫", grade: 3, jlpt: 2, yomi: "コ",
@@ -5272,7 +5820,9 @@ const KANJI = [
       { yomi: "ク", words: [] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{大切|たいせつ}な{物|もの}は、{金庫|きんこ}に{入|い}れてあります。", en: "I keep my important things in a safe.", es: "Guardo las cosas importantes en una caja fuerte." },
+    ],
   },
   {
     k: "湖", grade: 3, jlpt: 2, yomi: "みずうみ・コ",
@@ -5287,7 +5837,9 @@ const KANJI = [
         { w: "{湖|みずうみ}", en: "lake", es: "lago", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{県|けん}には、{湖沼|こしょう}が{多|おお}いです。", en: "There are many lakes and marshes in this prefecture.", es: "En esta prefectura hay muchos lagos y pantanos." },
+    ],
   },
   {
     k: "向", grade: 3, jlpt: 3, yomi: "むく・コウ",
@@ -5305,7 +5857,9 @@ const KANJI = [
       { yomi: "む[かう]", forms: "向[かう]" },
       { yomi: "む[こう]", forms: "向[こう]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{駅|えき}は、どちらの{方向|ほうこう}ですか。", en: "Which way is the station?", es: "¿En qué dirección está la estación?" },
+    ],
   },
   {
     k: "幸", grade: 3, jlpt: 3, yomi: "さいわい・コウ",
@@ -5322,7 +5876,9 @@ const KANJI = [
       { yomi: "さち", forms: "幸" },
       { yomi: "しあわ[せ]", forms: "幸[せ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{家族|かぞく}といる{時|とき}が、{一番|いちばん}{幸福|こうふく}です。", en: "I'm happiest when I'm with my family.", es: "Cuando más feliz soy es cuando estoy con mi familia." },
+    ],
   },
   {
     k: "港", grade: 3, jlpt: 3, yomi: "みなと・コウ",
@@ -5337,7 +5893,9 @@ const KANJI = [
         { w: "{港|みなと}", en: "harbor; port", es: "puerto", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{空港|くうこう}まで、タクシーで{行|い}きました。", en: "I went to the airport by taxi.", es: "Fui al aeropuerto en taxi." },
+    ],
   },
   {
     k: "号", grade: 3, jlpt: 3, yomi: "ゴウ",
@@ -5349,7 +5907,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{電話|でんわ}{番号|ばんごう}を{教|おし}えてもらえますか。", en: "Could you tell me your phone number?", es: "¿Me puedes dar tu número de teléfono?" },
+    ],
   },
   {
     k: "根", grade: 3, jlpt: 2, yomi: "ね・コン",
@@ -5364,7 +5924,9 @@ const KANJI = [
         { w: "{屋根|やね}", en: "roof", es: "tejado", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "パズルには、{根気|こんき}がいります。", en: "Puzzles take patience.", es: "Los rompecabezas requieren paciencia." },
+    ],
   },
   {
     k: "祭", grade: 3, jlpt: 2, yomi: "まつる・サイ",
@@ -5381,7 +5943,9 @@ const KANJI = [
       ] },
       { yomi: "まつり", forms: "祭" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{祭日|さいじつ}は、{病院|びょういん}が{休|やす}みです。", en: "The hospital is closed on national holidays.", es: "El hospital cierra los días festivos." },
+    ],
   },
   {
     k: "坂", grade: 3, jlpt: 2, yomi: "さか・ハン",
@@ -5395,7 +5959,9 @@ const KANJI = [
         { w: "{下|くだ}り{坂|ざか}", en: "downhill; downward slope", es: "cuesta abajo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{坂道|さかみち}が{多|おお}くて、{足|あし}がつかれました。", en: "There were so many hills that my legs got tired.", es: "Había tantas cuestas que se me cansaron las piernas." },
+    ],
   },
   {
     k: "皿", grade: 3, jlpt: 2, yomi: "さら",
@@ -5407,7 +5973,9 @@ const KANJI = [
         { w: "{受|う}け{皿|ざら}", en: "saucer", es: "", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{皿|さら}は、{電子|でんし}レンジで{使|つか}えますか。", en: "Can I use this plate in the microwave?", es: "¿Puedo usar este plato en el microondas?" },
+    ],
   },
   {
     k: "仕", grade: 3, jlpt: 4, yomi: "つかえる・シ",
@@ -5422,7 +5990,9 @@ const KANJI = [
     kun: [
       { yomi: "つか[える]", forms: "仕[える]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{仕事|しごと}が{終|お}わったら、{電話|でんわ}します。", en: "I'll call you when I finish work.", es: "Te llamo cuando salga del trabajo." },
+    ],
   },
   {
     k: "使", grade: 3, jlpt: 4, yomi: "つかう・シ",
@@ -5437,7 +6007,9 @@ const KANJI = [
         { w: "{使|つか}い{道|みち}", en: "purpose; utility", es: "uso; aprovechamiento", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "ここでは、スマホを{使用|しよう}しないでください。", en: "Please don't use your phone here.", es: "No use el móvil aquí, por favor." },
+    ],
   },
   {
     k: "始", grade: 3, jlpt: 4, yomi: "はじめる・シ",
@@ -5453,7 +6025,9 @@ const KANJI = [
       ] },
       { yomi: "はじ[まる]", forms: "始[まる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "コンサートの{開始|かいし}は、{六時|ろくじ}です。", en: "The concert starts at six.", es: "El concierto empieza a las seis." },
+    ],
   },
   {
     k: "指", grade: 3, jlpt: 3, yomi: "ゆび・シ",
@@ -5469,7 +6043,9 @@ const KANJI = [
       ] },
       { yomi: "さ[す]", forms: "指[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{時間|じかん}を{指定|してい}して、{荷物|にもつ}を{送|おく}りました。", en: "I sent the package with a set delivery time.", es: "Envié el paquete con una hora de entrega fija." },
+    ],
   },
   {
     k: "死", grade: 3, jlpt: 4, yomi: "しぬ・シ",
@@ -5484,7 +6060,9 @@ const KANJI = [
         { w: "{死|し}ぬ", en: "to die; to pass away", es: "morir", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{死|し}ぬほどおなかがすきました。", en: "I'm starving.", es: "Me muero de hambre." },
+    ],
   },
   {
     k: "詩", grade: 3, jlpt: 1, yomi: "シ",
@@ -5496,7 +6074,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "この{詩人|しじん}は、{花|はな}の{詩|し}を{多|おお}く{書|か}きました。", en: "This poet wrote many poems about flowers.", es: "Este poeta escribió muchos poemas sobre flores." },
+    ],
   },
   {
     k: "歯", grade: 3, jlpt: 3, yomi: "は・シ",
@@ -5511,7 +6091,9 @@ const KANJI = [
         { w: "{歯止|はど}め", en: "brake; drag", es: "freno", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{年|ねん}に{二回|にかい}、{歯科|しか}に{行|い}きます。", en: "I go to the dentist twice a year.", es: "Voy al dentista dos veces al año." },
+    ],
   },
   {
     k: "事", grade: 3, jlpt: 4, yomi: "こと・ジ",
@@ -5527,7 +6109,9 @@ const KANJI = [
         { w: "{仕事|しごと}", en: "work; job", es: "trabajo; empleo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{家|いえ}の{前|まえ}で、{道路|どうろ}の{工事|こうじ}をしています。", en: "They're doing road work in front of my house.", es: "Están haciendo obras en la calle delante de mi casa." },
+    ],
   },
   {
     k: "持", grade: 3, jlpt: 4, yomi: "もつ・ジ",
@@ -5542,7 +6126,9 @@ const KANJI = [
         { w: "{気持|きも}ち", en: "feeling; sensation", es: "sentimiento; sensación", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{持病|じびょう}があるので、{毎日|まいにち}{薬|くすり}を{飲|の}みます。", en: "I have a chronic condition, so I take medicine every day.", es: "Tengo una enfermedad crónica y tomo medicina todos los días." },
+    ],
   },
   {
     k: "次", grade: 3, jlpt: 3, yomi: "つぐ・ジ",
@@ -5559,7 +6145,9 @@ const KANJI = [
         { w: "{次々|つぎつぎ}に", en: "one by one; one after another", es: "consecutivamente; uno tras otro", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{次回|じかい}のじゅぎょうは、{水曜日|すいようび}です。", en: "The next class is on Wednesday.", es: "La próxima clase es el miércoles." },
+    ],
   },
   {
     k: "式", grade: 3, jlpt: 3, yomi: "シキ",
@@ -5571,7 +6159,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{公式|こうしき}サイトで、チケットを{買|か}いました。", en: "I bought the tickets on the official website.", es: "Compré las entradas en la página oficial." },
+    ],
   },
   {
     k: "実", grade: 3, jlpt: 3, yomi: "み・ジツ",
@@ -5587,7 +6177,9 @@ const KANJI = [
         { w: "{実|みの}る", en: "to bear fruit; to ripen", es: "dar fruto; madurar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{話|はなし}は、{全部|ぜんぶ}{事実|じじつ}です。", en: "Everything in this story is true.", es: "Todo lo que cuenta esta historia es verdad." },
+    ],
   },
   {
     k: "写", grade: 3, jlpt: 4, yomi: "うつす・シャ",
@@ -5603,7 +6195,9 @@ const KANJI = [
       ] },
       { yomi: "うつ[る]", forms: "写[る]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "すみません、{写真|しゃしん}をとってもらえますか。", en: "Excuse me, could you take a photo for me?", es: "Disculpe, ¿me puede sacar una foto?" },
+    ],
   },
   {
     k: "者", grade: 3, jlpt: 4, yomi: "もの・シャ",
@@ -5618,7 +6212,9 @@ const KANJI = [
         { w: "{悪者|わるもの}", en: "bad guy; villain", es: "mal compañero; tunante", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{業者|ぎょうしゃ}に、エアコンを{直|なお}してもらいました。", en: "I had a repair company fix my air conditioner.", es: "Una empresa me arregló el aire acondicionado." },
+    ],
   },
   {
     k: "主", grade: 3, jlpt: 4, yomi: "ぬし・シュ",
@@ -5635,7 +6231,9 @@ const KANJI = [
       ] },
       { yomi: "おも", forms: "主" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{毎朝|まいあさ}、{自主|じしゅ}{練習|れんしゅう}をしています。", en: "I practice on my own every morning.", es: "Entreno por mi cuenta todas las mañanas." },
+    ],
   },
   {
     k: "取", grade: 3, jlpt: 3, yomi: "とる・シュ",
@@ -5650,7 +6248,9 @@ const KANJI = [
         { w: "{取引|とりひき}", en: "transactions; dealings", es: "trato", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "テレビの{人|ひと}が、{店|みせ}を{取材|しゅざい}に{来|き}ました。", en: "A TV crew came to do a story on our shop.", es: "Vino un equipo de televisión a hacer un reportaje de la tienda." },
+    ],
   },
   {
     k: "守", grade: 3, jlpt: 3, yomi: "まもる・シュ",
@@ -5667,7 +6267,9 @@ const KANJI = [
       ] },
       { yomi: "もり", forms: "守" },
     ],
-    ex: [],
+    ex: [
+      { ja: "このチームは、{守備|しゅび}が{強|つよ}いです。", en: "This team has a strong defense.", es: "Este equipo tiene una buena defensa." },
+    ],
   },
   {
     k: "酒", grade: 3, jlpt: 3, yomi: "さけ・シュ",
@@ -5682,7 +6284,9 @@ const KANJI = [
         { w: "{酒|さけ}", en: "alcohol; sake", es: "sake; bebida alcohólica en general", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父|ちち}は、{洋酒|ようしゅ}を{集|あつ}めています。", en: "My father collects Western liquor.", es: "Mi padre colecciona licores occidentales." },
+    ],
   },
   {
     k: "受", grade: 3, jlpt: 3, yomi: "うける・ジュ",
@@ -5698,7 +6302,9 @@ const KANJI = [
       ] },
       { yomi: "う[かる]", forms: "受[かる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "きのう、{大|おお}きい{仕事|しごと}を{受注|じゅちゅう}しました。", en: "We got a big order yesterday.", es: "Ayer nos encargaron un trabajo grande." },
+    ],
   },
   {
     k: "州", grade: 3, jlpt: 2, yomi: "す・シュウ",
@@ -5712,7 +6318,9 @@ const KANJI = [
     kun: [
       { yomi: "す", forms: "州" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{九州|きゅうしゅう}で、おいしいラーメンを{食|た}べました。", en: "I ate delicious ramen in Kyushu.", es: "Comí un ramen muy rico en Kyushu." },
+    ],
   },
   {
     k: "拾", grade: 3, jlpt: 2, yomi: "ひろう・シュウ",
@@ -5728,7 +6336,9 @@ const KANJI = [
         { w: "{拾|ひろ}う", en: "to pick up; to gather", es: "reunir; juntar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "みんなが{話|はな}して、{収拾|しゅうしゅう}がつきません。", en: "Everyone is talking, and it's out of control.", es: "Todos hablan a la vez y no hay manera de poner orden." },
+    ],
   },
   {
     k: "終", grade: 3, jlpt: 4, yomi: "おわる・シュウ",
@@ -5745,7 +6355,9 @@ const KANJI = [
       { yomi: "おわ[る]", forms: "終[る]" },
       { yomi: "お[える]", forms: "終[える]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{先生|せんせい}は、{終始|しゅうし}にこにこしていました。", en: "The teacher was smiling the whole time.", es: "El profesor estuvo sonriendo de principio a fin." },
+    ],
   },
   {
     k: "習", grade: 3, jlpt: 4, yomi: "ならう・シュウ",
@@ -5760,7 +6372,9 @@ const KANJI = [
         { w: "{見習|みなら}い", en: "apprenticeship; probation", es: "practicante; aprendiz", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "アプリで、{日本語|にほんご}を{学習|がくしゅう}しています。", en: "I'm learning Japanese with an app.", es: "Estoy aprendiendo japonés con una aplicación." },
+    ],
   },
   {
     k: "集", grade: 3, jlpt: 4, yomi: "あつまる・シュウ",
@@ -5777,7 +6391,9 @@ const KANJI = [
       { yomi: "あつ[める]", forms: "集[める]" },
       { yomi: "つど[う]", forms: "集[う]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{月曜日|げつようび}の{朝|あさ}に、{集会|しゅうかい}をします。", en: "We have a meeting on Monday mornings.", es: "Los lunes por la mañana tenemos una reunión." },
+    ],
   },
   {
     k: "重", grade: 3, jlpt: 4, yomi: "え・ジュウ",
@@ -5796,7 +6412,9 @@ const KANJI = [
       { yomi: "かさ[ねる]", forms: "重[ねる]" },
       { yomi: "かさ[なる]", forms: "重[なる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今日|きょう}は、{重大|じゅうだい}なお{知|し}らせがあります。", en: "I have some very important news today.", es: "Hoy tengo una noticia muy importante." },
+    ],
   },
   {
     k: "宿", grade: 3, jlpt: 3, yomi: "やど・シュク",
@@ -5813,7 +6431,9 @@ const KANJI = [
       { yomi: "やど[る]", forms: "宿[る]" },
       { yomi: "やど[す]", forms: "宿[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夏休|なつやす}みに、テニスの{合宿|がっしゅく}をします。", en: "We're having a tennis training camp during summer vacation.", es: "En las vacaciones de verano haremos un campamento de tenis." },
+    ],
   },
   {
     k: "所", grade: 3, jlpt: 3, yomi: "ところ・ショ",
@@ -5828,7 +6448,9 @@ const KANJI = [
         { w: "{台所|だいどころ}", en: "kitchen", es: "cocina", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{会|あ}う{場所|ばしょ}を、メールで{教|おし}えてください。", en: "Please text me where we're meeting.", es: "Mándame un mensaje con el lugar donde quedamos." },
+    ],
   },
   {
     k: "暑", grade: 3, jlpt: 1, yomi: "あつい・ショ",
@@ -5843,7 +6465,9 @@ const KANJI = [
         { w: "{暑|あつ}い", en: "hot; warm", es: "caliente; cálido (clima)", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夏|なつ}は、{避暑|ひしょ}に{山|やま}へ{行|い}きます。", en: "In summer, I go to the mountains to escape the heat.", es: "En verano voy a la montaña para escapar del calor." },
+    ],
   },
   {
     k: "助", grade: 3, jlpt: 3, yomi: "たすける・ジョ",
@@ -5860,7 +6484,9 @@ const KANJI = [
       { yomi: "たす[かる]", forms: "助[かる]" },
       { yomi: "すけ", forms: "助" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{大学|だいがく}で、{先生|せんせい}の{助手|じょしゅ}をしています。", en: "I work as a professor's assistant at a university.", es: "Trabajo como ayudante de un profesor en la universidad." },
+    ],
   },
   {
     k: "勝", grade: 3, jlpt: 3, yomi: "かつ・ショウ",
@@ -5877,7 +6503,9 @@ const KANJI = [
       { yomi: "まさ[る]", forms: "勝[る]" },
       { yomi: "かつ", forms: "勝" },
     ],
-    ex: [],
+    ex: [
+      { ja: "わたしのチームが、{決勝|けっしょう}に{進|すす}みました。", en: "My team made it to the final.", es: "Mi equipo pasó a la final." },
+    ],
   },
   {
     k: "商", grade: 3, jlpt: 3, yomi: "あきなう・ショウ",
@@ -5892,7 +6520,9 @@ const KANJI = [
         { w: "{商|あきな}い", en: "trade; business", es: "", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{商品|しょうひん}は、まだありますか。", en: "Do you still have this item?", es: "¿Todavía tienen este producto?" },
+    ],
   },
   {
     k: "昭", grade: 3, jlpt: 1, yomi: "ショウ",
@@ -5903,7 +6533,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{母|はは}は、{昭和|しょうわ}の{歌|うた}をよく{聞|き}きます。", en: "My mother often listens to songs from the Shōwa era.", es: "Mi madre escucha mucho las canciones de la era Shōwa." },
+    ],
   },
   {
     k: "消", grade: 3, jlpt: 3, yomi: "きえる・ショウ",
@@ -5919,7 +6551,9 @@ const KANJI = [
       ] },
       { yomi: "け[す]", forms: "消[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{古|ふる}い{友|とも}だちの{消息|しょうそく}を{聞|き}きました。", en: "I heard news of an old friend.", es: "Tuve noticias de un viejo amigo." },
+    ],
   },
   {
     k: "章", grade: 3, jlpt: 2, yomi: "ショウ",
@@ -5931,7 +6565,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{短|みじか}い{文章|ぶんしょう}を、{日本語|にほんご}で{書|か}きます。", en: "I write short texts in Japanese.", es: "Escribo textos cortos en japonés." },
+    ],
   },
   {
     k: "乗", grade: 3, jlpt: 3, yomi: "のる・ジョウ",
@@ -5947,7 +6583,9 @@ const KANJI = [
       ] },
       { yomi: "の[せる]", forms: "乗[せる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{駅|えき}の{前|まえ}に、{乗用車|じょうようしゃ}が{止|と}まっています。", en: "There's a car parked in front of the station.", es: "Hay un coche parado delante de la estación." },
+    ],
   },
   {
     k: "植", grade: 3, jlpt: 2, yomi: "うえる・ショク",
@@ -5963,7 +6601,9 @@ const KANJI = [
       ] },
       { yomi: "う[わる]", forms: "植[わる]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{毎朝|まいあさ}、{植物|しょくぶつ}に{水|みず}をやります。", en: "I water the plants every morning.", es: "Riego las plantas todas las mañanas." },
+    ],
   },
   {
     k: "深", grade: 3, jlpt: 3, yomi: "ふかい・シン",
@@ -5980,7 +6620,9 @@ const KANJI = [
       { yomi: "ふか[まる]", forms: "深[まる]" },
       { yomi: "ふか[める]", forms: "深[める]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{深夜|しんや}に、ラーメンが{食|た}べたくなりました。", en: "I got a craving for ramen late at night.", es: "A altas horas de la noche me entraron ganas de comer ramen." },
+    ],
   },
   {
     k: "申", grade: 3, jlpt: 3, yomi: "もうす・シン",
@@ -5995,7 +6637,9 @@ const KANJI = [
         { w: "{申|もう}す", en: "to say; to be called", es: "llamarse; decir", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{委員会|いいんかい}が、{市|し}に{答申|とうしん}を{出|だ}しました。", en: "The committee submitted its report to the city.", es: "El comité presentó su informe a la ciudad." },
+    ],
   },
   {
     k: "真", grade: 3, jlpt: 4, yomi: "ま・シン",
@@ -6010,7 +6654,9 @@ const KANJI = [
         { w: "{真|ま}ん{中|なか}", en: "middle; center", es: "medio; centro", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{旅行|りょこう}の{写真|しゃしん}を、{母|はは}に{送|おく}りました。", en: "I sent my mother the photos from my trip.", es: "Le envié a mi madre las fotos del viaje." },
+    ],
   },
   {
     k: "神", grade: 3, jlpt: 3, yomi: "かみ・シン",
@@ -6026,7 +6672,9 @@ const KANJI = [
         { w: "{神様|かみさま}", en: "God", es: "dios", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{神社|じんじゃ}の{近|ちか}くのカフェで{休|やす}みました。", en: "I took a break at a café near the shrine.", es: "Descansé en una cafetería cerca del santuario." },
+    ],
   },
   {
     k: "身", grade: 3, jlpt: null, yomi: "み・シン",
@@ -6041,7 +6689,9 @@ const KANJI = [
         { w: "{中身|なかみ}", en: "contents; interior", es: "interior; contenido", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "ご{出身|しゅっしん}はどちらですか。", en: "Where are you from?", es: "¿De dónde es usted?" },
+    ],
   },
   {
     k: "進", grade: 3, jlpt: 3, yomi: "すすむ・シン",
@@ -6057,7 +6707,9 @@ const KANJI = [
       ] },
       { yomi: "すす[める]", forms: "進[める]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{日本|にほん}のラーメン{屋|や}が、{海外|かいがい}に{進出|しんしゅつ}しました。", en: "A Japanese ramen shop expanded overseas.", es: "Una tienda japonesa de ramen abrió en el extranjero." },
+    ],
   },
   {
     k: "世", grade: 3, jlpt: 4, yomi: "よ・セイ",
@@ -6073,7 +6725,9 @@ const KANJI = [
         { w: "{世|よ}の{中|なか}", en: "society; the world", es: "mundo; sociedad", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "これは、{世界|せかい}で{一番|いちばん}{長|なが}い{川|かわ}です。", en: "This is the longest river in the world.", es: "Este es el río más largo del mundo." },
+    ],
   },
   {
     k: "整", grade: 3, jlpt: 1, yomi: "ととのえる・セイ",
@@ -6089,7 +6743,9 @@ const KANJI = [
       ] },
       { yomi: "ととの[う]", forms: "整[う]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "いすの{高|たか}さを{調整|ちょうせい}しました。", en: "I adjusted the height of the chair.", es: "Ajusté la altura de la silla." },
+    ],
   },
   {
     k: "昔", grade: 3, jlpt: 3, yomi: "むかし・セキ",
@@ -6104,7 +6760,9 @@ const KANJI = [
         { w: "{一昔|ひとむかし}", en: "an age (ago); a long time (ago)", es: "eras; hace mucho tiempo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "おばあちゃんが、{昔話|むかしばなし}をしてくれました。", en: "My grandma told me an old folk tale.", es: "Mi abuela me contó un cuento antiguo." },
+    ],
   },
   {
     k: "全", grade: 3, jlpt: 3, yomi: "まったく・ゼン",
@@ -6120,7 +6778,9 @@ const KANJI = [
       ] },
       { yomi: "すべ[て]", forms: "全[て]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "クラス{全体|ぜんたい}で、{歌|うた}を{歌|うた}いました。", en: "The whole class sang a song.", es: "Toda la clase cantó una canción." },
+    ],
   },
   {
     k: "想", grade: 3, jlpt: 3, yomi: "ソウ",
@@ -6133,7 +6793,9 @@ const KANJI = [
       { yomi: "ソ", words: [] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{予想|よそう}より、{人|ひと}が{多|おお}かったです。", en: "There were more people than I expected.", es: "Había más gente de la que esperaba." },
+    ],
   },
   {
     k: "相", grade: 3, jlpt: 3, yomi: "ソウ",
@@ -6147,7 +6809,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{仕事|しごと}のことを、{父|ちち}に{相談|そうだん}しました。", en: "I asked my father for advice about work.", es: "Le pedí consejo a mi padre sobre el trabajo." },
+    ],
   },
   {
     k: "送", grade: 3, jlpt: 4, yomi: "おくる・ソウ",
@@ -6162,7 +6826,9 @@ const KANJI = [
         { w: "{見送|みおく}り", en: "seeing (someone) off; send-off", es: "despedida", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{運送|うんそう}の{仕事|しごと}は、{朝|あさ}が{早|はや}いです。", en: "Delivery work starts early in the morning.", es: "El trabajo de transporte empieza muy temprano." },
+    ],
   },
   {
     k: "息", grade: 3, jlpt: 3, yomi: "いき・ソク",
@@ -6177,7 +6843,9 @@ const KANJI = [
         { w: "{息切|いきぎ}れ", en: "shortness of breath; panting", es: "fatiga; agotamiento", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{昔|むかし}の{先生|せんせい}の{消息|しょうそく}を{知|し}りたいです。", en: "I'd like to know how my old teacher is doing.", es: "Me gustaría saber qué es de mi antiguo profesor." },
+    ],
   },
   {
     k: "速", grade: 3, jlpt: 3, yomi: "はやい・ソク",
@@ -6194,7 +6862,9 @@ const KANJI = [
       { yomi: "はや[める]", forms: "速[める]" },
       { yomi: "すみ[やか]", forms: "速[やか]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{町|まち}は、{急速|きゅうそく}に{大|おお}きくなりました。", en: "This town grew rapidly.", es: "Esta ciudad creció rápidamente." },
+    ],
   },
   {
     k: "他", grade: 3, jlpt: 3, yomi: "ほか・タ",
@@ -6209,7 +6879,9 @@ const KANJI = [
         { w: "{他|ほか}に", en: "else; in addition", es: "además", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{一方|いっぽう}は{山|やま}で、{他方|たほう}は{海|うみ}です。", en: "On one side are mountains, and on the other is the sea.", es: "A un lado están las montañas y al otro, el mar." },
+    ],
   },
   {
     k: "打", grade: 3, jlpt: 3, yomi: "うつ・ダ",
@@ -6224,7 +6896,9 @@ const KANJI = [
         { w: "{打|う}つ", en: "to hit; to strike", es: "golpear; pegar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今|いま}の{問題|もんだい}を、{話|はな}し{合|あ}いで{打開|だかい}したいです。", en: "I want to get past this problem by talking it over.", es: "Quiero superar este problema hablando." },
+    ],
   },
   {
     k: "対", grade: 3, jlpt: 3, yomi: "タイ",
@@ -6237,7 +6911,9 @@ const KANJI = [
       { yomi: "ツイ", words: [] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "わたしは、その{考|かんが}えに{反対|はんたい}です。", en: "I'm against that idea.", es: "Estoy en contra de esa idea." },
+    ],
   },
   {
     k: "待", grade: 3, jlpt: 4, yomi: "まつ・タイ",
@@ -6252,7 +6928,9 @@ const KANJI = [
         { w: "{待|ま}つ", en: "to wait", es: "esperar de; tener la esperanza puesta en", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "あしたのコンサートに{期待|きたい}しています。", en: "I have high hopes for tomorrow's concert.", es: "Espero mucho del concierto de mañana." },
+    ],
   },
   {
     k: "代", grade: 3, jlpt: 4, yomi: "かわる・ダイ",
@@ -6272,7 +6950,9 @@ const KANJI = [
       { yomi: "よ", forms: "代" },
       { yomi: "しろ", forms: "代" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{学生|がくせい}{時代|じだい}に、よくこの{店|みせ}に{来|き}ました。", en: "I came to this place a lot in my student days.", es: "Venía mucho a este local en mi época de estudiante." },
+    ],
   },
   {
     k: "第", grade: 3, jlpt: 1, yomi: "ダイ",
@@ -6284,7 +6964,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{次第|しだい}にあたたかくなってきました。", en: "It's gradually getting warmer.", es: "Poco a poco empieza a hacer más calor." },
+    ],
   },
   {
     k: "題", grade: 3, jlpt: 4, yomi: "ダイ",
@@ -6296,7 +6978,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "このテストの{問題|もんだい}は、やさしかったです。", en: "The questions on this test were easy.", es: "Las preguntas de este examen eran fáciles." },
+    ],
   },
   {
     k: "炭", grade: 3, jlpt: 2, yomi: "すみ・タン",
@@ -6311,7 +6995,9 @@ const KANJI = [
         { w: "{炭|すみ}", en: "charcoal", es: "carbón vegetal", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{昔|むかし}の{汽車|きしゃ}は、{石炭|せきたん}で{走|はし}りました。", en: "Old trains used to run on coal.", es: "Los trenes de antes funcionaban con carbón." },
+    ],
   },
   {
     k: "短", grade: 3, jlpt: 2, yomi: "みじかい・タン",
@@ -6326,7 +7012,9 @@ const KANJI = [
         { w: "{短|みじか}い", en: "short", es: "corto; breve", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夏|なつ}に、{短期|たんき}のアルバイトをします。", en: "I'm going to do a short-term part-time job this summer.", es: "En verano haré un trabajo temporal." },
+    ],
   },
   {
     k: "談", grade: 3, jlpt: 3, yomi: "ダン",
@@ -6338,7 +7026,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{二|ふた}つの{会社|かいしゃ}の{社長|しゃちょう}が、{会談|かいだん}しました。", en: "The presidents of the two companies held talks.", es: "Los presidentes de las dos empresas se reunieron." },
+    ],
   },
   {
     k: "着", grade: 3, jlpt: 4, yomi: "きる・チャク",
@@ -6357,7 +7047,9 @@ const KANJI = [
       { yomi: "つ[く]", forms: "着[く]" },
       { yomi: "つ[ける]", forms: "着[ける]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{先着|せんちゃく}{五十|ごじゅう}{人|にん}に、{花|はな}をプレゼントします。", en: "The first 50 people to arrive will get free flowers.", es: "Regalamos flores a las primeras 50 personas que lleguen." },
+    ],
   },
   {
     k: "柱", grade: 3, jlpt: 2, yomi: "はしら・チュウ",
@@ -6372,7 +7064,9 @@ const KANJI = [
         { w: "{柱|はしら}", en: "pillar; post", es: "columna; poste", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{鳥|とり}が、{電柱|でんちゅう}の{上|うえ}に{止|と}まっています。", en: "A bird is sitting on top of the utility pole.", es: "Hay un pájaro posado en lo alto del poste de la luz." },
+    ],
   },
   {
     k: "注", grade: 3, jlpt: 4, yomi: "そそぐ・チュウ",
@@ -6387,7 +7081,9 @@ const KANJI = [
         { w: "{注|そそ}ぐ", en: "to pour (into)", es: "verter; servir", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "みなさん、{黒板|こくばん}に{注目|ちゅうもく}してください。", en: "Everyone, please look at the blackboard.", es: "Todos, miren la pizarra, por favor." },
+    ],
   },
   {
     k: "丁", grade: 3, jlpt: 1, yomi: "チョウ",
@@ -6401,7 +7097,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{図書館|としょかん}は、{三|さん}{丁目|ちょうめ}にあります。", en: "The library is in the 3-chome area.", es: "La biblioteca está en la zona 3-chome." },
+    ],
   },
   {
     k: "帳", grade: 3, jlpt: 1, yomi: "チョウ",
@@ -6413,7 +7111,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{予定|よてい}を、{手帳|てちょう}に{書|か}いておきます。", en: "I write my plans down in my planner.", es: "Apunto mis planes en la agenda." },
+    ],
   },
   {
     k: "調", grade: 3, jlpt: 3, yomi: "しらべる・チョウ",
@@ -6430,7 +7130,9 @@ const KANJI = [
       { yomi: "ととの[う]", forms: "調[う]" },
       { yomi: "ととの[える]", forms: "調[える]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "パソコンの{調子|ちょうし}が{悪|わる}いです。", en: "My computer isn't working well.", es: "Mi ordenador no funciona bien." },
+    ],
   },
   {
     k: "追", grade: 3, jlpt: 3, yomi: "おう・ツイ",
@@ -6445,7 +7147,9 @@ const KANJI = [
         { w: "{追|お}う", en: "to chase; to run after", es: "perseguir; ir detrás de", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{町|まち}から、ごみを{追放|ついほう}しましょう。", en: "Let's get rid of litter in our town.", es: "Eliminemos la basura de nuestra ciudad." },
+    ],
   },
   {
     k: "定", grade: 3, jlpt: 3, yomi: "さだめる・テイ",
@@ -6463,7 +7167,9 @@ const KANJI = [
       { yomi: "さだ[まる]", forms: "定[まる]" },
       { yomi: "さだ[か]", forms: "定[か]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "バスは、{予定|よてい}より{早|はや}く{着|つ}きました。", en: "The bus arrived earlier than scheduled.", es: "El autobús llegó antes de lo previsto." },
+    ],
   },
   {
     k: "庭", grade: 3, jlpt: 3, yomi: "にわ・テイ",
@@ -6478,7 +7184,9 @@ const KANJI = [
         { w: "{中庭|なかにわ}", en: "courtyard; quadrangle", es: "patio", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{母|はは}のカレーは、{家庭|かてい}の{味|あじ}です。", en: "My mother's curry has the taste of home.", es: "El curry de mi madre tiene sabor a hogar." },
+    ],
   },
   {
     k: "笛", grade: 3, jlpt: 1, yomi: "ふえ・テキ",
@@ -6493,7 +7201,9 @@ const KANJI = [
         { w: "{口笛|くちぶえ}", en: "whistle (sound made with the lips)", es: "silbido", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{港|みなと}で、{船|ふね}の{汽笛|きてき}が{聞|き}こえました。", en: "I heard a ship's whistle at the harbor.", es: "En el puerto se oyó la sirena de un barco." },
+    ],
   },
   {
     k: "鉄", grade: 3, jlpt: 2, yomi: "テツ",
@@ -6505,7 +7215,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{弟|おとうと}は、{鉄道|てつどう}の{写真|しゃしん}をとっています。", en: "My younger brother takes photos of trains.", es: "Mi hermano menor saca fotos de trenes." },
+    ],
   },
   {
     k: "転", grade: 3, jlpt: 4, yomi: "ころがる・テン",
@@ -6523,7 +7235,9 @@ const KANJI = [
       { yomi: "ころ[がす]", forms: "転[がす]" },
       { yomi: "ころ[ぶ]", forms: "転[ぶ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夜|よる}の{運転|うんてん}は、{少|すこ}しこわいです。", en: "Driving at night is a little scary.", es: "Conducir de noche da un poco de miedo." },
+    ],
   },
   {
     k: "登", grade: 3, jlpt: 3, yomi: "のぼる・トウ",
@@ -6539,7 +7253,9 @@ const KANJI = [
         { w: "{山登|やまのぼ}り", en: "mountain climbing; mountaineering", es: "alpinismo; montañismo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "すきな{歌手|かしゅ}が、テレビに{登場|とうじょう}しました。", en: "A singer I like appeared on TV.", es: "Un cantante que me gusta salió en la tele." },
+    ],
   },
   {
     k: "都", grade: 3, jlpt: 3, yomi: "みやこ・ト",
@@ -6555,7 +7271,9 @@ const KANJI = [
         { w: "{都|みやこ}", en: "capital", es: "capital", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夏|なつ}は、{都市|とし}のほうがいなかより{暑|あつ}いです。", en: "In summer, cities are hotter than the countryside.", es: "En verano hace más calor en la ciudad que en el campo." },
+    ],
   },
   {
     k: "度", grade: 3, jlpt: 4, yomi: "たび・ド",
@@ -6571,7 +7289,9 @@ const KANJI = [
     kun: [
       { yomi: "たび", forms: "度" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今度|こんど}、いっしょに{食事|しょくじ}をしませんか。", en: "Would you like to have a meal together sometime?", es: "¿Comemos juntos un día de estos?" },
+    ],
   },
   {
     k: "島", grade: 3, jlpt: 2, yomi: "しま・トウ",
@@ -6586,7 +7306,9 @@ const KANJI = [
         { w: "{島|しま}", en: "island", es: "isla", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{台風|たいふう}が、{日本|にほん}{列島|れっとう}に{近|ちか}づいています。", en: "A typhoon is approaching the Japanese islands.", es: "Un tifón se acerca al archipiélago japonés." },
+    ],
   },
   {
     k: "投", grade: 3, jlpt: 3, yomi: "なげる・トウ",
@@ -6601,7 +7323,9 @@ const KANJI = [
         { w: "{投|な}げる", en: "to throw; to hurl", es: "tirar; arrojar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{母|はは}は、{新聞|しんぶん}によく{投書|とうしょ}します。", en: "My mother often writes letters to the newspaper.", es: "Mi madre escribe a menudo cartas al periódico." },
+    ],
   },
   {
     k: "湯", grade: 3, jlpt: 2, yomi: "ゆ・トウ",
@@ -6616,7 +7340,9 @@ const KANJI = [
         { w: "{湯気|ゆげ}", en: "steam; vapor", es: "vapor", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{寒|さむ}い{日|ひ}は、{銭湯|せんとう}に{行|い}きたくなります。", en: "On cold days, I feel like going to the public bath.", es: "Los días fríos me dan ganas de ir a los baños públicos." },
+    ],
   },
   {
     k: "等", grade: 3, jlpt: 3, yomi: "ひとしい・トウ",
@@ -6631,7 +7357,9 @@ const KANJI = [
         { w: "{等|ひと}しい", en: "equal; identical", es: "igual; idéntico", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{妹|いもうと}は、{高等|こうとう}{学校|がっこう}に{通|かよ}っています。", en: "My younger sister goes to high school.", es: "Mi hermana menor va al instituto." },
+    ],
   },
   {
     k: "豆", grade: 3, jlpt: 1, yomi: "まめ・トウ",
@@ -6647,7 +7375,9 @@ const KANJI = [
         { w: "{豆|まめ}", en: "legume", es: "frijoles; habas", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "とうふは、{大豆|だいず}から{作|つく}ります。", en: "Tofu is made from soybeans.", es: "El tofu se hace con soja." },
+    ],
   },
   {
     k: "童", grade: 3, jlpt: 2, yomi: "わらべ・ドウ",
@@ -6661,7 +7391,9 @@ const KANJI = [
     kun: [
       { yomi: "わらべ", forms: "童" },
     ],
-    ex: [],
+    ex: [
+      { ja: "ねる{前|まえ}に、{童話|どうわ}を{読|よ}んであげます。", en: "I read my child a fairy tale before bed.", es: "Le leo un cuento a mi hijo antes de dormir." },
+    ],
   },
   {
     k: "農", grade: 3, jlpt: 2, yomi: "ノウ",
@@ -6673,7 +7405,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "いなかで、{農業|のうぎょう}を{始|はじ}めたいです。", en: "I want to start farming in the countryside.", es: "Quiero empezar a cultivar la tierra en el campo." },
+    ],
   },
   {
     k: "波", grade: 3, jlpt: 2, yomi: "なみ・ハ",
@@ -6688,7 +7422,9 @@ const KANJI = [
         { w: "{波|なみ}", en: "wave; billow", es: "ola; onda", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "ここは、スマホの{電波|でんぱ}が{悪|わる}いです。", en: "The phone signal is bad here.", es: "Aquí hay mala cobertura de móvil." },
+    ],
   },
   {
     k: "配", grade: 3, jlpt: 3, yomi: "くばる・ハイ",
@@ -6703,7 +7439,9 @@ const KANJI = [
         { w: "{気配|きくば}り", en: "care; attentiveness", es: "tacto; discreción", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{一人|ひとり}で{行|い}けるから、{心配|しんぱい}しないでください。", en: "I can go by myself, so please don't worry.", es: "Puedo ir solo, así que no se preocupe." },
+    ],
   },
   {
     k: "倍", grade: 3, jlpt: 2, yomi: "バイ",
@@ -6715,7 +7453,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "お{客|きゃく}さんが、{去年|きょねん}の{倍|ばい}になりました。", en: "We have twice as many customers as last year.", es: "Tenemos el doble de clientes que el año pasado." },
+    ],
   },
   {
     k: "箱", grade: 3, jlpt: 3, yomi: "はこ",
@@ -6727,7 +7467,9 @@ const KANJI = [
         { w: "{箱|はこ}", en: "box; case", es: "caja; estuche", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{父|ちち}が、{木|き}で{本箱|ほんばこ}を{作|つく}ってくれました。", en: "My father made me a wooden bookcase.", es: "Mi padre me hizo una estantería de madera." },
+    ],
   },
   {
     k: "畑", grade: 3, jlpt: null, yomi: "はた",
@@ -6741,7 +7483,9 @@ const KANJI = [
         { w: "{畑|はたけ}", en: "field", es: "campo de cultivo; huerto", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "おじいちゃんは、{毎朝|まいあさ}{田畑|たはた}に{出|で}ます。", en: "My grandpa goes out to the fields every morning.", es: "Mi abuelo sale al campo todas las mañanas." },
+    ],
   },
   {
     k: "発", grade: 3, jlpt: 4, yomi: "ハツ",
@@ -6755,7 +7499,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{妹|いもうと}は、クラスでよく{発言|はつげん}します。", en: "My younger sister often speaks up in class.", es: "Mi hermana menor participa mucho en clase." },
+    ],
   },
   {
     k: "反", grade: 3, jlpt: 3, yomi: "そる・ハン",
@@ -6773,7 +7519,9 @@ const KANJI = [
       ] },
       { yomi: "そ[らす]", forms: "反[らす]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{母|はは}は、わたしの{一人旅|ひとりたび}に{反対|はんたい}しました。", en: "My mother was against me traveling alone.", es: "Mi madre se opuso a que viajara solo." },
+    ],
   },
   {
     k: "板", grade: 3, jlpt: 2, yomi: "いた・ハン",
@@ -6789,7 +7537,9 @@ const KANJI = [
         { w: "{板|いた}", en: "board; plank", es: "tablero", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "じゅぎょうの{後|あと}で、{黒板|こくばん}を{消|け}します。", en: "I erase the blackboard after class.", es: "Borro la pizarra después de clase." },
+    ],
   },
   {
     k: "悲", grade: 3, jlpt: 3, yomi: "かなしい・ヒ",
@@ -6805,7 +7555,9 @@ const KANJI = [
       ] },
       { yomi: "かな[しむ]", forms: "悲[しむ]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "おばけやしきで、{悲鳴|ひめい}を{上|あ}げました。", en: "I screamed in the haunted house.", es: "Grité en la casa del terror." },
+    ],
   },
   {
     k: "皮", grade: 3, jlpt: 2, yomi: "かわ・ヒ",
@@ -6820,7 +7572,9 @@ const KANJI = [
         { w: "{毛皮|けがわ}", en: "fur; skin", es: "peletería; pieles finas", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{兄|あに}は、よく{皮肉|ひにく}を{言|い}います。", en: "My older brother often makes sarcastic remarks.", es: "Mi hermano mayor hace muchos comentarios irónicos." },
+    ],
   },
   {
     k: "美", grade: 3, jlpt: 3, yomi: "うつくしい・ビ",
@@ -6835,7 +7589,9 @@ const KANJI = [
         { w: "{美|うつく}しい", en: "beautiful; pretty", es: "hermoso; bello", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{母|はは}は、わかいころ、とても{美人|びじん}でした。", en: "My mother was very beautiful when she was young.", es: "Mi madre era muy guapa de joven." },
+    ],
   },
   {
     k: "鼻", grade: 3, jlpt: 2, yomi: "はな・ビ",
@@ -6850,7 +7606,9 @@ const KANJI = [
         { w: "{鼻紙|はながみ}", en: "tissue paper; facial tissue", es: "papel de seda; pañuelo de papel", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{鼻|はな}がつまって、{耳鼻科|じびか}に{行|い}きました。", en: "My nose was stuffed up, so I went to an ENT doctor.", es: "Tenía la nariz tapada y fui al otorrino." },
+    ],
   },
   {
     k: "筆", grade: 3, jlpt: 2, yomi: "ふで・ヒツ",
@@ -6865,7 +7623,9 @@ const KANJI = [
         { w: "{筆|ふで}", en: "writing brush; paintbrush", es: "pincel de escritura", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{筆者|ひっしゃ}が{言|い}いたいことは、{何|なん}ですか。", en: "What is the writer trying to say?", es: "¿Qué quiere decir el autor?" },
+    ],
   },
   {
     k: "氷", grade: 3, jlpt: 2, yomi: "こおり・ヒョウ",
@@ -6881,7 +7641,9 @@ const KANJI = [
       ] },
       { yomi: "ひ", forms: "氷" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{船|ふね}から、{大|おお}きな{氷山|ひょうざん}が{見|み}えました。", en: "I could see a huge iceberg from the ship.", es: "Desde el barco se veía un iceberg enorme." },
+    ],
   },
   {
     k: "表", grade: 3, jlpt: 3, yomi: "おもて・ヒョウ",
@@ -6899,7 +7661,9 @@ const KANJI = [
       { yomi: "あらわ[れる]", forms: "表[れる]" },
       { yomi: "あら[わす]", forms: "表[わす]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "クラスの{代表|だいひょう}で、あいさつをしました。", en: "I gave a short speech on behalf of my class.", es: "Dije unas palabras en representación de mi clase." },
+    ],
   },
   {
     k: "秒", grade: 3, jlpt: 2, yomi: "ビョウ",
@@ -6911,7 +7675,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{新年|しんねん}の{秒読|びょうよ}みを、みんなでしました。", en: "We all did the New Year's countdown together.", es: "Hicimos todos juntos la cuenta atrás de Año Nuevo." },
+    ],
   },
   {
     k: "品", grade: 3, jlpt: 4, yomi: "しな・ヒン",
@@ -6926,7 +7692,9 @@ const KANJI = [
         { w: "{品物|しなもの}", en: "article; item", es: "artículo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{子|こ}どもの{作品|さくひん}を、かべにはりました。", en: "I put my child's artwork up on the wall.", es: "Colgué en la pared el trabajo de mi hijo." },
+    ],
   },
   {
     k: "負", grade: 3, jlpt: 3, yomi: "まける・フ",
@@ -6943,7 +7711,9 @@ const KANJI = [
       { yomi: "ま[かす]", forms: "負[かす]" },
       { yomi: "お[う]", forms: "負[う]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "どちらが{速|はや}いか、{勝負|しょうぶ}しましょう。", en: "Let's see who's faster.", es: "A ver quién es más rápido." },
+    ],
   },
   {
     k: "部", grade: 3, jlpt: 3, yomi: "ブ",
@@ -6955,7 +7725,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{仕事|しごと}の{一部|いちぶ}を、{家|いえ}でしています。", en: "I do part of my work at home.", es: "Hago una parte de mi trabajo en casa." },
+    ],
   },
   {
     k: "服", grade: 3, jlpt: 4, yomi: "フク",
@@ -6967,7 +7739,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "デパートで、{新|あたら}しい{洋服|ようふく}を{買|か}いました。", en: "I bought some new clothes at the department store.", es: "Compré ropa nueva en los grandes almacenes." },
+    ],
   },
   {
     k: "福", grade: 3, jlpt: 3, yomi: "フク",
@@ -6979,7 +7753,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "ねこといると、{幸福|こうふく}な{気持|きも}ちになります。", en: "Being with my cat makes me feel happy.", es: "Estar con mi gato me hace feliz." },
+    ],
   },
   {
     k: "物", grade: 3, jlpt: 4, yomi: "もの・ブツ",
@@ -6995,7 +7771,9 @@ const KANJI = [
         { w: "{物語|ものがたり}", en: "story; tale", es: "cuento; historia", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{本|ほん}には、おもしろい{人物|じんぶつ}が{出|で}てきます。", en: "There are some interesting characters in this book.", es: "En este libro salen personajes interesantes." },
+    ],
   },
   {
     k: "平", grade: 3, jlpt: 3, yomi: "たいら・ヘイ",
@@ -7012,7 +7790,9 @@ const KANJI = [
       ] },
       { yomi: "ひら", forms: "平" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{村|むら}は、とても{平和|へいわ}です。", en: "This village is very peaceful.", es: "Este pueblo es muy tranquilo." },
+    ],
   },
   {
     k: "返", grade: 3, jlpt: 3, yomi: "かえす・ヘン",
@@ -7028,7 +7808,9 @@ const KANJI = [
       ] },
       { yomi: "かえ[る]", forms: "返[る]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "メールの{返事|へんじ}が、まだ{来|き}ません。", en: "I still haven't gotten a reply to my email.", es: "Todavía no me han respondido al correo." },
+    ],
   },
   {
     k: "勉", grade: 3, jlpt: 4, yomi: "ベン",
@@ -7040,7 +7822,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "テレビを{消|け}して、{勉強|べんきょう}を{始|はじ}めます。", en: "I turn off the TV and start studying.", es: "Apago la tele y me pongo a estudiar." },
+    ],
   },
   {
     k: "放", grade: 3, jlpt: 3, yomi: "はなす・ホウ",
@@ -7058,7 +7842,9 @@ const KANJI = [
       { yomi: "はな[れる]", forms: "放[れる]" },
       { yomi: "ほう[る]", forms: "放[る]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{駅|えき}の{放送|ほうそう}が、よく{聞|き}こえません。", en: "I can't hear the station announcement well.", es: "No se oye bien el aviso de la estación." },
+    ],
   },
   {
     k: "味", grade: 3, jlpt: 4, yomi: "あじ・ミ",
@@ -7074,7 +7860,9 @@ const KANJI = [
       ] },
       { yomi: "あじ[わう]", forms: "味[わう]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "スペイン{語|ご}で、どういう{意味|いみ}ですか。", en: "What does it mean in Spanish?", es: "¿Qué significa en español?" },
+    ],
   },
   {
     k: "命", grade: 3, jlpt: 3, yomi: "いのち・メイ",
@@ -7090,7 +7878,9 @@ const KANJI = [
         { w: "{命|いのち}", en: "life; life force", es: "vida", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{子|こ}どもを{守|まも}るのが、{親|おや}の{使命|しめい}です。", en: "A parent's mission is to protect their children.", es: "La misión de los padres es proteger a sus hijos." },
+    ],
   },
   {
     k: "面", grade: 3, jlpt: 3, yomi: "おも・メン",
@@ -7107,7 +7897,9 @@ const KANJI = [
       { yomi: "おもて", forms: "面" },
       { yomi: "つら", forms: "面" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{一番|いちばん}すきな{場面|ばめん}は、どこですか。", en: "What's your favorite scene?", es: "¿Cuál es tu escena favorita?" },
+    ],
   },
   {
     k: "問", grade: 3, jlpt: 4, yomi: "とう・モン",
@@ -7124,7 +7916,9 @@ const KANJI = [
         { w: "{問屋|とんや}", en: "wholesale store; wholesale dealer", es: "mayorista (negocio)", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{問題|もんだい}が{一|ひと}つ、できませんでした。", en: "There was one question I couldn't answer.", es: "Hubo una pregunta que no pude responder." },
+    ],
   },
   {
     k: "役", grade: 3, jlpt: 3, yomi: "ヤク",
@@ -7137,7 +7931,9 @@ const KANJI = [
       { yomi: "エキ", words: [] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{友|とも}だちが、げきの{主役|しゅやく}になりました。", en: "My friend got the leading role in the play.", es: "A mi amigo le dieron el papel principal en la obra." },
+    ],
   },
   {
     k: "油", grade: 3, jlpt: 2, yomi: "あぶら・ユ",
@@ -7152,7 +7948,9 @@ const KANJI = [
         { w: "{油絵|あぶらえ}", en: "oil painting", es: "pintura al óleo", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{石油|せきゆ}が{高|たか}くなって、こまっています。", en: "Oil has gotten expensive, and it's a problem for us.", es: "El petróleo ha subido y es un problema para nosotros." },
+    ],
   },
   {
     k: "有", grade: 3, jlpt: 4, yomi: "ある・ユウ",
@@ -7167,7 +7965,9 @@ const KANJI = [
     kun: [
       { yomi: "あ[る]", forms: "有[る]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{町|まち}は、おいしい{魚|さかな}で{有名|ゆうめい}です。", en: "This town is famous for its delicious fish.", es: "Este pueblo es famoso por su buen pescado." },
+    ],
   },
   {
     k: "由", grade: 3, jlpt: 3, yomi: "よし・ユ",
@@ -7184,7 +7984,9 @@ const KANJI = [
     kun: [
       { yomi: "よし", forms: "由" },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{町|まち}の{名前|なまえ}の{由来|ゆらい}を{知|し}っていますか。", en: "Do you know where this town's name comes from?", es: "¿Sabes de dónde viene el nombre de este pueblo?" },
+    ],
   },
   {
     k: "予", grade: 3, jlpt: 3, yomi: "ヨ",
@@ -7196,7 +7998,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{日曜日|にちようび}は、{何|なに}か{予定|よてい}がありますか。", en: "Do you have any plans for Sunday?", es: "¿Tienes algún plan para el domingo?" },
+    ],
   },
   {
     k: "様", grade: 3, jlpt: 3, yomi: "さま・ヨウ",
@@ -7211,7 +8015,9 @@ const KANJI = [
         { w: "{様々|さまざま}", en: "various; varied", es: "variado; varios", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{今年|ことし}も、{去年|きょねん}と{同様|どうよう}に{暑|あつ}いです。", en: "This year is just as hot as last year.", es: "Este año hace tanto calor como el año pasado." },
+    ],
   },
   {
     k: "洋", grade: 3, jlpt: 4, yomi: "ヨウ",
@@ -7223,7 +8029,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{東洋|とうよう}の{音楽|おんがく}にきょうみがあります。", en: "I'm interested in music from the East.", es: "Me interesa la música oriental." },
+    ],
   },
   {
     k: "羊", grade: 3, jlpt: 1, yomi: "ひつじ・ヨウ",
@@ -7238,7 +8046,9 @@ const KANJI = [
         { w: "{小羊|こひつじ}", en: "lamb", es: "cordero", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "この{羊毛|ようもう}のコートは、{少|すこ}し{重|おも}いです。", en: "This wool coat is a little heavy.", es: "Este abrigo de lana pesa un poco." },
+    ],
   },
   {
     k: "葉", grade: 3, jlpt: 3, yomi: "は・ヨウ",
@@ -7253,7 +8063,9 @@ const KANJI = [
         { w: "{言葉|ことば}", en: "language; dialect", es: "palabra; idioma", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{秋|あき}に、{紅葉|こうよう}を{見|み}に{行|い}きました。", en: "I went to see the autumn leaves.", es: "En otoño fui a ver las hojas rojas de los árboles." },
+    ],
   },
   {
     k: "陽", grade: 3, jlpt: 3, yomi: "ヨウ",
@@ -7265,7 +8077,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{太陽|たいよう}が{出|で}て、あたたかくなりました。", en: "The sun came out and it got warm.", es: "Salió el sol y empezó a hacer calor." },
+    ],
   },
   {
     k: "落", grade: 3, jlpt: 3, yomi: "おちる・ラク",
@@ -7281,7 +8095,9 @@ const KANJI = [
       ] },
       { yomi: "お[とす]", forms: "落[とす]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{山|やま}の{集落|しゅうらく}で、おいしいそばを{食|た}べました。", en: "I ate delicious soba in a mountain village.", es: "Comí unos fideos soba muy ricos en una aldea de montaña." },
+    ],
   },
   {
     k: "流", grade: 3, jlpt: 3, yomi: "ながれる・リュウ",
@@ -7298,7 +8114,9 @@ const KANJI = [
       ] },
       { yomi: "なが[す]", forms: "流[す]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "スポーツで、となりの{学校|がっこう}と{交流|こうりゅう}します。", en: "We get to know the neighboring school through sports.", es: "Convivimos con la escuela vecina a través del deporte." },
+    ],
   },
   {
     k: "旅", grade: 3, jlpt: 4, yomi: "たび・リョ",
@@ -7313,7 +8131,9 @@ const KANJI = [
         { w: "{旅立|たびだ}つ", en: "to begin a trip; to depart", es: "empezar un viaje", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{夏休|なつやす}みに、{一人|ひとり}で{旅行|りょこう}をしました。", en: "I took a trip by myself during summer vacation.", es: "En las vacaciones de verano hice un viaje solo." },
+    ],
   },
   {
     k: "両", grade: 3, jlpt: 3, yomi: "リョウ",
@@ -7325,7 +8145,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{両親|りょうしん}は、いなかに{住|す}んでいます。", en: "My parents live in the countryside.", es: "Mis padres viven en el campo." },
+    ],
   },
   {
     k: "緑", grade: 3, jlpt: 2, yomi: "みどり・リョク",
@@ -7341,7 +8163,9 @@ const KANJI = [
         { w: "{緑色|みどりいろ}", en: "green; green color", es: "el color verde", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "{朝|あさ}は、いつも{緑茶|りょくちゃ}を{飲|の}みます。", en: "I always drink green tea in the morning.", es: "Por la mañana siempre bebo té verde." },
+    ],
   },
   {
     k: "礼", grade: 3, jlpt: 3, yomi: "レイ",
@@ -7354,7 +8178,9 @@ const KANJI = [
       { yomi: "ライ", words: [] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "お{礼|れい}に、おかしを{送|おく}りました。", en: "I sent some sweets to say thank you.", es: "Envié unos dulces para dar las gracias." },
+    ],
   },
   {
     k: "列", grade: 3, jlpt: 3, yomi: "レツ",
@@ -7366,7 +8192,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "ラーメン{屋|や}の{前|まえ}に、{行列|ぎょうれつ}ができています。", en: "There's a line of people in front of the ramen shop.", es: "Hay una fila de gente delante de la tienda de ramen." },
+    ],
   },
   {
     k: "練", grade: 3, jlpt: 2, yomi: "ねる・レン",
@@ -7381,7 +8209,9 @@ const KANJI = [
         { w: "{練|ね}る", en: "to knead", es: "refinar; forjar", auto: true },
       ] },
     ],
-    ex: [],
+    ex: [
+      { ja: "ピアノの{練習|れんしゅう}を、{毎日|まいにち}しています。", en: "I practice the piano every day.", es: "Practico el piano todos los días." },
+    ],
   },
   {
     k: "路", grade: 3, jlpt: 3, yomi: "ロ",
@@ -7393,7 +8223,9 @@ const KANJI = [
       ] },
     ],
     kun: [],
-    ex: [],
+    ex: [
+      { ja: "{道路|どうろ}がこんでいて、おくれました。", en: "The roads were crowded, so I was late.", es: "Había mucho tráfico y llegué tarde." },
+    ],
   },
   {
     k: "和", grade: 3, jlpt: 3, yomi: "やわらぐ・ワ",
@@ -7412,7 +8244,9 @@ const KANJI = [
       ] },
       { yomi: "なご[やか]", forms: "和[やか]" },
     ],
-    ex: [],
+    ex: [
+      { ja: "{家|いえ}でゆっくりして、{平和|へいわ}な{一日|いちにち}でした。", en: "I relaxed at home and had a peaceful day.", es: "Descansé en casa y pasé un día tranquilo." },
+    ],
   },
 ];
 
@@ -7470,6 +8304,7 @@ const UI = {
     creditsKanjidic: "このアプリは、KANJIDICの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
     creditsJmdict: "このアプリは、JMdictの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
     creditsJmdictWords: "例の言葉の一部は、このファイルから選んで、訳を短くしたものです。ふりがなを1字ずつに分けるのに、JmdictFurigana(Doublevil)を使っています。スペイン語の訳の一部は、AIで付けました。",
+    creditsEx: "例文と、その英語・スペイン語の訳は、AIで作りました。",
   },
   en: {
     back: "← List", see: "Watch", write: "Write",
@@ -7510,6 +8345,7 @@ const UI = {
     creditsKanjidic: "This app uses the KANJIDIC dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
     creditsJmdict: "This app uses the JMdict dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
     creditsJmdictWords: "Some of the example words were chosen from this file, and their translations were shortened. JmdictFurigana (Doublevil) was used to split the furigana kanji by kanji. Some of the Spanish translations were made with AI.",
+    creditsEx: "The example sentences and their English and Spanish translations were made with AI.",
   },
   es: {
     back: "← Lista", see: "Ver", write: "Escribir",
@@ -7550,6 +8386,7 @@ const UI = {
     creditsKanjidic: "Esta aplicación usa el archivo de diccionario KANJIDIC. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
     creditsJmdict: "Esta aplicación usa el archivo de diccionario JMdict. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
     creditsJmdictWords: "Algunas de las palabras de ejemplo se eligieron de este archivo y sus traducciones se acortaron. Para separar el furigana kanji por kanji se usó JmdictFurigana (Doublevil). Algunas de las traducciones al español se hicieron con IA.",
+    creditsEx: "Las oraciones de ejemplo y sus traducciones al inglés y al español se hicieron con IA.",
   },
 };
 </script>
@@ -7637,7 +8474,7 @@ function route() {
   }
 }
 
-// 出典の画面(KANJIDIC・JMdict・JLPT・KanjiVG)。一覧のいちばん下の「出典」から開く
+// 出典の画面(KANJIDIC・JMdict・例文・JLPT・KanjiVG)。一覧のいちばん下の「出典」から開く
 function showCredits() {
   if ($("list-screen").classList.contains("hidden")) {
     cameFromList = false;            // 一覧以外(URLを直接開いたなど)から来た
@@ -7658,6 +8495,8 @@ function showCredits() {
   $("credits-kanjidic").textContent = t.creditsKanjidic;
   $("credits-jmdict").textContent = t.creditsJmdict;
   $("credits-jmdict-words").textContent = t.creditsJmdictWords;
+  $("credits-ex-title").textContent = t.ex;
+  $("credits-ex").textContent = t.creditsEx;
   $("credits-jlpt").textContent = t.creditsJlpt;
   $("credits-jlpt-data").textContent = t.creditsJlptData;
   $("credits-kanjivg").textContent = t.credit;
@@ -8993,6 +9832,17 @@ function checkSpeech() {
 
 
 // ---------- 下の部分: 音読み・訓読み・例文 ----------
+// 例文の中の、その字の例の言葉を太字にする({漢字|ふりがな} の形のまま探す。入っていなければ、そのまま)
+function sentenceHtml(item, text) {
+  for (const reading of item.on.concat(item.kun)) {
+    for (const word of reading.words || []) {
+      const at = text.indexOf(word.w);
+      if (at >= 0) return toRuby(text.slice(0, at)) + '<b>' + toRuby(word.w) + '</b>' + toRuby(text.slice(at + word.w.length));
+    }
+  }
+  return toRuby(text);
+}
+
 function renderReadings(item) {
   const t = UI[lang];
   $("on-title").textContent = t.on;
@@ -9043,10 +9893,10 @@ function renderReadings(item) {
   });
   $("kun-list").innerHTML = kunHtml || '<div class="empty">' + t.none + '</div>';
 
-  // 例文(漢字の上にふりがな、下に訳。日本語のときは訳なし)。前に「例1」「例2」を付ける
+  // 例文(漢字の上にふりがな、例の言葉は太字、下に訳。日本語のときは訳なし)。前に「例1」「例2」を付ける
   let exHtml = "";
   item.ex.forEach(function (sentence, i) {
-    exHtml += '<div class="sentence"><div class="ja"><span class="tag">例' + (i + 1) + '</span>' + toRuby(sentence.ja) + '</div>';
+    exHtml += '<div class="sentence"><div class="ja"><span class="tag">例' + (i + 1) + '</span>' + sentenceHtml(item, sentence.ja) + '</div>';
     if (lang !== "ja") exHtml += '<div class="tr">' + escapeHtml(sentence[lang]) + '</div>';
     exHtml += '</div>';
   });
