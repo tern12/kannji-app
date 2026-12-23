@@ -236,7 +236,7 @@
   #frame .model-stroke { stroke: #ddd; }           /* 見本(薄いグレー) */
   #frame .model-stroke.next { stroke: #f2a65a; }   /* 次に書く画 */
   #frame .anim-stroke { stroke: #222; }            /* アニメの線 */
-  #frame .ink-stroke { stroke: #2a62c9; }          /* 自分で書いた線 */
+  #frame .ink-stroke { stroke: #2a62c9; }          /* 自分で書いた線(合っていれば、見本の上に動いて重なる。太さは見本と同じ) */
   #frame .ink-stroke.wrong { opacity: 0; transition: opacity 0.4s ease-out; }  /* 順番の画と合っていない線: すっと薄くなって消える */
   #frame .ink-stroke.given { stroke: #9db7e6; }    /* 何回も間違えたときに、代わりに入れた線(自分で書いた線より薄い青) */
   /* 3回間違えた画の見本: 書く向きに沿って光ってから、その画が合うまで薄く残る(線の長さは pathLength で1にそろえてある) */
@@ -8698,7 +8698,8 @@ function judgeStroke(points, k, index) {
 
 
 // ---------- 書く: 指でなぞる ----------
-// 1画書いて指を離すたびに、順番の画と合っているかを判定する(judgeStroke)。合っていれば次の画へ、違えば線を消してもう一度
+// 1画書いて指を離すたびに、順番の画と合っているかを判定する(judgeStroke)。
+// 合っていれば、書いた線を見本の上にぴったり合わせて(settleStroke)次の画へ、違えば線を消してもう一度
 let strokeCount = 0;       // 書いた画の数
 let missCount = 0;         // いまの画を間違えた回数(次の画に進んだら0に戻す)
 let hideGuide = loadHideGuide();  // 「見本を隠す」(書くときだけ。次に開いたときも覚えておく)
@@ -8802,6 +8803,7 @@ function onPointerUp(e) {
   }
 
   if (judgeStroke(points, current.k, strokeCount)) {
+    settleStroke(path, points, current.k, strokeCount);  // 動き終わるのを待たずに、次の画を書ける
     nextStroke();
     return;
   }
@@ -8813,6 +8815,31 @@ function onPointerUp(e) {
     $("ink").appendChild(makePath(STROKES[current.k][strokeCount], "ink-stroke given"));
     nextStroke();
   }
+}
+
+// 合っていた線を、見本の線の上へ、なめらかに動かす。判定と同じ32個の点を使い、書いた線の点を、見本の同じ順番の点へ動かす。
+// 枠の中の座標で動かすので、画面の向きや大きさが変わっても、ずれない
+const SETTLE_TIME = 200;  // 動く時間(ミリ秒)
+
+function settleStroke(path, points, k, index) {
+  const from = evenPoints(points), to = modelStrokes(k)[index];
+  const startTime = performance.now();
+  function step(now) {
+    if (!path.isConnected) return;  // 「消す」を押した、別の字に移ったなどで、もう線がない
+    const time = Math.min(1, Math.max(0, now - startTime) / SETTLE_TIME);
+    if (time === 1) {
+      path.setAttribute("d", STROKES[k][index]);  // 最後は、見本とまったく同じ形
+      return;
+    }
+    path.setAttribute("d", "M" + betweenLines(from, to, 1 - (1 - time) * (1 - time)).map(function (p) { return p.join(" "); }).join(" L"));  // だんだんゆっくり
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// 2つの線の間の形。amount が 0 なら from、1 なら to
+function betweenLines(from, to, amount) {
+  return from.map(function (p, i) { return [p[0] + (to[i][0] - p[0]) * amount, p[1] + (to[i][1] - p[1]) * amount]; });
 }
 
 // 電話が来たなどで、途中でタッチが中断されたら、線を消すだけ(間違いに数えない)
