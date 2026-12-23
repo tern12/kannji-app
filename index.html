@@ -223,9 +223,10 @@
   .reading { color: #555; margin-top: 4px; }
   .tag { font-size: 12px; font-weight: normal; color: #777; margin-right: 6px; } /* 「意味」「読み」「音1」「例1」などの小さい見出し */
 
-  /* 大きい枠(見ると書くで同じ枠を使う) */
+  /* 大きい枠(書くとお手本で同じ枠を使う)。書く欄の中ではスクロールできないので、高さは画面の半分までにして、
+     下の読みや例へスクロールできる場所を残す(横向きなどの低い画面でも、220px より小さくはしない) */
   #frame {
-    display: block; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; margin: 0 auto;
+    display: block; width: 100%; max-width: min(360px, max(220px, 50vh)); max-width: min(360px, max(220px, 50svh)); aspect-ratio: 1 / 1; margin: 0 auto;
     background: #fff; border: 2px solid #999; border-radius: 4px;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
@@ -242,10 +243,16 @@
   #frame .hint-stroke { stroke: #ff8f00; stroke-width: 6; stroke-dasharray: 1; opacity: 0.45; animation: hint 1.4s ease-in-out; }
   @keyframes hint { 0% { stroke-dashoffset: 1; opacity: 1; } 65%, 80% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0.45; } }
 
+  /* 次に書く画の始まりの点: 線より明るい青に、白いふち(書いた線や見本の上でも見分けられるように) */
+  #start-dot { fill: #1e9bff; stroke: #fff; stroke-width: 1; pointer-events: none; }
+  /* お手本を見ている間は、書いた線などを隠すだけにして、書くに戻ったら続きから書けるようにする */
+  #frame:not(.writing) #ink, #frame:not(.writing) #hint, #frame:not(.writing) #start-dot { visibility: hidden; }
+
   .controls { display: flex; gap: 8px; justify-content: center; margin: 12px 0 8px; }
   .controls button { min-width: 120px; padding: 10px 14px; border: 1px solid #999; background: none; border-radius: 8px; }
   #write-controls { flex-wrap: wrap; }
-  #write-controls .check-toggle { flex: 1 1 100%; justify-content: center; }  /* 「見本を隠す」はボタンの下の行に */
+  .write-checks { flex: 1 1 100%; display: flex; justify-content: center; gap: 20px; }  /* 「見本を隠す」と「始まりの点」: ボタンの下に、1行に並べる */
+  .write-checks .check-toggle { white-space: nowrap; }
   #peek-btn.on { border-color: #333; box-shadow: inset 0 0 0 1px #333; }   /* 見本を見ている間(濃いベタにはしない) */
   #start-btn { background: #333; border-color: #333; color: #fff; } /* 濃いベタは「スタート(もう一度)」と、ポップアップの「保存」「はい」だけ */
 
@@ -460,8 +467,8 @@
   <p class="error hidden" id="done-error"></p>
 
   <div class="tabs">
-    <button id="tab-see"></button>
     <button id="tab-write"></button>
+    <button id="tab-see"></button>
   </div>
 
   <svg id="frame" viewBox="0 0 109 109" xmlns="http://www.w3.org/2000/svg">
@@ -471,9 +478,10 @@
     <g id="anim"></g>   <!-- 書き順のアニメ -->
     <g id="hint"></g>   <!-- 3回間違えた画の、光る見本 -->
     <g id="ink"></g>    <!-- 自分で書いた線 -->
+    <circle id="start-dot" r="2.2"/>  <!-- 次に書く画の始まりの点(大きさは、枠の一辺の4%くらい) -->
   </svg>
 
-  <!-- 見るのときのボタン -->
+  <!-- お手本のときのボタン -->
   <div class="controls" id="see-controls">
     <button id="start-btn"></button>
     <button id="next-btn"></button>
@@ -483,8 +491,12 @@
     <!-- 「見本を見る」は「見本を隠す」がオンのときだけ。押すと見本が出て、もう一度押すと隠れる -->
     <button id="peek-btn" class="hidden" aria-pressed="false"></button>
     <button id="clear-btn"></button>
-    <!-- 「見本を隠す」: オンにすると、書く欄の薄い灰色の見本が消える(次に開いたときも覚えておく) -->
-    <label class="check-toggle"><input type="checkbox" id="hide-guide"><span id="hide-guide-label"></span></label>
+    <!-- 「見本を隠す」: オンにすると、書く欄の薄い灰色の見本が消える。「始まりの点」: オンのときだけ、次に書く画の始まりに点を出す
+         (別々に選べて、どちらも次に開いたときも覚えておく) -->
+    <div class="write-checks">
+      <label class="check-toggle"><input type="checkbox" id="hide-guide"><span id="hide-guide-label"></span></label>
+      <label class="check-toggle"><input type="checkbox" id="show-dot"><span id="show-dot-label"></span></label>
+    </div>
   </div>
   <!-- 書き終わったら出る: 次はこれ(関連する字を3つ) -->
   <div class="related hidden" id="related">
@@ -7420,7 +7432,7 @@ const GROUPS = {
 // ボタンなどの文字(言語ごと)
 const UI = {
   ja: {
-    back: "← 一覧", see: "見る", write: "書く",
+    back: "← 一覧", see: "お手本", write: "書く",
     strokes: "画", related: "次はこれ",
     searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
     done: "書けた", learningOnly: "練習中の字だけ", levelAll: "すべて",
@@ -7440,7 +7452,7 @@ const UI = {
     loginErrorHome: "ホーム画面から開くと、ログインできないことがあります。ブラウザで開いて、ログインしてください。",
     logoutError: "ログアウトできませんでした",
     start: "スタート", again: "もう一度", next: "次へ",
-    hideModel: "見本を隠す", showModel: "見本を見る", clear: "消す",
+    hideModel: "見本を隠す", showModel: "見本を見る", startDot: "始まりの点", clear: "消す",
     meaning: "意味", reading: "読み",
     on: "音読み", kun: "訓読み", ex: "例文",
     none: "—", noEx: "例文はこれから入れます", listen: "読み上げる",
@@ -7480,7 +7492,7 @@ const UI = {
     loginErrorHome: "Login may not work when you open the app from the Home Screen. Please open it in your browser and log in there.",
     logoutError: "Couldn't log out",
     start: "Start", again: "Again", next: "Next",
-    hideModel: "Hide guide", showModel: "Show guide", clear: "Clear",
+    hideModel: "Hide guide", showModel: "Show guide", startDot: "Start dot", clear: "Clear",
     meaning: "Meaning", reading: "Reading",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Example sentences",
     none: "—", noEx: "Examples coming soon.", listen: "Listen",
@@ -7520,7 +7532,7 @@ const UI = {
     loginErrorHome: "Es posible que no puedas iniciar sesión si abres la aplicación desde la pantalla de inicio. Ábrela en el navegador e inicia sesión allí.",
     logoutError: "No se pudo cerrar sesión",
     start: "Empezar", again: "Otra vez", next: "Siguiente",
-    hideModel: "Ocultar guía", showModel: "Ver guía", clear: "Borrar",
+    hideModel: "Ocultar guía", showModel: "Ver guía", startDot: "Punto de inicio", clear: "Borrar",
     meaning: "Significado", reading: "Lectura",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Oraciones de ejemplo",
     none: "—", noEx: "Pronto habrá ejemplos.", listen: "Escuchar",
@@ -8333,7 +8345,7 @@ function onFolderCheck(e) {
   showError("kanji-folder-error", "");
 }
 
-// 「✓」: チェックのとおりに保存して、閉じる。見る/書くや、書いた線はそのまま
+// 「✓」: チェックのとおりに保存して、閉じる。書く/お手本や、書いた線はそのまま
 function saveKanjiFolders() {
   const k = current.k;
   const differs = function (f) { return f.kanji.includes(k) !== draft.has(f.id); };
@@ -8424,7 +8436,7 @@ function renderDone() {
 
 // ---------- 画面2: 漢字の画面 ----------
 let current = null;        // 今開いている漢字のデータ
-let mode = "see";          // "see"(見る) か "write"(書く)
+let mode = "write";        // "write"(書く) か "see"(お手本)。漢字を開いたときは、いつも「書く」から
 
 function showKanji(item) {
   if (!$("kanji-screen").classList.contains("hidden") && current === item) return;
@@ -8465,14 +8477,15 @@ function showKanji(item) {
   }
 
   renderReadings(item);
-  setMode("see");
+  clearInk();        // 前の字の線を片づけて、1画目から
+  setMode("write");  // すぐ書き始められるように
 }
 
-// 「見る」と「書く」の切り替え
+// 「書く」と「お手本」の切り替え。書いた線は消さないので、お手本を見てから戻っても、続きから書ける
 function setMode(newMode) {
   mode = newMode;
   stopAnimation();
-  clearInk();
+  dropLine();
   peeking = false;
 
   $("tab-see").classList.toggle("active", mode === "see");
@@ -8482,10 +8495,13 @@ function setMode(newMode) {
   $("frame").classList.toggle("writing", mode === "write");
   $("start-btn").textContent = UI[lang].start;
   updateModel();
+  // 「次はこれ」は、「書く」で書き終わっているときだけ
+  $("related").classList.add("hidden");
+  if (mode === "write" && strokeCount === STROKES[current.k].length) showRelated();
 }
 
 
-// ---------- 見る: 書き順のアニメ ----------
+// ---------- お手本: 書き順のアニメ ----------
 let animId = 0;  // アニメを始めるたび・止めるたびに増やす(古いアニメを止めるため)
 
 function stopAnimation() {
@@ -8686,6 +8702,7 @@ function judgeStroke(points, k, index) {
 let strokeCount = 0;       // 書いた画の数
 let missCount = 0;         // いまの画を間違えた回数(次の画に進んだら0に戻す)
 let hideGuide = loadHideGuide();  // 「見本を隠す」(書くときだけ。次に開いたときも覚えておく)
+let showDot = loadShowDot();      // 「始まりの点」(最初はオン。次に開いたときも覚えておく)
 let peeking = false;       // 「見本を隠す」の間に、「見本を見る」で見本を出しているか
 let drawing = null;        // いま書いている線 { id: 指の番号, points: 点の列, d, path }
 
@@ -8700,13 +8717,36 @@ function setHideGuide(on) {
   updateModel();
 }
 
+function loadShowDot() {
+  try { return localStorage.getItem("startDot") !== "0"; } catch (e) { return true; }
+}
+
+function setShowDot(on) {
+  showDot = on;
+  try { localStorage.setItem("startDot", on ? "1" : "0"); } catch (e) { /* 覚えられなくても、今は切り替える */ }
+  updateDot();
+}
+
+// 次に書く画の始まりに、点を出す。書いている間と、書き終わったあとは出さない(「見本を隠す」とは関係なく出す)
+function updateDot() {
+  const next = modelStrokes(current.k)[strokeCount];
+  const show = showDot && !drawing && next;
+  $("start-dot").classList.toggle("hidden", !show);
+  if (show) {
+    $("start-dot").setAttribute("cx", next[0][0]);
+    $("start-dot").setAttribute("cy", next[0][1]);
+  }
+}
+
 // 見本の表示を更新する。書くときは「次に書く画」だけ色を変える
-// 「見る」のときは、いつも見本を出す(「見本を隠す」は書くときだけ)
+// 「お手本」のときは、いつも見本を出す(「見本を隠す」は書くときだけ)
 function updateModel() {
   const show = mode !== "write" || !hideGuide || peeking;
   $("model").style.display = show ? "" : "none";
   $("hide-guide").checked = hideGuide;
   $("hide-guide-label").textContent = UI[lang].hideModel;
+  $("show-dot").checked = showDot;
+  $("show-dot-label").textContent = UI[lang].startDot;
   $("peek-btn").textContent = UI[lang].showModel;
   $("peek-btn").classList.toggle("hidden", !hideGuide);
   $("peek-btn").classList.toggle("on", peeking);
@@ -8716,6 +8756,7 @@ function updateModel() {
   for (let i = 0; i < paths.length; i++) {
     paths[i].classList.toggle("next", mode === "write" && i === strokeCount);
   }
+  updateDot();
 }
 
 // 指の位置(画面の座標)を、枠の中の座標(0〜109)の [x, y] に変える
@@ -8735,6 +8776,7 @@ function onPointerDown(e) {
   drawing = { id: e.pointerId, points: [p], d: "M" + p.join(" ") + " L" + p.join(" ") };
   drawing.path = makePath(drawing.d, "ink-stroke");
   $("ink").appendChild(drawing.path);
+  updateDot();  // 書いている間は、点を消す
 }
 
 function onPointerMove(e) {
@@ -8750,6 +8792,7 @@ function onPointerUp(e) {
   if (!drawing || e.pointerId !== drawing.id) return;
   const points = drawing.points, path = drawing.path;
   drawing = null;
+  updateDot();  // 合っていなければ、同じ場所にもう一度出る(合っていれば、nextStroke が次の画へ動かす)
 
   // 軽く触れただけの線は、なかったことにする(間違いに数えない)
   const reach = Math.max(...points.map(function (p) { return distance(points[0], p); }));
@@ -8775,7 +8818,13 @@ function onPointerUp(e) {
 // 電話が来たなどで、途中でタッチが中断されたら、線を消すだけ(間違いに数えない)
 function onPointerCancel(e) {
   if (!drawing || e.pointerId !== drawing.id) return;
-  drawing.path.remove();
+  dropLine();
+  updateDot();
+}
+
+// 書いている途中の線を、なかったことにする
+function dropLine() {
+  if (drawing) drawing.path.remove();
   drawing = null;
 }
 
@@ -9324,8 +9373,9 @@ function start() {
   // 見本を隠して書く: 「見本を隠す」の切り替えと、隠している間の「見本を見る」(押すたびに出す・隠す)
   $("hide-guide").addEventListener("change", function () { setHideGuide($("hide-guide").checked); });
   $("peek-btn").addEventListener("click", function () { peeking = !peeking; updateModel(); });
+  $("show-dot").addEventListener("change", function () { setShowDot($("show-dot").checked); });
   $("clear-btn").addEventListener("click", function () { clearInk(); updateModel(); });
-  // 「次はこれ」の字をタップしたら、その字の画面(見る)へ
+  // 「次はこれ」の字をタップしたら、その字の画面(書く)へ
   $("related-list").addEventListener("click", function (e) {
     const button = e.target.closest("button");
     if (button) location.hash = encodeURIComponent(button.dataset.k);
@@ -9347,7 +9397,7 @@ function start() {
   frame.addEventListener("pointerup", onPointerUp);
   frame.addEventListener("pointercancel", onPointerCancel);
   // 書くときは、枠の中で指を動かしても、ページがスクロールしたり引っぱられたりしないように
-  // (iPhone の Safari は、SVG の touch-action: none だけでは止まらないことがある)。「見る」のときは今までどおり
+  // (iPhone の Safari は、SVG の touch-action: none だけでは止まらないことがある)。「お手本」のときは今までどおり
   frame.addEventListener("touchmove", function (e) {
     if (mode === "write") e.preventDefault();
   }, { passive: false });
