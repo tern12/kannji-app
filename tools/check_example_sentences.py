@@ -231,7 +231,7 @@ def main():
     lines += ["", "## 自信がない文", "", "| 字 | 文 | 理由 |", "|---|---|---|"]
     lines += ["| {} | {} | {} |".format(x["k"], surface(x["ex"][0]["ja"]), UNSURE[x["k"]]) for x in done if x["k"] in UNSURE]
     lines += ["", "## アプリにない漢字", "",
-              "例の言葉に入っている字か、かんたんな言葉の字だけ: " + "、".join("{}({})".format(c, "・".join(ks)) for c, ks in sorted(outside.items()))]
+              "例の言葉に入っている字だけ、そのまま使った。ほかの難しい字は、ひらがなにした: " + "、".join("{}({})".format(c, "・".join(ks)) for c, ks in sorted(outside.items()))]
     lines += ["", "## 例文({} 字)".format(len(done)), ""] + table(done)
     lines += ["", "## もとからある例文({} 字)".format(len(old)), "",
               "もとからある例文は変えない、という決まりなので、気になったところも直していない。", ""]
