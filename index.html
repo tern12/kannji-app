@@ -86,6 +86,10 @@
 
   /* ===== 画面1: 一覧 ===== */
 
+  /* 検索欄の上の1行: 右に「クイズ」 */
+  .today-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  #quiz-btn { flex: none; margin-left: auto; font-size: 14px; }  /* 枠だけ */
+
   /* 検索欄。「×」は欄の中の右端に重ねる */
   .search { position: relative; margin-bottom: 10px; }
   .search input { width: 100%; min-height: 44px; padding: 10px 40px 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; } /* 16px未満だと、iPhoneは入力時に拡大する */
@@ -174,6 +178,22 @@
   .credits-item h3 { margin: 20px 0 6px; font-size: 15px; }
   .credits-item p { margin: 6px 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; } /* 長いURLも折り返す */
   .credits-item a { color: #2a62c9; }
+
+  /* ===== 画面5: クイズ ===== */
+  .quiz-count { margin: 8px 0 0; font-size: 14px; color: #777; }
+  .quiz-ask { margin: 4px 0 0; }
+  .quiz-main { margin: 12px 0 16px; line-height: 1.4; text-align: center; font-size: 28px; font-weight: bold; }
+  .quiz-main.kanji { font-size: 72px; font-weight: normal; line-height: 1.2; }
+  .quiz-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .quiz-choices.kanji { grid-template-columns: repeat(2, minmax(0, 1fr)); }  /* 漢字を選ぶときは、2つずつ */
+  .quiz-choices button { padding: 10px 14px; border: 1px solid #999; background: none; border-radius: 8px; overflow-wrap: anywhere; }
+  .quiz-choices.kanji button { font-size: 36px; line-height: 1.3; }
+  .quiz-choices button:disabled { color: #999; border-color: #ddd; cursor: default; }
+  .quiz-choices button.right { color: #2e7d32; border-color: #2e7d32; box-shadow: inset 0 0 0 1px #2e7d32; }  /* 正解: 緑の枠と「✓」 */
+  .quiz-choices button.wrong { color: #d32f2f; border-color: #d32f2f; }                                      /* 選んだまちがい: 赤の枠と「×」 */
+  .quiz-answer { margin: 14px 0 0; line-height: 1.6; text-align: center; white-space: pre-line; overflow-wrap: anywhere; } /* 1行目は「正解です」、2行目に字・読み・意味 */
+  #quiz-next { scroll-margin-bottom: calc(12px + env(safe-area-inset-bottom)); }  /* 低い画面で「次へ」まで動かすとき、下に余白を取る */
+  .quiz-score { margin: 20px 0; font-size: 20px; font-weight: bold; text-align: center; }
 
   /* ===== 画面3: フォルダの字を選ぶ ===== */
   #pick-title { margin-top: 4px; }
@@ -295,6 +315,11 @@
   </div>
   <p class="error hidden" id="login-error"></p>
 
+  <!-- 検索欄の上の1行: 右に「クイズ」(枠だけ) -->
+  <div class="today-bar">
+    <button type="button" class="small" id="quiz-btn"></button>
+  </div>
+
   <div class="search">
     <input type="text" id="search-input" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="button" id="search-clear" class="hidden">×</button>
@@ -378,6 +403,31 @@
       <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
     </p>
   </section>
+</div>
+
+<!-- ===== 画面5: クイズ(1回5問。問題と結果は、同じ画面で入れ替える。中身は ② が作る) ===== -->
+<div id="quiz-screen" class="screen hidden">
+  <button class="back" id="quiz-back"></button>
+  <!-- 問題 -->
+  <div id="quiz-question">
+    <p class="quiz-count" id="quiz-count"></p>
+    <p class="quiz-ask" id="quiz-ask"></p>
+    <div class="quiz-main" id="quiz-main"></div>
+    <div class="quiz-choices" id="quiz-choices"></div>
+    <div id="quiz-after" class="hidden">
+      <p class="quiz-answer" id="quiz-answer" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="quiz-next"></button></div>
+    </div>
+  </div>
+  <!-- 結果: 正解の数と、間違えた字(押すとその字の画面へ。全部正解のときは出さない) -->
+  <div id="quiz-result" class="hidden">
+    <p class="quiz-score" id="quiz-score"></p>
+    <div id="quiz-missed">
+      <h2 id="quiz-missed-title"></h2>
+      <ul class="kanji-list" id="quiz-missed-list"></ul>
+    </div>
+    <div class="controls"><button type="button" id="quiz-again"></button></div>
+  </div>
 </div>
 
 <!-- ===== 画面2: 漢字の画面 ===== -->
@@ -7379,6 +7429,9 @@ const UI = {
     meaning: "意味", reading: "読み",
     on: "音読み", kun: "訓読み", ex: "例文",
     none: "—", noEx: "例文はこれから入れます", listen: "読み上げる",
+    quiz: "クイズ", quizAskChoice: "この漢字の読みは?", quizAskKanji: "この読みの漢字は?",
+    quizRight: "正解です", quizWrong: "正解はこれです", quizResult: "結果を見る",
+    quizScore: "{total}問中 {n}問 正解", quizMissed: "間違えた字",
     credit: "書き順のデータは KanjiVG を使っています。",
     credits: "出典",
     home: "ホーム画面に追加する方法", homeClose: "閉じる",
@@ -7415,6 +7468,9 @@ const UI = {
     meaning: "Meaning", reading: "Reading",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Example sentences",
     none: "—", noEx: "Examples coming soon.", listen: "Listen",
+    quiz: "Quiz", quizAskChoice: "What does this kanji mean?", quizAskKanji: "Which kanji has this reading?",
+    quizRight: "Correct!", quizWrong: "The answer is:", quizResult: "See results",
+    quizScore: "{n} out of {total} correct", quizMissed: "Kanji you missed",
     credit: "Stroke order data: KanjiVG.",
     credits: "Credits",
     home: "Add to Home Screen", homeClose: "Close",
@@ -7451,6 +7507,9 @@ const UI = {
     meaning: "Significado", reading: "Lectura",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Oraciones de ejemplo",
     none: "—", noEx: "Pronto habrá ejemplos.", listen: "Escuchar",
+    quiz: "Quiz", quizAskChoice: "¿Qué significa este kanji?", quizAskKanji: "¿Qué kanji se lee así?",
+    quizRight: "¡Correcto!", quizWrong: "La respuesta es:", quizResult: "Ver resultado",
+    quizScore: "Aciertos: {n} de {total}", quizMissed: "Kanji que fallaste",
     credit: "Datos del orden de los trazos: KanjiVG.",
     credits: "Créditos",
     home: "Añadir a la pantalla de inicio", homeClose: "Cerrar",
@@ -7539,6 +7598,8 @@ function route() {
   const item = KANJI.find(function (x) { return x.k === k; });
   if (k === "credits") {
     showCredits();   // #credits は出典の画面
+  } else if (k === "quiz") {
+    showQuiz();      // #quiz はクイズの画面
   } else if (item) {
     showKanji(item);
   } else {
@@ -7557,6 +7618,7 @@ function showCredits() {
   $("lang-screen").classList.add("hidden");
   $("list-screen").classList.add("hidden");
   $("kanji-screen").classList.add("hidden");
+  $("quiz-screen").classList.add("hidden");
   $("credits-screen").classList.remove("hidden");
   window.scrollTo(0, 0);
 
@@ -7594,8 +7656,10 @@ function sortedKanji() {
 function showList() {
   stopAnimation();
   cameFromList = false;
+  quiz = null;  // 一覧に戻ったら、クイズは終わり
   $("kanji-screen").classList.add("hidden");
   $("credits-screen").classList.add("hidden");
+  $("quiz-screen").classList.add("hidden");
   // 言語をまだ選んでいないときは、一覧の代わりに言語を聞く画面を出す
   $("lang-screen").classList.toggle("hidden", langChosen);
   $("list-screen").classList.toggle("hidden", !langChosen);
@@ -7617,6 +7681,7 @@ function renderList() {
   $("search-input").setAttribute("aria-label", UI[lang].searchHint);
   $("search-clear").setAttribute("aria-label", UI[lang].clear);
   $("learning-label").textContent = UI[lang].learningOnly;
+  $("quiz-btn").textContent = UI[lang].quiz;
   renderLevels();
   renderAccount();
   renderFolders();
@@ -8278,6 +8343,7 @@ function showKanji(item) {
   $("lang-screen").classList.add("hidden");
   $("list-screen").classList.add("hidden");
   $("credits-screen").classList.add("hidden");
+  $("quiz-screen").classList.add("hidden");
   $("kanji-screen").classList.remove("hidden");
   window.scrollTo(0, 0);
 
@@ -8617,6 +8683,191 @@ function renderReadings(item) {
 }
 
 
+// ---------- 画面5: クイズ ----------
+// 1回5問、4つから選ぶ。「練習中」の字から3問、「書けた」の字から2問(足りなければ、もう片方から足す)
+const QUIZ_LEARNING = 3, QUIZ_WRITTEN = 2, QUIZ_TOTAL = QUIZ_LEARNING + QUIZ_WRITTEN;
+let quiz = null;                // { questions: [{ item, askKanji, choices }], at: 何問目か, answered, missed: [間違えた字のデータ], done }
+let quizMissed = loadMissed();  // 前に間違えて、まだ正解していない字。フォルダと同じく localStorage に保存する
+
+function loadMissed() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("quizMissed"));
+    if (Array.isArray(saved)) return new Set(saved.filter(function (k) { return typeof k === "string"; }));
+  } catch (e) { /* 読めないときは、間違えた字なしで始める */ }
+  return new Set();
+}
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 出す字を5つ選ぶ。どちらの組でも、前に間違えた字が先
+function quizItems() {
+  function pool(isWritten) {
+    const items = shuffle(KANJI.filter(function (x) { return written.has(x.k) === isWritten; }));
+    return items.filter(function (x) { return quizMissed.has(x.k); })
+      .concat(items.filter(function (x) { return !quizMissed.has(x.k); }));
+  }
+  const learning = pool(false), done = pool(true);
+  return shuffle(learning.slice(0, Math.max(QUIZ_LEARNING, QUIZ_TOTAL - done.length))
+    .concat(done.slice(0, Math.max(QUIZ_WRITTEN, QUIZ_TOTAL - learning.length))));
+}
+
+// 読みをひらがなでくらべる。shown は一覧に出す読み(いく・コウ)、all はその字の読みを全部
+function shownReadings(item) { return item.yomi.split("・").map(normalizeText); }
+function allReadings(item) {
+  return shownReadings(item).concat(item.on.concat(item.kun).map(function (r) { return normalizeText(r.yomi.replace(/[\[\]]/g, "")); }));
+}
+
+// 意味の言葉は違うけれど、似ていて迷う字の組。同じ組の字は、意味を選ぶ問題で一緒に出さない(足してもよい)
+const ALIKE = ("岩石 出発 服着 湖池海 国州県 室部 物品具事 記書 言話語談 受取 配送放 高上登 小細短少弱 後次 知思考 知学勉習練 区市町村 " +
+  "坂山 川流 原野 米麦 広大太 休止待終 開始 合集 交会組 号名番 絵写画図表 重強 真正実 意心感気命 箱庫 地所場 倍二両 全毎 消死 " +
+  "進向行 明晴陽光昭 歩走行 帰来返 館家屋 仕事業役").split(" ");
+
+// 意味に出てくる言葉(英語とスペイン語の両方)。似た言葉も同じとみなすため、はじめの4文字だけにする(begin と beginning など)
+const SMALL_WORDS = "a an and be by for in no of on or the to counter radical de del el en la las los para por que se un una y contador".split(" ");
+function meaningWords(item) {
+  return (normalizeText(item.mean.en + " " + item.mean.es).match(/[a-z]+/g) || [])
+    .filter(function (w) { return !SMALL_WORDS.includes(w); })
+    .map(function (w) { return w.slice(0, 4); });
+}
+
+// 選択肢 x も正解に見えてしまうか。迷うものは、選択肢に入れない
+function alsoRight(item, x, askKanji) {
+  const share = function (a, b) { return a.some(function (v) { return b.includes(v); }); };
+  if (askKanji) return share(shownReadings(item), allReadings(x));       // 出した読みが、x にもある
+  if (lang === "ja") return share(allReadings(item), shownReadings(x));  // x の読みが、この字の読みにもある
+  const kun = function (y) { return y.kun.map(function (r) { return r.yomi.replace(/[\[\]]/g, ""); }); };
+  if (share(kun(item), kun(x))) return true;                             // 同じ訓読み(早い・速い など)は、意味も似ている
+  if (ALIKE.some(function (group) { return group.includes(item.k) && group.includes(x.k); })) return true;
+  const words = meaningWords(x);
+  return meaningWords(item).some(function (w) {
+    return words.some(function (v) { return w === v || (w.length === 3 && v.startsWith(w)) || (v.length === 3 && w.startsWith(v)); });
+  });
+}
+
+// 選択肢に出す文字。漢字を選ぶ問題は漢字、ほかは意味(日本語のときは読み)
+function choiceText(item, askKanji) {
+  if (askKanji) return item.k;
+  return lang === "ja" ? item.yomi : meaningOf(item);
+}
+
+function newQuiz() {
+  const questions = quizItems().map(function (item, i) {
+    const askKanji = i % 2 === 1;  // 2種類の問題を、交互に出す
+    const choices = [item];
+    for (const x of shuffle(KANJI)) {
+      if (choices.length === 4) break;
+      const text = choiceText(x, askKanji);
+      const same = choices.some(function (c) { return choiceText(c, askKanji) === text; });
+      if (text && !same && !alsoRight(item, x, askKanji)) choices.push(x);
+    }
+    return { item: item, askKanji: askKanji, choices: shuffle(choices) };
+  });
+  quiz = { questions: questions, at: 0, answered: false, missed: [], done: false };
+}
+
+function showQuiz() {
+  if ($("list-screen").classList.contains("hidden")) {
+    cameFromList = false;            // 一覧以外(結果から開いた字の画面から戻ったなど)から来た
+  } else {
+    listScrollY = window.scrollY;
+  }
+  stopAnimation();
+  for (const id of ["lang-screen", "list-screen", "kanji-screen", "credits-screen"]) $(id).classList.add("hidden");
+  $("quiz-screen").classList.remove("hidden");
+  $("quiz-back").textContent = UI[lang].back;
+  if (!quiz) newQuiz();  // 結果から字の画面へ行って「戻る」で来たときは、同じ結果をもう一度出す
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const t = UI[lang];
+  $("quiz-question").classList.toggle("hidden", quiz.done);
+  $("quiz-result").classList.toggle("hidden", !quiz.done);
+  window.scrollTo(0, 0);
+  if (quiz.done) {
+    renderQuizResult();
+    return;
+  }
+  const q = quiz.questions[quiz.at];
+  $("quiz-count").textContent = (quiz.at + 1) + " / " + quiz.questions.length;
+  $("quiz-ask").textContent = q.askKanji ? t.quizAskKanji : t.quizAskChoice;
+  $("quiz-main").textContent = q.askKanji ? q.item.yomi : q.item.k;
+  $("quiz-main").classList.toggle("kanji", !q.askKanji);
+  $("quiz-choices").classList.toggle("kanji", q.askKanji);
+  let html = "";
+  for (const x of q.choices) {
+    html += '<button type="button" data-k="' + x.k + '">' + escapeHtml(choiceText(x, q.askKanji)) + '</button>';
+  }
+  $("quiz-choices").innerHTML = html;
+  $("quiz-after").classList.add("hidden");
+  $("quiz-next").textContent = quiz.at + 1 < quiz.questions.length ? t.next : t.quizResult;
+  if (quiz.answered) markAnswer(quiz.answered);
+}
+
+// 答えたら、すぐに正解を見せる。間違えた字は覚えておいて、次のクイズで先に出す(正解したら外す)
+function answerQuiz(k) {
+  if (quiz.answered) return;
+  quiz.answered = k;
+  const item = quiz.questions[quiz.at].item;
+  if (k === item.k) {
+    quizMissed.delete(item.k);
+  } else {
+    quizMissed.add(item.k);
+    quiz.missed.push(item);
+  }
+  try { localStorage.setItem("quizMissed", JSON.stringify(Array.from(quizMissed))); } catch (e) { /* 保存できなくても、クイズは続ける */ }
+  markAnswer(k);
+  $("quiz-next").focus({ preventScroll: true });
+  $("quiz-next").scrollIntoView({ block: "nearest" });
+}
+
+function markAnswer(k) {
+  const t = UI[lang];
+  const item = quiz.questions[quiz.at].item;
+  $("quiz-choices").querySelectorAll("button").forEach(function (button) {
+    button.disabled = true;
+    const right = button.dataset.k === item.k;
+    const wrong = !right && button.dataset.k === k;
+    button.classList.toggle("right", right);
+    button.classList.toggle("wrong", wrong);
+    if (right || wrong) button.textContent = (right ? "✓ " : "× ") + button.textContent;
+  });
+  const meaning = lang === "ja" ? "" : meaningOf(item);
+  $("quiz-answer").textContent = (k === item.k ? t.quizRight : t.quizWrong) + "\n" + item.k + " " + item.yomi + (meaning ? " " + meaning : "");
+  $("quiz-after").classList.remove("hidden");
+}
+
+function nextQuiz() {
+  if (!quiz.answered) return;
+  quiz.at++;
+  quiz.answered = false;
+  quiz.done = quiz.at >= quiz.questions.length;
+  renderQuiz();
+}
+
+function renderQuizResult() {
+  const t = UI[lang];
+  const total = quiz.questions.length;
+  $("quiz-score").textContent = fill(t.quizScore, { total: total, n: total - quiz.missed.length });
+  $("quiz-missed").classList.toggle("hidden", quiz.missed.length === 0);
+  $("quiz-missed-title").textContent = t.quizMissed;
+  let html = "";
+  for (const item of quiz.missed) {
+    html += '<li><button type="button" data-k="' + item.k + '"><span class="k">' + item.k + '</span>' +
+            '<span class="y">' + escapeHtml(item.yomi) + '</span></button></li>';
+  }
+  $("quiz-missed-list").innerHTML = html;
+  $("quiz-again").textContent = t.again;
+}
+
+
 // ---------- ボタンと指の動きをつなぐ ----------
 function start() {
   // はじめの画面: 選んだ言語を保存して、一覧を出す
@@ -8633,6 +8884,22 @@ function start() {
   // 出典の画面: 一覧の「出典」で開き(#credits)、「← 一覧」かスマホの「戻る」で一覧へ
   $("credits-link").addEventListener("click", function () { cameFromList = true; });
   $("credits-back").addEventListener("click", goBack);
+  // クイズ: 一覧の「クイズ」で開き(#quiz)、選ぶ → 正解を見る → 次へ → 結果
+  $("quiz-btn").addEventListener("click", function () {
+    cameFromList = true;
+    location.hash = "quiz";
+  });
+  $("quiz-back").addEventListener("click", goBack);
+  $("quiz-choices").addEventListener("click", function (e) {
+    const button = e.target.closest("button");
+    if (button) answerQuiz(button.dataset.k);
+  });
+  $("quiz-next").addEventListener("click", nextQuiz);
+  $("quiz-again").addEventListener("click", function () { newQuiz(); renderQuiz(); });
+  $("quiz-missed-list").addEventListener("click", function (e) {
+    const button = e.target.closest("button");
+    if (button) location.hash = encodeURIComponent(button.dataset.k);
+  });
   // 「ホーム画面に追加する方法」: ポップアップで手順を出す
   $("home-link").addEventListener("click", openHomeHelp);
   $("home-close").addEventListener("click", closeLayer);
