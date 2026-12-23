@@ -8485,7 +8485,8 @@ let listScrollY = 0;       // 一覧のスクロール位置(戻ったときに�
 
 function route() {
   stopAudio();  // 画面が変わったら、音声は止める
-  const k = decodeURIComponent(location.hash.slice(1));
+  let k = "";
+  try { k = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* URL の文字が途中で切れているときは、一覧を出す */ }
   const item = KANJI.find(function (x) { return x.k === k; });
   if (k === "credits") {
     showCredits();   // #credits は出典の画面
