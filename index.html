@@ -29,6 +29,7 @@
   auto: true が付いた例の言葉と、その英語とスペイン語の訳は、JMdict から選んで短くしたものです
   (tools/add_example_words.py)。KANJIDIC と同じく EDRDG の所有物で、同じライセンス(CC BY-SA 4.0)です。
     https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html
+  1字ずつ見て選んだ言葉(「昭」の「昭和」。tools/pick_example_words.py)も、同じ JMdict からです。スペイン語の訳は AI が付けました。
   例の言葉の読みを1字ずつに分けるのに、JmdictFurigana(Doublevil、JMdict と同じ CC BY-SA)を使っています。
     https://github.com/Doublevil/JmdictFurigana
   JLPT のレベル(jlpt)は、Jonathan Waller さんの JLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)を
@@ -584,7 +585,8 @@
 //   yomi : 一覧と画面2のいちばん上に出す読み
 //   mean : 意味(ja 日本語 / en 英語 / es スペイン語)。空("")の意味は出さない。es が空なら en を出す
 //   on   : 音読み。words は例の言葉。es が空("")の言葉は、スペイン語のときも en を出す
-//          auto: true が付いた言葉は、tools/add_example_words.py が JMdict から自動で選んだもの。
+//          auto: true が付いた言葉は、tools/add_example_words.py が JMdict から自動で選んだもの
+//          (「昭」だけは、tools/pick_example_words.py で候補を見て選んだもの)。
 //          手で直したら auto: true を消す(残っていると、スクリプトが選び直すときに消える)
 //   kun  : 訓読み。yomi の [ ] の中が送り仮名(赤くなる)。forms の [ ] は位置を示すだけで、表示では黒。
 //          words は例の言葉(音読みの words と同じ形。なくてもよい)。
@@ -5884,7 +5886,9 @@ const KANJI = [
     k: "昭", grade: 3, jlpt: 1, yomi: "ショウ",
     mean: { ja: "", en: "shining; bright", es: "luminoso; brillante" },
     on: [
-      { yomi: "ショウ", words: [] },
+      { yomi: "ショウ", words: [
+        { w: "{昭和|しょうわ}", en: "Shōwa era (1926-1989)", es: "era Shōwa (1926-1989)", auto: true },
+      ] },
     ],
     kun: [],
     ex: [],
@@ -7453,7 +7457,7 @@ const UI = {
     creditsJlptData: "レベルのデータは、このリストをもとにした kanji-data(David Gouveia、MIT License)から取りました。",
     creditsKanjidic: "このアプリは、KANJIDICの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
     creditsJmdict: "このアプリは、JMdictの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
-    creditsJmdictWords: "例の言葉の一部は、このファイルから選んで、訳を短くしたものです。ふりがなを1字ずつに分けるのに、JmdictFurigana(Doublevil)を使っています。",
+    creditsJmdictWords: "例の言葉の一部は、このファイルから選んで、訳を短くしたものです。ふりがなを1字ずつに分けるのに、JmdictFurigana(Doublevil)を使っています。スペイン語の訳の一部は、AIで付けました。",
   },
   en: {
     back: "← List", see: "Watch", write: "Write",
@@ -7493,7 +7497,7 @@ const UI = {
     creditsJlptData: "The level data was taken from kanji-data (David Gouveia, MIT License), which is based on this list.",
     creditsKanjidic: "This app uses the KANJIDIC dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
     creditsJmdict: "This app uses the JMdict dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
-    creditsJmdictWords: "Some of the example words were chosen from this file, and their translations were shortened. JmdictFurigana (Doublevil) was used to split the furigana kanji by kanji.",
+    creditsJmdictWords: "Some of the example words were chosen from this file, and their translations were shortened. JmdictFurigana (Doublevil) was used to split the furigana kanji by kanji. Some of the Spanish translations were made with AI.",
   },
   es: {
     back: "← Lista", see: "Ver", write: "Escribir",
@@ -7533,7 +7537,7 @@ const UI = {
     creditsJlptData: "Los datos de niveles se tomaron de kanji-data (David Gouveia, licencia MIT), que se basa en esta lista.",
     creditsKanjidic: "Esta aplicación usa el archivo de diccionario KANJIDIC. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
     creditsJmdict: "Esta aplicación usa el archivo de diccionario JMdict. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
-    creditsJmdictWords: "Algunas de las palabras de ejemplo se eligieron de este archivo y sus traducciones se acortaron. Para separar el furigana kanji por kanji se usó JmdictFurigana (Doublevil).",
+    creditsJmdictWords: "Algunas de las palabras de ejemplo se eligieron de este archivo y sus traducciones se acortaron. Para separar el furigana kanji por kanji se usó JmdictFurigana (Doublevil). Algunas de las traducciones al español se hicieron con IA.",
   },
 };
 </script>
