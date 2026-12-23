@@ -68,6 +68,7 @@ const run = function (change) {  // 画面の中で動かす
   };
   const total = {}, reasons = {}, strokes = [];
   let wrongTried = 0, wrongPassed = 0;
+  const pairs = [];  // 前後の画を書いても、4回のうち3回以上通ってしまうところ
   for (const name in ways) total[name] = { ok: 0, n: 0 };
   for (const item of KANJI) {
     const k = item.k, models = modelStrokes(k);
@@ -84,13 +85,16 @@ const run = function (change) {  // 画面の中で動かす
       }
       for (const j of [i + 1, i + 2, i - 1]) {  // 通ってはいけない線
         if (!models[j]) continue;
-        for (let n = 0; n < 4; n++) { wrongTried++; if (judgeStroke(round(ways["全部"](models[j], n)), k, i)) wrongPassed++; }
+        let passed = 0;
+        for (let n = 0; n < 4; n++) { wrongTried++; if (judgeStroke(round(ways["全部"](models[j], n)), k, i)) passed++; }
+        wrongPassed += passed;
+        if (passed >= 3) pairs.push(k + (i + 1) + "←" + (j + 1));
       }
       strokes.push(r);
     });
   }
   Object.assign(JUDGE, before);
-  return { total, reasons, strokes, wrongTried, wrongPassed, judge: before };
+  return { total, reasons, strokes, wrongTried, wrongPassed, pairs, judge: before };
 };
 
 const base = await page.evaluate(run, {});
@@ -108,6 +112,9 @@ const TRIALS = [
   ["別の画との差(otherCloser)を 8 → 10", { otherCloser: 10 }],
   ["別の画との比(otherRatio)を 0.5 → 0.7(きびしく)", { otherRatio: 0.7 }],
   ["差 5・比 0.7(両方きびしく)", { otherCloser: 5, otherRatio: 0.7 }],
+  ["始まり・終わり 22、差 5・比 0.7", { start: 22, end: 22, otherCloser: 5, otherRatio: 0.7 }],
+  ["始まり・終わり 20、差 5・比 0.7", { start: 20, end: 20, otherCloser: 5, otherRatio: 0.7 }],
+  ["始まり・終わり 22、差 5・比 0.7、向き 60、短い画の長さ(shortLengthMax)3 → 4", { start: 22, end: 22, otherCloser: 5, otherRatio: 0.7, direction: 60, shortLengthMax: 4 }],
 ];
 const trials = [];
 for (const [name, change] of TRIALS) {
@@ -127,11 +134,17 @@ for (const name in base.total) lines.push("| " + name + " | " + percent(base.tot
 lines.push("", "通ってはいけない線(前や後ろの画を、雑に書いたもの)が、通ってしまった割合: " + percent(base.wrongPassed, base.wrongTried) + "(" + base.wrongPassed + " / " + base.wrongTried + ")", "",
   "## 「違う」になった理由(1本に、理由が2つ以上あることもある)", "", "| 理由 | 本数 |", "|---|---|");
 for (const [w, n] of Object.entries(base.reasons).sort(function (a, b) { return b[1] - a[1]; })) lines.push("| " + w + " | " + n + " |");
-const weak = base.strokes.filter(function (r) { return r.ok < 45; }).sort(function (a, b) { return a.ok - b.ok; });
-lines.push("", "## まちがえやすい画(50本のうち、合っていたのが45本より少ない: " + weak.length + " 画)", "", "「上2」は「上」の2画目。どの変え方で落ちたかは、10本のうち合っていた数。", "",
+const weak = base.strokes.filter(function (r) { return r.ok < 48; }).sort(function (a, b) { return a.ok - b.ok; });
+lines.push("", "## まちがえやすい画(50本のうち、合っていたのが48本より少ない: " + weak.length + " 画)", "", "「上2」は「上」の2画目。どの変え方で落ちたかは、10本のうち合っていた数。", "",
   "| 画 | 合っている(50本中) | ずれ | ゆれ | 長さ | 速さ | 全部 | おもな理由 | 種類 |", "|---|---|---|---|---|---|---|---|---|");
 for (const r of weak) lines.push("| " + r.name + " | " + r.ok + " | " + Object.values(r.by).join(" | ") + " | " + Object.entries(r.why).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 2).map(function (w) { return w[0] + " " + w[1]; }).join("、") + " | " + [r.short && "短い画", r.corner && "折れ曲がる画"].filter(Boolean).join("・") + " |");
 lines.push("", "## 数字を変えたら、どうなるか(計算だけ。アプリは変えていない)", "", "| 案 | 雑に書いた正しい線が、合っている | 前後の画を書いた線が、通ってしまう |", "|---|---|---|");
 for (const t of trials) lines.push("| " + t.name + " | " + percent(t.ok, t.n) + " | " + percent(t.wrong, t.tried) + " |");
-lines.push("", "<!-- 案のまとめは、下に手で書く -->");
+lines.push("", "## となりの画を書いても、通ってしまうところ(" + base.pairs.length + ")", "", "「三1←2」は、1画目のときに2画目を書いても、4回のうち3回以上「合っている」になるという意味。どれも、場所も形も近い画。書いた線は、正しい画の場所へ動く。", "", base.pairs.join("、"));
+lines.push("", "## まとめと案", "",
+  "- 雑に書いた正しい線は、ほとんど全部「合っている」になる。ずれ・長さ・速さには、とても強い。落ちるのは、点のような短い画が、ゆれて長くなったとき(船4・薬4 など)と、線がゆれて向きが変わったとき",
+  "- 速さ(速く書いて点が少ない・ゆっくり書いて点が多い)では、1本も落ちなかった",
+  "- いっぽう、となりのよく似た画を先に書いても、通ってしまうことがある(書き順の練習としては、少しやさしい)",
+  "- 案: もっときびしくしたいときは、表の「始まり・終わり」「差」「比」をきびしくする。正しい線が落ちる数はあまり増えずに、順番ちがいに気づきやすくなる。点のような画を通りやすくしたいときは、短い画の長さ(shortLengthMax)を 3 → 4 にする",
+  "- 数字を変えるかどうかは、作っている人が決める(ここでは変えていない)。変えたら `tools/check_strokes.js` とこのテストを、もう一度動かす");
 writeReport("test_judge.md", lines);

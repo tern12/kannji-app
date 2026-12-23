@@ -60,14 +60,15 @@ function inspect() {
   if (over(document.getElementById("back-btn"), document.getElementById("folder-btn"))) found.push("「一覧」と「フォルダに追加」が重なる");
   // 行の中で、録音のボタンと言葉が重ならないか
   screen.querySelectorAll(".word").forEach(function (w) {
-    const jp = w.querySelector(".jp") || w.querySelector("ruby"), speak = w.querySelector(".speak");
+    const jp = w.querySelector(".jp") || w.querySelector("ruby"), speak = w.querySelector(".speak svg");  // 見える絵とくらべる(まわりの透明な所は、押せる広さのため)
     if (jp && speak && seen(speak) && over(jp, speak)) found.push("言葉とボタンが重なる: " + w.textContent.slice(0, 15));
   });
   return { found: Array.from(new Set(found)), strokes: document.getElementById("model").children.length };
 }
 
 const { server, url } = await startServer();
-const browser = await playwright.chromium.launch();
+const NAME = process.argv[2] || "chromium";  // webkit を付けて動かすと、iPhone の Safari に近いブラウザで見る
+const browser = await playwright[NAME].launch();
 const problems = [];
 let screens = 0;
 const LANGS = ["ja", "en", "es"], WIDTHS = [[375, 667], [1280, 800]];
@@ -94,6 +95,7 @@ await Promise.all(LANGS.flatMap(function (lang) {
     if (list.wide > 0) problems.push(["一覧", lang, width, "横に" + list.wide + "px はみ出す"]);
     for (const x of all) {
       const before = errors.length;
+      if (NAME === "webkit" && all.indexOf(x) % 150 === 149) await page.waitForTimeout(11000);  // WebKit は、短い時間に200回より多く URL の # を変えると、変えるのを止める(人の速さでは起きない)
       await page.evaluate(function (k) { location.hash = encodeURIComponent(k); }, x.k);
       await page.waitForFunction(function (k) { return current && current.k === k && !document.getElementById("kanji-screen").classList.contains("hidden"); }, x.k);
       const r = await page.evaluate(inspect);
@@ -146,7 +148,7 @@ for (const x of data) {
 const lines = [
   "# すべての字の画面のテスト", "",
   "- 作った時刻: " + today(),
-  "- 作り方: `node tools/test_all_kanji.mjs`(本物の Chromium)",
+  "- 作り方: `node tools/test_all_kanji.mjs" + (NAME === "chromium" ? "" : " " + NAME) + "`(ブラウザ: " + NAME + ")",
   "- 見た画面: " + data.length + " 字 × 3つの言語 × 幅2つ(375px・1280px)= " + screens + " 画面", "",
   "| 確かめたこと | 問題の数 |", "|---|---|",
   "| undefined・空の欄・エラー・はみ出し・重なり | " + problems.length + " |",
@@ -162,5 +164,5 @@ for (const [k, lang, width, text] of problems) {
 if (grouped.size) lines.push("| 字 | 内容 | 言語/幅 |", "|---|---|---|");
 for (const [key, where] of grouped) lines.push("| " + key.split("\t").map(cell).join(" | ") + " | " + where.join("、") + " |");
 if (strokeNotes.length) lines.push("", ...strokeNotes.map(function (s) { return "- " + s; }));
-writeReport("test_all_kanji.md", lines);
+writeReport(NAME === "chromium" ? "test_all_kanji.md" : "test_all_kanji_" + NAME + ".md", lines);
 console.log("問題", problems.length, "画数", strokeNotes.length);

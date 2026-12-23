@@ -1,7 +1,7 @@
 # すべての字の画面のテスト
 
-- 作った時刻: 2026-12-24 02:14
-- 作り方: `node tools/test_all_kanji.mjs`(本物の Chromium)
+- 作った時刻: 2026-12-24 02:20
+- 作り方: `node tools/test_all_kanji.mjs`(ブラウザ: chromium)
 - 見た画面: 442 字 × 3つの言語 × 幅2つ(375px・1280px)= 2652 画面
 
 | 確かめたこと | 問題の数 |

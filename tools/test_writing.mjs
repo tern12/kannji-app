@@ -7,13 +7,15 @@
 //      (場所も形もそっくりな隣の画は、判定では見分けられないので、一覧にするだけ)
 //   4. 書いている間、ページが動かない。エラーが出ない
 //   5. 「始まりの点」が、次に書く画の始まりにある
+//   LIMIT=20 を付けて動かすと、はじめの20字だけ(急いで試すとき)
 // タッチは幅375px、マウスは幅1280px。結果は tools/reports/test_writing.md
 import { playwright, startServer, openPage, today, writeReport } from "./test_lib.mjs";
 
 const { server, url } = await startServer();
 const browser = await playwright.chromium.launch();
 const WAYS = [{ name: "タッチ(375px)", width: 375, height: 667, touch: true }, { name: "マウス(1280px)", width: 1280, height: 800, touch: false }];
-const WORKERS = 4;
+const WORKERS = 6, POINTS = 14;  // 同時に開く画面の数、1本の線を送る点の数
+const LIMIT = Number(process.env.LIMIT || 9999);
 const report = [];
 
 // 1本の線を、本物の入力として送る
@@ -39,25 +41,26 @@ for (const way of WAYS) {
   const count = { kanji: 0, strokes: 0, finished: 0, reverseTried: 0, reverseGone: 0, orderTried: 0, orderGone: 0 };
   const bad = [], alike = [];
   await Promise.all(Array.from({ length: WORKERS }, async function (_, n) {
-    const { context, page, errors } = await openPage(browser, url, { width: way.width, height: way.height, touch: way.touch, lang: ["ja", "en", "es", "ja"][n] });
+    const { context, page, errors } = await openPage(browser, url, { width: way.width, height: way.height, touch: way.touch, lang: ["ja", "en", "es"][n % 3] });
     const cdp = way.touch ? await context.newCDPSession(page) : null;
-    const all = await page.evaluate(function () { return KANJI.map(function (x) { return x.k; }); });
+    const all = (await page.evaluate(function () { return KANJI.map(function (x) { return x.k; }); })).slice(0, LIMIT);
     for (const k of all.filter(function (_, i) { return i % WORKERS === n; })) {
       const before = errors.length;
       await page.evaluate(function (k) { location.hash = encodeURIComponent(k); }, k);
       await page.waitForFunction(function (k) { return current && current.k === k; }, k);
-      const models = await page.evaluate(function (k) {  // 見本の線を、画面の座標の点にする
+      const models = await page.evaluate(function (points) {  // 見本の線を、画面の座標の点にする
         $("frame").scrollIntoView({ block: "center" });
         const m = $("frame").getScreenCTM();
         return Array.from($("model").children).map(function (path) {
           const total = path.getTotalLength();
-          return Array.from({ length: 24 }, function (_, i) {
-            const p = path.getPointAtLength(total * i / 23).matrixTransform(m);
+          return Array.from({ length: points }, function (_, i) {
+            const p = path.getPointAtLength(total * i / (points - 1)).matrixTransform(m);
             return [p.x, p.y];
           });
         });
-      }, k);
+      }, POINTS);
       count.kanji++;
+      if (count.kanji % 50 === 0) console.log(way.name, count.kanji + " 字", new Date().toTimeString().slice(0, 8));
       const y = (await page.evaluate(state)).y;
       for (let i = 0; i < models.length; i++) {
         const name = k + (i + 1);
@@ -119,4 +122,5 @@ lines.push("", "## 順番をまちがえても、通ってしまう画", "",
   "となりの画と、場所も形もよく似ているため。「三1←2」は、1画目のときに2画目を書いても、1画目として通ったという意味。",
   "書いた線は、正しい1画目の場所へ動く。厳しさの数字(JUDGE)の話なので、直していない。", "");
 for (const r of report) lines.push("- " + r.way.name + "(" + r.alike.length + "): " + (r.alike.sort().join("、") || "なし"));
-writeReport("test_writing.md", lines);
+if (LIMIT > 1000) writeReport("test_writing.md", lines);
+else console.log(lines.join("\n"));
