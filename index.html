@@ -280,7 +280,8 @@
   .tr { color: #666; font-size: 14px; }
   .oku { color: #d9534f; }                           /* 送り仮名の色 */
   .sentence { margin: 12px 0; }
-  .sentence .ja { font-size: 18px; line-height: 2.2; }
+  .sentence .ja { font-size: 18px; line-height: 2.2; } /* ふりがなの分だけ、行の間を広くする(折り返しても、上の行と重ならない) */
+  .sentence b rt { font-weight: normal; }            /* 例の言葉は太字(赤は送り仮名の色なので使わない)。ふりがなは細いまま */
   rt { font-size: 0.55em; color: #555; }
   .empty { color: #999; }
 </style>
@@ -603,9 +604,11 @@
 //   kun  : 訓読み。yomi の [ ] の中が送り仮名(赤くなる)。forms の [ ] は位置を示すだけで、表示では黒。
 //          words は例の言葉(音読みの words と同じ形。なくてもよい)。
 //          送り仮名がない読み(forms に [ ] がない)は、words があれば forms は出さない。forms と同じ言葉が words にあるときも出さない
-//   ex   : 例文。{漢字|ふりがな} と書くと、漢字の上にふりがなが付く
+//   ex   : 例文。{漢字|ふりがな} と書くと、漢字の上にふりがなが付く。
+//          words と同じ形で書いた例の言葉(活用していないもの)は、画面で太字になる
 //
-//   例文は今は見本の3字(行・飲・病)だけ。ほかは 3.4 で入れる
+//   「小学1年生」から下の字の例文と訳は、AI が1字に1つずつ書いたもの(手で直してよい)。
+//   直したり足したりしたら、tools/check_example_sentences.py で確かめる
 //   「小学1年生」から下の字は、tools/add_kanjidic_grade.py が KANJIDIC2 から作ったもの(手で直してよい)
 //   その字の読みは、常用漢字表(文化庁)にある読みだけ(tools/remove_non_joyo_readings.py・add_kanjidic_grade.py)
 // =====================================================
@@ -1086,7 +1089,7 @@ const KANJI = [
       { ja: "{昼|ひる}は{軽|かる}い{食事|しょくじ}にします。", en: "I'll have a light meal for lunch.", es: "Al mediodía voy a comer algo ligero." },
     ],
   },
-  // ---------- 小学1年生(KANJIDIC2 から。日本語の意味・例文はまだ。例の言葉は JMdict から自動で入れた) ----------
+  // ---------- 小学1年生(KANJIDIC2 から。日本語の意味はまだ。例の言葉は JMdict から自動で入れた。例文は AI が書いた) ----------
   {
     k: "一", grade: 1, jlpt: 5, yomi: "ひとつ・イチ",
     mean: { ja: "", en: "one; one radical (no.1)", es: "uno; 1" },
@@ -2305,7 +2308,7 @@ const KANJI = [
     ],
     ex: [],
   },
-  // ---------- 小学2年生(KANJIDIC2 から。日本語の意味・例文はまだ。例の言葉は JMdict から自動で入れた) ----------
+  // ---------- 小学2年生(KANJIDIC2 から。日本語の意味はまだ。例の言葉は JMdict から自動で入れた。例文は AI が書いた) ----------
   {
     k: "引", grade: 2, jlpt: 3, yomi: "ひく・イン",
     mean: { ja: "", en: "pull; tug; jerk", es: "tirar; remolcar; retroceder" },
@@ -4567,7 +4570,7 @@ const KANJI = [
     ],
     ex: [],
   },
-  // ---------- 小学3年生(KANJIDIC2 から。日本語の意味・例文はまだ。例の言葉は JMdict から自動で入れた) ----------
+  // ---------- 小学3年生(KANJIDIC2 から。日本語の意味はまだ。例の言葉は JMdict から自動で入れた。例文は AI が書いた) ----------
   {
     k: "悪", grade: 3, jlpt: 4, yomi: "わるい・アク",
     mean: { ja: "", en: "bad; vice; rascal", es: "malo; incorrecto; equivocado" },
@@ -8993,6 +8996,17 @@ function checkSpeech() {
 
 
 // ---------- 下の部分: 音読み・訓読み・例文 ----------
+// 例文の中の、その字の例の言葉を太字にする({漢字|ふりがな} の形のまま探す。入っていなければ、そのまま)
+function sentenceHtml(item, text) {
+  for (const reading of item.on.concat(item.kun)) {
+    for (const word of reading.words || []) {
+      const at = text.indexOf(word.w);
+      if (at >= 0) return toRuby(text.slice(0, at)) + '<b>' + toRuby(word.w) + '</b>' + toRuby(text.slice(at + word.w.length));
+    }
+  }
+  return toRuby(text);
+}
+
 function renderReadings(item) {
   const t = UI[lang];
   $("on-title").textContent = t.on;
@@ -9043,10 +9057,10 @@ function renderReadings(item) {
   });
   $("kun-list").innerHTML = kunHtml || '<div class="empty">' + t.none + '</div>';
 
-  // 例文(漢字の上にふりがな、下に訳。日本語のときは訳なし)。前に「例1」「例2」を付ける
+  // 例文(漢字の上にふりがな、例の言葉は太字、下に訳。日本語のときは訳なし)。前に「例1」「例2」を付ける
   let exHtml = "";
   item.ex.forEach(function (sentence, i) {
-    exHtml += '<div class="sentence"><div class="ja"><span class="tag">例' + (i + 1) + '</span>' + toRuby(sentence.ja) + '</div>';
+    exHtml += '<div class="sentence"><div class="ja"><span class="tag">例' + (i + 1) + '</span>' + sentenceHtml(item, sentence.ja) + '</div>';
     if (lang !== "ja") exHtml += '<div class="tr">' + escapeHtml(sentence[lang]) + '</div>';
     exHtml += '</div>';
   });
