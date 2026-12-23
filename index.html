@@ -283,6 +283,20 @@
   .sentence .ja { font-size: 18px; line-height: 2.2; }
   rt { font-size: 0.55em; color: #555; }
   .empty { color: #999; }
+
+  /* 例の言葉: PC(マウスが使える端末)だけ、言葉の行にマウスを置いている間(と、Tabキーで選んでいる間)、日本語が意味に変わる。
+     日本語(.jp)と意味(.alt)を同じ場所に重ねて、長いほうの分の場所を先に取るので、変わってもボタンやほかの行は動かない。
+     スマホ・タブレットでは .alt を使わず、今までどおり右に意味(.tr)を出す */
+  .word .alt { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .word { display: flex; align-items: center; margin-right: 0; }  /* 1つの言葉で1行。マウスを置く範囲は、行の右はしまで */
+    .word .tr { display: none; }
+    .word .swap { display: grid; align-items: center; min-width: 0; }
+    .word .jp, .word .alt { display: block; grid-area: 1 / 1; transition: opacity 0.15s; }
+    .word .alt { color: #666; font-size: 14px; line-height: 1.5; opacity: 0; }
+    .word:is(:hover, :focus-visible, :has(:focus-visible)) .jp { opacity: 0; }
+    .word:is(:hover, :focus-visible, :has(:focus-visible)) .alt { opacity: 1; }
+  }
 </style>
 </head>
 <body>
@@ -8477,6 +8491,7 @@ function showKanji(item) {
   }
 
   renderReadings(item);
+  addMeaningSwap(item);
   clearInk();        // 前の字の線を片づけて、1画目から
   setMode("write");  // すぐ書き始められるように
 }
@@ -9051,6 +9066,33 @@ function renderReadings(item) {
     exHtml += '</div>';
   });
   $("ex-list").innerHTML = exHtml || '<div class="empty">' + t.noEx + '</div>';
+}
+
+
+// ---------- PC で、例の言葉を意味に切り替える ----------
+// マウスが使える端末か(CSS の @media と同じ条件)。Tab キーで行を選べるようにするのは、このときだけ
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+// 例の言葉の行を <span class="swap"><span class="jp">日本語</span><span class="alt">意味</span></span> に組みかえる。
+// 切り替えるのは CSS。意味は、スペイン語のときはスペイン語(なければ英語)、日本語と英語のときは英語。意味がない言葉は、そのまま
+function addMeaningSwap(item) {
+  const words = item.on.concat(item.kun).flatMap(function (reading) { return reading.words || []; });
+  document.querySelectorAll("#on-list .word, #kun-list .word").forEach(function (row, i) {
+    const spanish = lang === "es" && words[i].es;
+    const meaning = spanish || words[i].en;
+    if (!meaning) return;
+    const swap = document.createElement("span"), jp = document.createElement("span"), alt = document.createElement("span");
+    swap.className = "swap";
+    jp.className = "jp";
+    alt.className = "alt";
+    alt.lang = spanish ? "es" : "en";
+    alt.textContent = meaning;
+    // ボタン(.speak)か右の意味(.tr)の前までが、日本語の言葉
+    while (row.firstChild && !(row.firstChild.matches && row.firstChild.matches(".speak, .tr"))) jp.appendChild(row.firstChild);
+    swap.append(jp, alt);
+    row.prepend(swap);
+    if (canHover.matches) row.tabIndex = 0;
+  });
 }
 
 
