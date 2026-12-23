@@ -86,9 +86,11 @@
 
   /* ===== 画面1: 一覧 ===== */
 
-  /* 検索欄の上の1行: 右に「クイズ」 */
+  /* 検索欄の上の1行: 左に「今日の1字」、右に「クイズ」(どちらも枠だけ) */
   .today-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  #quiz-btn { flex: none; margin-left: auto; font-size: 14px; }  /* 枠だけ */
+  #today-btn { display: flex; align-items: center; gap: 8px; flex: none; padding: 0 12px; white-space: nowrap; }
+  #today-kanji { font-size: 22px; line-height: 1.2; }
+  #quiz-btn { flex: none; margin-left: auto; font-size: 14px; }
 
   /* 検索欄。「×」は欄の中の右端に重ねる */
   .search { position: relative; margin-bottom: 10px; }
@@ -315,8 +317,9 @@
   </div>
   <p class="error hidden" id="login-error"></p>
 
-  <!-- 検索欄の上の1行: 右に「クイズ」(枠だけ) -->
+  <!-- 検索欄の上の1行: 左に「今日の1字」(押すとその字の画面へ)、右に「クイズ」 -->
   <div class="today-bar">
+    <button type="button" class="small hidden" id="today-btn"><span id="today-label"></span><span id="today-kanji"></span></button>
     <button type="button" class="small" id="quiz-btn"></button>
   </div>
 
@@ -7429,6 +7432,7 @@ const UI = {
     meaning: "意味", reading: "読み",
     on: "音読み", kun: "訓読み", ex: "例文",
     none: "—", noEx: "例文はこれから入れます", listen: "読み上げる",
+    today: "今日の1字",
     quiz: "クイズ", quizAskChoice: "この漢字の読みは?", quizAskKanji: "この読みの漢字は?",
     quizRight: "正解です", quizWrong: "正解はこれです", quizResult: "結果を見る",
     quizScore: "{total}問中 {n}問 正解", quizMissed: "間違えた字",
@@ -7468,6 +7472,7 @@ const UI = {
     meaning: "Meaning", reading: "Reading",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Example sentences",
     none: "—", noEx: "Examples coming soon.", listen: "Listen",
+    today: "Kanji of the day",
     quiz: "Quiz", quizAskChoice: "What does this kanji mean?", quizAskKanji: "Which kanji has this reading?",
     quizRight: "Correct!", quizWrong: "The answer is:", quizResult: "See results",
     quizScore: "{n} out of {total} correct", quizMissed: "Kanji you missed",
@@ -7507,6 +7512,7 @@ const UI = {
     meaning: "Significado", reading: "Lectura",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Oraciones de ejemplo",
     none: "—", noEx: "Pronto habrá ejemplos.", listen: "Escuchar",
+    today: "Kanji del día",
     quiz: "Quiz", quizAskChoice: "¿Qué significa este kanji?", quizAskKanji: "¿Qué kanji se lee así?",
     quizRight: "¡Correcto!", quizWrong: "La respuesta es:", quizResult: "Ver resultado",
     quizScore: "Aciertos: {n} de {total}", quizMissed: "Kanji que fallaste",
@@ -7682,6 +7688,7 @@ function renderList() {
   $("search-clear").setAttribute("aria-label", UI[lang].clear);
   $("learning-label").textContent = UI[lang].learningOnly;
   $("quiz-btn").textContent = UI[lang].quiz;
+  renderToday();
   renderLevels();
   renderAccount();
   renderFolders();
@@ -7723,6 +7730,51 @@ function renderItems() {
   $("no-result").textContent = folder && folder.kanji.length === 0 ? UI[lang].folderEmpty : UI[lang].noResult;
   $("no-result").classList.toggle("hidden", items.length > 0);
   $("search-clear").classList.toggle("hidden", $("search-input").value === "");
+}
+
+
+// ---------- 今日の1字 ----------
+// その日に選んだ字は、日が変わるまで同じ。フォルダと同じく localStorage に保存する
+let todayKanji = loadToday();  // { day: "2026-01-31", k: "行" }。まだなければ null
+
+function loadToday() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("todayKanji"));
+    if (saved && typeof saved.day === "string" && typeof saved.k === "string") return saved;
+  } catch (e) { /* 読めないときは、選び直す */ }
+  return null;
+}
+
+// 今日から offset 日ずれた日付("2026-01-31" の形)。使っている人の端末の時間で数える
+function dayKey(offset) {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+// 「練習中」の字の中で、いちばんやさしい JLPT のレベル(N5 から。レベルのない字は最後)から選ぶ。練習中の字がなければ null
+function kanjiOfTheDay() {
+  const day = dayKey(0);
+  const before = todayKanji && KANJI.find(function (x) { return x.k === todayKanji.k; });
+  if (before && todayKanji.day === day) return before;
+
+  const learning = KANJI.filter(function (x) { return !written.has(x.k); });
+  const easiest = Math.max(...learning.map(function (x) { return x.jlpt || 0; }));
+  let pool = learning.filter(function (x) { return (x.jlpt || 0) === easiest; });
+  if (pool.length > 1) pool = pool.filter(function (x) { return x !== before; });  // 前の日と同じ字にしない
+  if (pool.length === 0) return null;
+
+  const item = pool[Date.parse(day) / 86400000 % pool.length];  // 日付で決める(保存できないブラウザでも、その日は同じ字になるように)
+  todayKanji = { day: day, k: item.k };
+  try { localStorage.setItem("todayKanji", JSON.stringify(todayKanji)); } catch (e) { /* 覚えられなくても出す */ }
+  return item;
+}
+
+function renderToday() {
+  const item = kanjiOfTheDay();
+  $("today-btn").classList.toggle("hidden", !item);
+  $("today-label").textContent = UI[lang].today;
+  $("today-kanji").textContent = item ? item.k : "";
 }
 
 
@@ -8884,6 +8936,14 @@ function start() {
   // 出典の画面: 一覧の「出典」で開き(#credits)、「← 一覧」かスマホの「戻る」で一覧へ
   $("credits-link").addEventListener("click", function () { cameFromList = true; });
   $("credits-back").addEventListener("click", goBack);
+  // 今日の1字: 押すとその字の画面へ。開いたまま日が変わったときは、戻ってきたときに新しい字にする
+  $("today-btn").addEventListener("click", function () {
+    cameFromList = true;
+    location.hash = encodeURIComponent($("today-kanji").textContent);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && langChosen) renderToday();
+  });
   // クイズ: 一覧の「クイズ」で開き(#quiz)、選ぶ → 正解を見る → 次へ → 結果
   $("quiz-btn").addEventListener("click", function () {
     cameFromList = true;
