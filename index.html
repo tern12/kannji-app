@@ -2,8 +2,14 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>漢字アプリ</title>
+<!-- ホーム画面に追加して、アプリのように開くための設定。アイコンは tools/make_icons.py で作る。
+     Service Worker は使わない(古い画面が残って、更新が出なくなるのを防ぐため) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Kanji">
+<meta name="theme-color" content="#fafafa">
 <!--
   漢字アプリ(最初の版)
 
@@ -35,11 +41,14 @@
   html, body { overscroll-behavior-y: none; }  /* いちばん上で下に引っぱっても、再読み込みしない */
   body {
     margin: 0;
+    /* ホーム画面から開いたとき、時計・ホームバー・カメラの部分と重ならないように空ける(viewport-fit=cover とセット。ふつうは 0) */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
     color: #222;
     background: #fafafa;
     -webkit-text-size-adjust: 100%;
   }
+  body::before { content: ""; position: fixed; top: 0; right: 0; left: 0; z-index: 20; height: env(safe-area-inset-top); background: #fafafa; } /* スクロールした文字が、時計の下に出ないように */
   .screen { max-width: 480px; margin: 0 auto; padding: 12px 16px 40px; }
   .hidden { display: none !important; }
   button { min-height: 44px; font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; } /* 押せる高さは、どのボタンも44px以上 */
@@ -127,6 +136,10 @@
   #kanji-folder-checks input { flex: none; width: 20px; height: 20px; margin: 0; }
   #kanji-folder-checks p { padding: 12px 16px; font-size: 14px; color: #888; }
   .new-folder { flex: none; width: 100%; min-height: 48px; padding: 12px 16px; border: 0; border-top: 1px solid #eee; background: none; text-align: left; font-size: 14px; }
+  /* 「ホーム画面に追加する方法」: 同じカード。画面が低いときは、カードの中がスクロール */
+  .home-card { max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; }
+  .home-card h3 { margin: 14px 0 4px; font-size: 14px; }
+  .home-card p { word-break: keep-all; } /* 「追加」などの言葉の途中で折り返さない */
   html.locked, html.locked body { overflow: hidden; }                 /* 開いている間は、後ろを動かさない */
 
   .kanji-list { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; }
@@ -152,9 +165,10 @@
   .level-tabs button { flex: none; padding: 6px 10px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 13px; color: #777; white-space: nowrap; }
   .level-tabs button.active { color: #222; border-bottom-color: #333; }
 
-  .credit { margin-top: 20px; font-size: 13px; color: #777; line-height: 1.6; }
+  .credit { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 20px; font-size: 13px; color: #777; line-height: 1.6; }
   .credit a, .credits-item a { display: inline-flex; align-items: center; min-height: 44px; } /* リンクも、押せる高さは44px */
   .credit a { color: #777; }
+  #home-link { padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; } /* ポップアップを出すボタン。見た目は「出典」と同じリンク */
 
   /* ===== 画面4: 出典 ===== */
   .credits-item h3 { margin: 20px 0 6px; font-size: 15px; }
@@ -166,7 +180,7 @@
   .pick-folder { margin: 0 0 8px; color: #555; overflow-wrap: anywhere; }
   .pick-help { margin: 0 0 10px; font-size: 14px; }
   .pick-tools { display: flex; gap: 8px; margin-bottom: 10px; }
-  .pick-bar { position: sticky; bottom: 0; padding: 10px 0; background: #fafafa; text-align: center; } /* 下のボタンは、いつも画面の下に */
+  .pick-bar { position: sticky; bottom: 0; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: #fafafa; text-align: center; } /* 下のボタンは、いつも画面の下に(ホームバーの分は空ける) */
   .pick-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .pick-bar .small { min-width: 120px; padding: 10px 14px; font-size: 15px; }
   .pick-bar .error { margin-bottom: 8px; }
@@ -307,8 +321,11 @@
   <ul class="kanji-list" id="kanji-list"></ul>
   <p class="no-result hidden" id="no-result"></p>
 
-  <!-- いちばん下: 出典の画面へ(データの出典は、全部その画面にまとめる) -->
-  <p class="credit"><a href="#credits" id="credits-link"></a></p>
+  <!-- いちばん下: 出典の画面へ(データの出典は、全部その画面にまとめる)と、「ホーム画面に追加する方法」(ホーム画面から開いているときは出さない) -->
+  <p class="credit">
+    <a href="#credits" id="credits-link"></a>
+    <button type="button" class="hidden" id="home-link" aria-haspopup="dialog"></button>
+  </p>
 </div>
 
 <!-- ===== 画面4: 出典(中身の文は ② が言語に合わせて入れる) ===== -->
@@ -472,6 +489,20 @@
     <div class="card-buttons">
       <button type="button" class="primary" id="confirm-yes"></button>
       <button type="button" id="confirm-no"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ポップアップ: ホーム画面に追加する方法 ===== -->
+<div class="popup hidden" id="home-popup">
+  <div class="card home-card" role="dialog" aria-modal="true" aria-labelledby="home-title">
+    <h2 id="home-title"></h2>
+    <h3>iPhone (Safari)</h3>
+    <p id="home-iphone"></p>
+    <h3>Android (Chrome)</h3>
+    <p id="home-android"></p>
+    <div class="card-buttons">
+      <button type="button" id="home-close"></button>
     </div>
   </div>
 </div>
@@ -7336,6 +7367,7 @@ const UI = {
     errLimit: "フォルダは{n}個までです", errSave: "保存できませんでした",
     login: "ログイン", loggedIn: "ログイン中", account: "ログイン中のメニュー", logout: "ログアウト", logoutConfirm: "ログアウトしますか?",
     loginError: "ログインできませんでした。シークレットモード(プライベートブラウズ)では、ログインできないことがあります。シークレットモードをやめて、もう一度開いてください。",
+    loginErrorHome: "ホーム画面から開くと、ログインできないことがあります。ブラウザで開いて、ログインしてください。",
     logoutError: "ログアウトできませんでした",
     start: "スタート", again: "もう一度", next: "次へ",
     hideModel: "見本を隠す", showModel: "見本を見る", clear: "消す",
@@ -7344,6 +7376,9 @@ const UI = {
     none: "—", noEx: "例文はこれから入れます",
     credit: "書き順のデータは KanjiVG を使っています。",
     credits: "出典",
+    home: "ホーム画面に追加する方法", homeClose: "閉じる",
+    homeIphone: "共有ボタン →「ホーム画面に追加」→「追加」",
+    homeAndroid: "右上の「︙」→「ホーム画面に追加」",
     creditsJlpt: "JLPTのレベルは、Jonathan WallerさんのJLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)をもとにしています。JLPTは公式の漢字リストを出していないため、レベルは目安です。",
     creditsJlptData: "レベルのデータは、このリストをもとにした kanji-data(David Gouveia、MIT License)から取りました。",
     creditsKanjidic: "このアプリは、KANJIDICの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
@@ -7368,6 +7403,7 @@ const UI = {
     errLimit: "You can make up to {n} folders.", errSave: "Could not save.",
     login: "Log in", loggedIn: "Logged in", account: "Account menu", logout: "Log out", logoutConfirm: "Log out?",
     loginError: "Couldn't log in. Login may not work in private/incognito mode. Please turn it off and open the page again.",
+    loginErrorHome: "Login may not work when you open the app from the Home Screen. Please open it in your browser and log in there.",
     logoutError: "Couldn't log out",
     start: "Start", again: "Again", next: "Next",
     hideModel: "Hide guide", showModel: "Show guide", clear: "Clear",
@@ -7376,6 +7412,9 @@ const UI = {
     none: "—", noEx: "Examples coming soon.",
     credit: "Stroke order data: KanjiVG.",
     credits: "Credits",
+    home: "Add to Home Screen", homeClose: "Close",
+    homeIphone: "Share button → “Add to Home Screen” → “Add”",
+    homeAndroid: "“︙” at the top right → “Add to Home screen”",
     creditsJlpt: "JLPT levels are based on Jonathan Waller's JLPT Resources (https://www.tanos.co.uk/jlpt/, CC BY). The JLPT does not publish an official kanji list, so the levels are only a guide.",
     creditsJlptData: "The level data was taken from kanji-data (David Gouveia, MIT License), which is based on this list.",
     creditsKanjidic: "This app uses the KANJIDIC dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
@@ -7400,6 +7439,7 @@ const UI = {
     errLimit: "Puedes crear hasta {n} carpetas.", errSave: "No se pudo guardar.",
     login: "Entrar", loggedIn: "Sesión iniciada", account: "Menú de la cuenta", logout: "Cerrar sesión", logoutConfirm: "¿Cerrar sesión?",
     loginError: "No se pudo iniciar sesión. Es posible que no funcione en modo incógnito o privado. Desactívalo y vuelve a abrir la página.",
+    loginErrorHome: "Es posible que no puedas iniciar sesión si abres la aplicación desde la pantalla de inicio. Ábrela en el navegador e inicia sesión allí.",
     logoutError: "No se pudo cerrar sesión",
     start: "Empezar", again: "Otra vez", next: "Siguiente",
     hideModel: "Ocultar guía", showModel: "Ver guía", clear: "Borrar",
@@ -7408,6 +7448,9 @@ const UI = {
     none: "—", noEx: "Pronto habrá ejemplos.",
     credit: "Datos del orden de los trazos: KanjiVG.",
     credits: "Créditos",
+    home: "Añadir a la pantalla de inicio", homeClose: "Cerrar",
+    homeIphone: "Botón Compartir → «Añadir a la pantalla de inicio» → «Añadir»",
+    homeAndroid: "«︙» arriba a la derecha → «Añadir a la pantalla de inicio»",
     creditsJlpt: "Los niveles del JLPT se basan en JLPT Resources de Jonathan Waller (https://www.tanos.co.uk/jlpt/, CC BY). El JLPT no publica una lista oficial de kanji, así que los niveles son solo orientativos.",
     creditsJlptData: "Los datos de niveles se tomaron de kanji-data (David Gouveia, licencia MIT), que se basa en esta lista.",
     creditsKanjidic: "Esta aplicación usa el archivo de diccionario KANJIDIC. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
@@ -7448,6 +7491,11 @@ function makePath(d, className) {
 }
 
 function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+// ホーム画面のアイコンから開いているか(ブラウザの戻るや再読み込みのボタンがない)。navigator.standalone は iPhone 用
+function fromHomeScreen() {
+  return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+}
 
 
 // ---------- 言語 ----------
@@ -7569,6 +7617,8 @@ function renderList() {
   renderItems();
 
   $("credits-link").textContent = UI[lang].credits;
+  $("home-link").textContent = UI[lang].home;
+  $("home-link").classList.toggle("hidden", fromHomeScreen());  // もう追加してあるので、出さない
 }
 
 // 漢字のリスト(左に漢字と読み、右に画数)。選んだフォルダと、検索欄の文字の両方で絞り込む
@@ -7722,8 +7772,8 @@ function renderFolders() {
   });
 }
 
-// ----- ポップアップ(「フォルダに追加」、名前の入力、確認)。出すのは1つだけで、後ろの画面は動かせないようにする -----
-let popupKind = "";  // 重なりのいちばん上が "popup" のときの中身: "name" / "confirm"
+// ----- ポップアップ(「フォルダに追加」、名前の入力、確認、「ホーム画面に追加する方法」)。出すのは1つだけで、後ろの画面は動かせないようにする -----
+let popupKind = "";  // 重なりのいちばん上が "popup" のときの中身: "name" / "confirm" / "home"
 
 // 重なりのいちばん上に合わせて、ポップアップを出し入れする(2つは重ねない)
 function syncPopups() {
@@ -7731,6 +7781,7 @@ function syncPopups() {
   $("folders-popup").classList.toggle("hidden", top !== "folders");
   $("name-popup").classList.toggle("hidden", !(top === "popup" && popupKind === "name"));
   $("confirm-popup").classList.toggle("hidden", !(top === "popup" && popupKind === "confirm"));
+  $("home-popup").classList.toggle("hidden", !(top === "popup" && popupKind === "home"));
   $("folder-btn").setAttribute("aria-expanded", String(layers.includes("folders")));
   lockBackground(top === "folders" || top === "popup");
 }
@@ -7782,6 +7833,18 @@ function openConfirm(text, yesLabel, onYes) {
   $("confirm-no").textContent = UI[lang].no;
   showError("confirm-error", "");
   $("confirm-no").focus();  // Enter で、うっかり「はい」にならないように
+}
+
+// 「ホーム画面に追加する方法」の手順
+function openHomeHelp() {
+  const t = UI[lang];
+  openPopup("home");
+  $("home-title").textContent = t.home;
+  $("home-iphone").textContent = t.homeIphone;
+  $("home-android").textContent = t.homeAndroid;
+  $("home-close").textContent = t.homeClose;
+  $("home-close").focus({ preventScroll: true });  // 画面が低いときも、見出しから見えるように
+  document.querySelector(".home-card").scrollTop = 0;
 }
 
 // 名前(前後の空白を取ったもの)の、まずいところ。なければ ""
@@ -7933,17 +7996,22 @@ function onAuthFailed() {
 
 // 「ログイン」: Google のログイン画面は、ボタンを押した処理の中ですぐに出す(ブロックされないように)
 function logIn() {
+  const home = fromHomeScreen();
+  const failed = home ? "loginErrorHome" : "loginError";  // ホーム画面から開いているときは、ブラウザで開いてもらう
   loginError = "";
   if (authStatus !== "ready" || !window.kanjiAuth) {
-    loginError = "loginError";
+    loginError = failed;
     renderAccount();
     return;
   }
   window.kanjiAuth.signIn().catch(function (e) {
     const code = e && e.code;
-    // 自分でログインの画面を閉じたときは、何も出さない
-    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return;
-    loginError = "loginError";
+    // 自分でログインの画面を閉じたときは、何も出さない。
+    // ただし、ホーム画面から開いた iPhone では、ログインできても結果がアプリに届かず、閉じたのと同じ
+    // popup-closed-by-user になることがある。見分けられないので、ホーム画面のときは文章を出す
+    if (code === "auth/popup-closed-by-user" && !home) return;
+    if (code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return;
+    loginError = failed;
     renderAccount();
   });
   renderAccount();  // 前のエラーを消す
@@ -8523,6 +8591,9 @@ function start() {
   // 出典の画面: 一覧の「出典」で開き(#credits)、「← 一覧」かスマホの「戻る」で一覧へ
   $("credits-link").addEventListener("click", function () { cameFromList = true; });
   $("credits-back").addEventListener("click", goBack);
+  // 「ホーム画面に追加する方法」: ポップアップで手順を出す
+  $("home-link").addEventListener("click", openHomeHelp);
+  $("home-close").addEventListener("click", closeLayer);
   // ログイン: 「ログイン」でGoogleの画面、ログイン中はボタンでメニュー(外を押す・戻るで閉じる)、「ログアウト」は確認してから
   $("login-btn").addEventListener("click", logIn);
   $("account-btn").addEventListener("click", function () {
@@ -8590,10 +8661,10 @@ function start() {
     let downOnBackground = false;
     popup.addEventListener("pointerdown", function (e) { downOnBackground = e.target === popup; });
     popup.addEventListener("click", function (e) { if (e.target === popup && downOnBackground) closeLayer(); });
-    // 指やホイールで、後ろの画面が動かないように。入力欄と、長いフォルダの一覧の中は、そのまま動かせる
+    // 指やホイールで、後ろの画面が動かないように。入力欄と、長いフォルダの一覧・手順のカードの中は、そのまま動かせる
     const stopScroll = function (e) {
       if (e.target.type === "text") return;
-      const list = e.target.closest("#kanji-folder-checks");
+      const list = e.target.closest("#kanji-folder-checks, .home-card");
       if (list && list.scrollHeight > list.clientHeight) return;
       e.preventDefault();
     };
