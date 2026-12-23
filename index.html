@@ -32,12 +32,12 @@
   1字ずつ見て選んだ言葉(「昭」の「昭和」。tools/pick_example_words.py)も、同じ JMdict からです。スペイン語の訳は AI が付けました。
   例の言葉の読みを1字ずつに分けるのに、JmdictFurigana(Doublevil、JMdict と同じ CC BY-SA)を使っています。
     https://github.com/Doublevil/JmdictFurigana
+  JLPT のレベル(jlpt)は、Jonathan Waller さんの JLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)を
+  もとにした davidluzgouveia/kanji-data(MIT License)の jlpt_new から取っています(tools/add_jlpt_levels.py)。
   audio/ の音声は、Kanji alive(https://kanjialive.com)の録音から、使うものだけを選んで、音の大きさをそろえたものです
   (tools/add_audio.py)。例の言葉の一部も、Kanji alive の言葉に入れかえました。ライセンスは CC BY 4.0 です。
     https://github.com/kanjialive/kanji-data-media
     https://creativecommons.org/licenses/by/4.0/
-  JLPT のレベル(jlpt)は、Jonathan Waller さんの JLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)を
-  もとにした davidluzgouveia/kanji-data(MIT License)の jlpt_new から取っています(tools/add_jlpt_levels.py)。
   出典はアプリの「出典」の画面にも出しています。
 -->
 <style>
@@ -405,14 +405,6 @@
     </p>
   </section>
   <section class="credits-item">
-    <h3>Kanji alive</h3>
-    <p id="credits-audio"></p>
-    <p>
-      <a href="https://kanjialive.com" target="_blank" rel="noopener">https://kanjialive.com</a><br>
-      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
-    </p>
-  </section>
-  <section class="credits-item">
     <h3>JLPT</h3>
     <p id="credits-jlpt"></p>
     <p>
@@ -430,6 +422,14 @@
       KanjiVG © Ulrich Apel<br>
       <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">https://kanjivg.tagaini.net/</a><br>
       <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
+    </p>
+  </section>
+  <section class="credits-item">
+    <h3>Kanji alive</h3>
+    <p id="credits-audio"></p>
+    <p>
+      <a href="https://kanjialive.com" target="_blank" rel="noopener">https://kanjialive.com</a><br>
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
     </p>
   </section>
 </div>
@@ -7461,12 +7461,12 @@ const UI = {
     home: "ホーム画面に追加する方法", homeClose: "閉じる",
     homeIphone: "共有ボタン →「ホーム画面に追加」→「追加」",
     homeAndroid: "右上の「︙」→「ホーム画面に追加」",
+    creditsAudio: "例の言葉の音声は、Kanji aliveの日本人の録音から、使うものだけを選んで、音の大きさをそろえたものです。例の言葉の一部も、Kanji aliveの言葉から選びました。",
     creditsJlpt: "JLPTのレベルは、Jonathan WallerさんのJLPT Resources(https://www.tanos.co.uk/jlpt/ 、CC BY)をもとにしています。JLPTは公式の漢字リストを出していないため、レベルは目安です。",
     creditsJlptData: "レベルのデータは、このリストをもとにした kanji-data(David Gouveia、MIT License)から取りました。",
     creditsKanjidic: "このアプリは、KANJIDICの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
     creditsJmdict: "このアプリは、JMdictの辞書ファイルを使っています。このファイルはElectronic Dictionary Research and Development Group(EDRDG)の所有物で、同グループのライセンスに従って使っています。",
     creditsJmdictWords: "例の言葉の一部は、このファイルから選んで、訳を短くしたものです。ふりがなを1字ずつに分けるのに、JmdictFurigana(Doublevil)を使っています。スペイン語の訳の一部は、AIで付けました。",
-    creditsAudio: "例の言葉の音声は、Kanji aliveの日本人の録音から、使うものだけを選んで、音の大きさをそろえたものです。例の言葉の一部も、Kanji aliveの言葉から選びました。",
   },
   en: {
     back: "← List", see: "Watch", write: "Write",
@@ -7502,12 +7502,12 @@ const UI = {
     home: "Add to Home Screen", homeClose: "Close",
     homeIphone: "Share button → “Add to Home Screen” → “Add”",
     homeAndroid: "“︙” at the top right → “Add to Home screen”",
+    creditsAudio: "The audio for the example words is a selection of Kanji alive's recordings of native Japanese speakers, with the volume evened out. Some of the example words were also chosen from Kanji alive.",
     creditsJlpt: "JLPT levels are based on Jonathan Waller's JLPT Resources (https://www.tanos.co.uk/jlpt/, CC BY). The JLPT does not publish an official kanji list, so the levels are only a guide.",
     creditsJlptData: "The level data was taken from kanji-data (David Gouveia, MIT License), which is based on this list.",
     creditsKanjidic: "This app uses the KANJIDIC dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
     creditsJmdict: "This app uses the JMdict dictionary file. This file is the property of the Electronic Dictionary Research and Development Group (EDRDG), and is used in conformance with the Group's licence.",
     creditsJmdictWords: "Some of the example words were chosen from this file, and their translations were shortened. JmdictFurigana (Doublevil) was used to split the furigana kanji by kanji. Some of the Spanish translations were made with AI.",
-    creditsAudio: "The audio for the example words is a selection of Kanji alive's recordings of native Japanese speakers, with the volume evened out. Some of the example words were also chosen from Kanji alive.",
   },
   es: {
     back: "← Lista", see: "Ver", write: "Escribir",
@@ -7543,12 +7543,12 @@ const UI = {
     home: "Añadir a la pantalla de inicio", homeClose: "Cerrar",
     homeIphone: "Botón Compartir → «Añadir a la pantalla de inicio» → «Añadir»",
     homeAndroid: "«︙» arriba a la derecha → «Añadir a la pantalla de inicio»",
+    creditsAudio: "El audio de las palabras de ejemplo es una selección de las grabaciones de hablantes nativos de japonés de Kanji alive, con el volumen igualado. Algunas de las palabras de ejemplo también se eligieron de Kanji alive.",
     creditsJlpt: "Los niveles del JLPT se basan en JLPT Resources de Jonathan Waller (https://www.tanos.co.uk/jlpt/, CC BY). El JLPT no publica una lista oficial de kanji, así que los niveles son solo orientativos.",
     creditsJlptData: "Los datos de niveles se tomaron de kanji-data (David Gouveia, licencia MIT), que se basa en esta lista.",
     creditsKanjidic: "Esta aplicación usa el archivo de diccionario KANJIDIC. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
     creditsJmdict: "Esta aplicación usa el archivo de diccionario JMdict. Este archivo es propiedad del Electronic Dictionary Research and Development Group (EDRDG) y se usa de acuerdo con la licencia del grupo.",
     creditsJmdictWords: "Algunas de las palabras de ejemplo se eligieron de este archivo y sus traducciones se acortaron. Para separar el furigana kanji por kanji se usó JmdictFurigana (Doublevil). Algunas de las traducciones al español se hicieron con IA.",
-    creditsAudio: "El audio de las palabras de ejemplo es una selección de las grabaciones de hablantes nativos de japonés de Kanji alive, con el volumen igualado. Algunas de las palabras de ejemplo también se eligieron de Kanji alive.",
   },
 };
 </script>
@@ -7636,7 +7636,7 @@ function route() {
   }
 }
 
-// 出典の画面(KANJIDIC・JMdict・Kanji alive・JLPT・KanjiVG)。一覧のいちばん下の「出典」から開く
+// 出典の画面(KANJIDIC・JMdict・JLPT・KanjiVG)。一覧のいちばん下の「出典」から開く
 function showCredits() {
   if ($("list-screen").classList.contains("hidden")) {
     cameFromList = false;            // 一覧以外(URLを直接開いたなど)から来た
@@ -7657,10 +7657,10 @@ function showCredits() {
   $("credits-kanjidic").textContent = t.creditsKanjidic;
   $("credits-jmdict").textContent = t.creditsJmdict;
   $("credits-jmdict-words").textContent = t.creditsJmdictWords;
-  $("credits-audio").textContent = t.creditsAudio;
   $("credits-jlpt").textContent = t.creditsJlpt;
   $("credits-jlpt-data").textContent = t.creditsJlptData;
   $("credits-kanjivg").textContent = t.credit;
+  $("credits-audio").textContent = t.creditsAudio;
 }
 
 // 意味(空なら出さない)。スペイン語の意味がないときは、英語の意味
