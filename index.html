@@ -235,6 +235,11 @@
   #frame .model-stroke.next { stroke: #f2a65a; }   /* 次に書く画 */
   #frame .anim-stroke { stroke: #222; }            /* アニメの線 */
   #frame .ink-stroke { stroke: #2a62c9; }          /* 自分で書いた線 */
+  #frame .ink-stroke.wrong { opacity: 0; transition: opacity 0.4s ease-out; }  /* 順番の画と合っていない線: すっと薄くなって消える */
+  #frame .ink-stroke.given { stroke: #9db7e6; }    /* 何回も間違えたときに、代わりに入れた線(自分で書いた線より薄い青) */
+  /* 3回間違えた画の見本: 書く向きに沿って光ってから、その画が合うまで薄く残る(線の長さは pathLength で1にそろえてある) */
+  #frame .hint-stroke { stroke: #ff8f00; stroke-width: 6; stroke-dasharray: 1; opacity: 0.45; animation: hint 1.4s ease-in-out; }
+  @keyframes hint { 0% { stroke-dashoffset: 1; opacity: 1; } 65%, 80% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0.45; } }
 
   .controls { display: flex; gap: 8px; justify-content: center; margin: 12px 0 8px; }
   .controls button { min-width: 120px; padding: 10px 14px; border: 1px solid #999; background: none; border-radius: 8px; }
@@ -463,6 +468,7 @@
     <line class="guide" x1="0" y1="54.5" x2="109" y2="54.5"/>
     <g id="model"></g>  <!-- 見本 -->
     <g id="anim"></g>   <!-- 書き順のアニメ -->
+    <g id="hint"></g>   <!-- 3回間違えた画の、光る見本 -->
     <g id="ink"></g>    <!-- 自分で書いた線 -->
   </svg>
 
@@ -8522,11 +8528,162 @@ function drawStroke(path, length, duration, myId) {
 }
 
 
+// ---------- 書く: 書いた線が、順番の画と合っているかの判定 ----------
+// 厳しさの数字は、全部ここにまとめる。「%」は、書く欄の一辺を100%とした長さ。
+// 数字を変えたら tools/check_strokes.js で確かめる(大きくするほど、ゆるくなる。lengthMin と tap は、小さくするほどゆるい)
+const JUDGE = {
+  start: 25,            // 始まりの場所のずれ(%)
+  end: 25,              // 終わりの場所のずれ(%)
+  direction: 50,        // 進む向きのちがいの平均(度)。逆向きに書くと180度に近くなる
+  shape: 15,            // 形: 2つの線の中心を重ねたときの、点どうしのずれの平均(%)
+  lengthMin: 0.5,       // 長さ: 見本の何倍から
+  lengthMax: 1.7,       //       何倍まで
+
+  // 折れ曲がる画(「口」の2画目など)を、まっすぐな線で書いたときは、合っていないとする。小さい角(はね)は見ない
+  cornerAngle: 60,      // 見本に、これより大きく曲がる角があり(度)、
+  cornerSide: 13,       // その角の前と後の長さが、どちらもこれ以上なら「折れ曲がる画」とする(%)
+  cornerMin: 0.4,       // 折れ曲がる画で、曲がりのふくらみが見本の何倍から合っているとするか(まっすぐな線は0)
+
+  // 点のような短い画は、場所(始まりと終わり)を中心に見て、向きと長さはさらにゆるくする
+  short: 20,            // 見本の長さがこれより短い画を「短い画」とする(%)
+  shortDirection: 80,   // 短い画の、進む向きのちがいの平均(度)
+  shortLengthMin: 0.3,  // 短い画の長さ: 見本の何倍から
+  shortLengthMax: 3,    //               何倍まで
+
+  // 書き順の間違い: まだ書いていない別の画のほうに「はっきり近い」ときは、合っていないとする
+  otherCloser: 8,       // 別の画のほうが、これ以上近い(点どうしのずれの平均の差、%)
+  otherRatio: 0.5,      // しかも、別の画とのずれが、順番の画とのずれのこの倍数より小さい
+
+  tap: 3,               // 書いた線がこれより小さいときは、触れただけとみなして無視する(%)
+  hintMisses: 3,        // 同じ画をこの回数間違えたら、見本の線を光らせる
+  giveMisses: 6,        // この回数になったら、見本の線を代わりに入れて次へ進む(光ってから、さらに3回)
+};
+const FRAME_SIZE = 109;     // 書く欄の一辺(STROKES の座標)
+const STROKE_POINTS = 32;   // くらべるときの、1本の線の点の数
+
+function distance(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+
+function average(list) { return list.reduce(function (sum, v) { return sum + v; }, 0) / list.length; }
+
+function lineLength(points) {
+  let length = 0;
+  for (let i = 1; i < points.length; i++) length += distance(points[i - 1], points[i]);
+  return length;
+}
+
+// 点の列 [[x, y], …] を、線に沿って等間隔の32個の点に直す
+function evenPoints(points) {
+  const step = lineLength(points) / (STROKE_POINTS - 1);
+  const result = [points[0]];
+  let walked = 0;  // points[i - 1] までの長さ
+  for (let i = 1; i < points.length; i++) {
+    const part = distance(points[i - 1], points[i]);
+    while (part > 0 && result.length < STROKE_POINTS - 1 && step * result.length <= walked + part) {
+      const t = (step * result.length - walked) / part;
+      result.push([points[i - 1][0] + (points[i][0] - points[i - 1][0]) * t, points[i - 1][1] + (points[i][1] - points[i - 1][1]) * t]);
+    }
+    walked += part;
+  }
+  while (result.length < STROKE_POINTS) result.push(points[points.length - 1]);
+  return result;
+}
+
+// 見本の線を、画ごとに32個の点にしたもの(同じ字の間は、計算し直さない)
+let modelCache = { k: "", strokes: [] };
+function modelStrokes(k) {
+  if (modelCache.k !== k) {
+    modelCache = { k: k, strokes: STROKES[k].map(function (d) {
+      const path = makePath(d, "");
+      const total = path.getTotalLength();
+      return Array.from({ length: STROKE_POINTS }, function (_, i) {
+        const p = path.getPointAtLength(total * i / (STROKE_POINTS - 1));
+        return [p.x, p.y];
+      });
+    }) };
+  }
+  return modelCache.strokes;
+}
+
+// 見本に大きな角があるか(線を2つに分けて、前と後の長さと、向きの変わり方を見る)
+function hasCorner(points) {
+  const first = points[0], last = points[points.length - 1];
+  return points.some(function (p) {
+    if (Math.min(distance(first, p), distance(p, last)) * 100 / FRAME_SIZE < JUDGE.cornerSide) return false;
+    return angleBetween(first, p, p, last) >= JUDGE.cornerAngle;
+  });
+}
+
+// a→b の向きと c→d の向きのちがい(0〜180度)
+function angleBetween(a, b, c, d) {
+  const turn = Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(d[1] - c[1], d[0] - c[0])) * 180 / Math.PI;
+  return Math.min(turn, 360 - turn);
+}
+
+// 曲がりのふくらみ: 始まりと終わりを結ぶまっすぐな線から、いちばん離れた所までの長さ。[左側, 右側]
+function bulges(points) {
+  const a = points[0], b = points[points.length - 1];
+  const length = distance(a, b) || 1;
+  const sides = points.map(function (p) { return ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / length; });
+  return [Math.max(...sides), -Math.min(...sides)];
+}
+
+// 2つの線(どちらも32個の点)のちがいを測る
+function measureStroke(line, model) {
+  const percent = 100 / FRAME_SIZE;
+  const center = function (points) { return [average(points.map(function (p) { return p[0]; })), average(points.map(function (p) { return p[1]; }))]; };
+  const a = center(line), b = center(model);
+  const last = STROKE_POINTS - 1;
+
+  // 進む向き: 手ぶれに強いように、4つ先の点へ向かう向きでくらべる
+  const turns = [];
+  for (let i = 0; i + 4 <= last; i++) turns.push(angleBetween(line[i], line[i + 4], model[i], model[i + 4]));
+
+  // 長さ: 細かいふるえで長くならないように、4つおきの点で測る
+  const roughLength = function (points) { return lineLength(points.filter(function (p, i) { return i % 4 === 0 || i === last; })); };
+
+  // 折れ曲がる画: 見本が大きくふくらんでいる側に、書いた線もふくらんでいるか
+  const bulge = bulges(model);
+  const side = bulge[0] >= bulge[1] ? 0 : 1;
+  return {
+    start: distance(line[0], model[0]) * percent,
+    end: distance(line[last], model[last]) * percent,
+    direction: average(turns),
+    shape: average(line.map(function (p, i) { return distance([p[0] - a[0], p[1] - a[1]], [model[i][0] - b[0], model[i][1] - b[1]]); })) * percent,
+    length: roughLength(line) / roughLength(model),
+    apart: average(line.map(function (p, i) { return distance(p, model[i]); })) * percent,  // 中心を重ねないときの、点どうしのずれ
+    corner: hasCorner(model) ? bulges(line)[side] / bulge[side] : 1,
+    short: lineLength(model) * percent < JUDGE.short,
+  };
+}
+
+// 始まり・終わり・向き・形(折れ曲がりと長さも)の、全部を満たすか
+function fitsStroke(m) {
+  return m.start <= JUDGE.start && m.end <= JUDGE.end && m.shape <= JUDGE.shape && m.corner >= JUDGE.cornerMin &&
+    m.direction <= (m.short ? JUDGE.shortDirection : JUDGE.direction) &&
+    m.length >= (m.short ? JUDGE.shortLengthMin : JUDGE.lengthMin) &&
+    m.length <= (m.short ? JUDGE.shortLengthMax : JUDGE.lengthMax);
+}
+
+// 書いた線(点の列)が、字 k の index 番目(0から)の画と合っているか
+function judgeStroke(points, k, index) {
+  const line = evenPoints(points);
+  const models = modelStrokes(k);
+  const own = measureStroke(line, models[index]);
+  if (!fitsStroke(own)) return false;
+  return !models.slice(index + 1).some(function (model) {
+    const other = measureStroke(line, model);
+    return fitsStroke(other) && own.apart - other.apart >= JUDGE.otherCloser && other.apart < own.apart * JUDGE.otherRatio;
+  });
+}
+
+
 // ---------- 書く: 指でなぞる ----------
+// 1画書いて指を離すたびに、順番の画と合っているかを判定する(judgeStroke)。合っていれば次の画へ、違えば線を消してもう一度
 let strokeCount = 0;       // 書いた画の数
+let missCount = 0;         // いまの画を間違えた回数(次の画に進んだら0に戻す)
 let hideGuide = loadHideGuide();  // 「見本を隠す」(書くときだけ。次に開いたときも覚えておく)
 let peeking = false;       // 「見本を隠す」の間に、「見本を見る」で見本を出しているか
-let drawing = null;        // いま書いている線
+let drawing = null;        // いま書いている線 { id: 指の番号, points: 点の列, d, path }
 
 function loadHideGuide() {
   try { return localStorage.getItem("hideGuide") === "1"; } catch (e) { return false; }
@@ -8540,7 +8697,6 @@ function setHideGuide(on) {
 }
 
 // 見本の表示を更新する。書くときは「次に書く画」だけ色を変える
-// (合っているかの判定はしない。画数より多く書いたら、色の変わる画がなくなるだけ)
 // 「見る」のときは、いつも見本を出す(「見本を隠す」は書くときだけ)
 function updateModel() {
   const show = mode !== "write" || !hideGuide || peeking;
@@ -8558,45 +8714,93 @@ function updateModel() {
   }
 }
 
-// 指の位置(画面の座標)を、枠の中の座標(0〜109)に変える
+// 指の位置(画面の座標)を、枠の中の座標(0〜109)の [x, y] に変える
 function toFramePoint(e) {
   const matrix = $("frame").getScreenCTM().inverse();
   const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix);
-  return point.x.toFixed(1) + " " + point.y.toFixed(1);
+  return [Number(point.x.toFixed(1)), Number(point.y.toFixed(1))];
 }
 
 function onPointerDown(e) {
   if (mode !== "write") return;
   e.preventDefault();
+  if (drawing) return;                                      // 2本目の指は無視する
+  if (strokeCount >= STROKES[current.k].length) return;     // 書き終わったあとは、もう書かない(「消す」で最初から)
   $("frame").setPointerCapture(e.pointerId);
   const p = toFramePoint(e);
-  drawing = { d: "M" + p + " L" + p };
+  drawing = { id: e.pointerId, points: [p], d: "M" + p.join(" ") + " L" + p.join(" ") };
   drawing.path = makePath(drawing.d, "ink-stroke");
   $("ink").appendChild(drawing.path);
 }
 
 function onPointerMove(e) {
-  if (!drawing) return;
-  drawing.d += " " + toFramePoint(e);
+  if (!drawing || e.pointerId !== drawing.id) return;
+  const p = toFramePoint(e);
+  drawing.points.push(p);
+  drawing.d += " " + p.join(" ");
   drawing.path.setAttribute("d", drawing.d);
 }
 
-function onPointerUp() {
-  if (!drawing) return;
+// 指を離したら、判定する
+function onPointerUp(e) {
+  if (!drawing || e.pointerId !== drawing.id) return;
+  const points = drawing.points, path = drawing.path;
   drawing = null;
-  strokeCount++;   // 指を離したら1画
+
+  // 軽く触れただけの線は、なかったことにする(間違いに数えない)
+  const reach = Math.max(...points.map(function (p) { return distance(points[0], p); }));
+  if (reach * 100 / FRAME_SIZE < JUDGE.tap) {
+    path.remove();
+    return;
+  }
+
+  if (judgeStroke(points, current.k, strokeCount)) {
+    nextStroke();
+    return;
+  }
+  path.classList.add("wrong");  // すっと薄くなって消える
+  setTimeout(function () { path.remove(); }, 400);
+  missCount++;
+  if (missCount === JUDGE.hintMisses) showHint();
+  if (missCount >= JUDGE.giveMisses) {  // 先へ進めなくならないように、見本の線を代わりに入れる
+    $("ink").appendChild(makePath(STROKES[current.k][strokeCount], "ink-stroke given"));
+    nextStroke();
+  }
+}
+
+// 電話が来たなどで、途中でタッチが中断されたら、線を消すだけ(間違いに数えない)
+function onPointerCancel(e) {
+  if (!drawing || e.pointerId !== drawing.id) return;
+  drawing.path.remove();
+  drawing = null;
+}
+
+// 次の画へ進む。最後の画なら、書き終わり
+function nextStroke() {
+  strokeCount++;
+  missCount = 0;
+  $("hint").innerHTML = "";
   updateModel();
-  if (strokeCount === STROKES[current.k].length) {  // 画数ぶん書き終わった
+  if (strokeCount === STROKES[current.k].length) {
     markDay();
     showRelated();
   }
+}
+
+// いまの画の見本を、書く向きに沿って光らせる(「見本を隠す」のときも出す)
+function showHint() {
+  const path = makePath(STROKES[current.k][strokeCount], "hint-stroke");
+  path.setAttribute("pathLength", "1");
+  $("hint").replaceChildren(path);
 }
 
 // 「消す」: 書いた線を消して1画目に戻る(別の字に移るときも、ここを通る)
 function clearInk() {
   drawing = null;
   strokeCount = 0;
+  missCount = 0;
   $("ink").innerHTML = "";
+  $("hint").innerHTML = "";
   $("related").classList.add("hidden");
 }
 
@@ -9137,7 +9341,7 @@ function start() {
   frame.addEventListener("pointerdown", onPointerDown);
   frame.addEventListener("pointermove", onPointerMove);
   frame.addEventListener("pointerup", onPointerUp);
-  frame.addEventListener("pointercancel", onPointerUp);
+  frame.addEventListener("pointercancel", onPointerCancel);
   // 書くときは、枠の中で指を動かしても、ページがスクロールしたり引っぱられたりしないように
   // (iPhone の Safari は、SVG の touch-action: none だけでは止まらないことがある)。「見る」のときは今までどおり
   frame.addEventListener("touchmove", function (e) {
