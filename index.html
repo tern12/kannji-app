@@ -86,10 +86,11 @@
 
   /* ===== 画面1: 一覧 ===== */
 
-  /* 検索欄の上の1行: 左に「今日の1字」、右に「クイズ」(どちらも枠だけ) */
+  /* 検索欄の上の1行: 左に「今日の1字」、その横に「3日連続」、右に「クイズ」(ボタンはどちらも枠だけ) */
   .today-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   #today-btn { display: flex; align-items: center; gap: 8px; flex: none; padding: 0 12px; white-space: nowrap; }
   #today-kanji { font-size: 22px; line-height: 1.2; }
+  #streak { min-width: 0; font-size: 12px; line-height: 1.3; color: #777; }  /* 幅が足りないときは、2行に折り返す */
   #quiz-btn { flex: none; margin-left: auto; font-size: 14px; }
 
   /* 検索欄。「×」は欄の中の右端に重ねる */
@@ -317,9 +318,10 @@
   </div>
   <p class="error hidden" id="login-error"></p>
 
-  <!-- 検索欄の上の1行: 左に「今日の1字」(押すとその字の画面へ)、右に「クイズ」 -->
+  <!-- 検索欄の上の1行: 左に「今日の1字」(押すとその字の画面へ)、その横に「3日連続」(2日以上続いたときだけ)、右に「クイズ」 -->
   <div class="today-bar">
     <button type="button" class="small hidden" id="today-btn"><span id="today-label"></span><span id="today-kanji"></span></button>
+    <span class="hidden" id="streak"></span>
     <button type="button" class="small" id="quiz-btn"></button>
   </div>
 
@@ -7432,7 +7434,7 @@ const UI = {
     meaning: "意味", reading: "読み",
     on: "音読み", kun: "訓読み", ex: "例文",
     none: "—", noEx: "例文はこれから入れます", listen: "読み上げる",
-    today: "今日の1字",
+    today: "今日の1字", streak: "{n}日連続",
     quiz: "クイズ", quizAskChoice: "この漢字の読みは?", quizAskKanji: "この読みの漢字は?",
     quizRight: "正解です", quizWrong: "正解はこれです", quizResult: "結果を見る",
     quizScore: "{total}問中 {n}問 正解", quizMissed: "間違えた字",
@@ -7472,7 +7474,7 @@ const UI = {
     meaning: "Meaning", reading: "Reading",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Example sentences",
     none: "—", noEx: "Examples coming soon.", listen: "Listen",
-    today: "Kanji of the day",
+    today: "Kanji of the day", streak: "{n}-day streak",
     quiz: "Quiz", quizAskChoice: "What does this kanji mean?", quizAskKanji: "Which kanji has this reading?",
     quizRight: "Correct!", quizWrong: "The answer is:", quizResult: "See results",
     quizScore: "{n} out of {total} correct", quizMissed: "Kanji you missed",
@@ -7512,7 +7514,7 @@ const UI = {
     meaning: "Significado", reading: "Lectura",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Oraciones de ejemplo",
     none: "—", noEx: "Pronto habrá ejemplos.", listen: "Escuchar",
-    today: "Kanji del día",
+    today: "Kanji del día", streak: "{n} días seguidos",
     quiz: "Quiz", quizAskChoice: "¿Qué significa este kanji?", quizAskKanji: "¿Qué kanji se lee así?",
     quizRight: "¡Correcto!", quizWrong: "La respuesta es:", quizResult: "Ver resultado",
     quizScore: "Aciertos: {n} de {total}", quizMissed: "Kanji que fallaste",
@@ -7775,6 +7777,36 @@ function renderToday() {
   $("today-btn").classList.toggle("hidden", !item);
   $("today-label").textContent = UI[lang].today;
   $("today-kanji").textContent = item ? item.k : "";
+  renderStreak();
+}
+
+
+// ---------- 連続記録 ----------
+// 1字を最後まで書くか、クイズを1回終えた日が「やった日」。最後にやった日と、そこまで何日続いたかを、
+// フォルダと同じく localStorage に保存する
+let streak = loadStreak();  // { day: "2026-01-31", count: 3 }。まだなければ null
+
+function loadStreak() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("streak"));
+    if (saved && typeof saved.day === "string" && Number.isInteger(saved.count) && saved.count > 0) return saved;
+  } catch (e) { /* 読めないときは、はじめから数える */ }
+  return null;
+}
+
+// 今日を「やった日」にする。昨日もやっていれば1日のばし、あいていれば1日目から。
+// (時差のある国へ行くと、最後の日が端末の「明日」になることがある。そのときは、もう数えてあるので何もしない)
+function markDay() {
+  if (streak && (streak.day === dayKey(0) || streak.day === dayKey(1))) return;
+  streak = { day: dayKey(0), count: streak && streak.day === dayKey(-1) ? streak.count + 1 : 1 };
+  try { localStorage.setItem("streak", JSON.stringify(streak)); } catch (e) { /* 覚えられなくても、今の画面には出す */ }
+}
+
+// 2日以上続いているときだけ出す。昨日までやっていて、今日はまだのときは、途切れていないので出したまま
+function renderStreak() {
+  const alive = streak && streak.count >= 2 && [dayKey(-1), dayKey(0), dayKey(1)].includes(streak.day);
+  $("streak").textContent = alive ? fill(UI[lang].streak, { n: streak.count }) : "";
+  $("streak").classList.toggle("hidden", !alive);
 }
 
 
@@ -8554,7 +8586,10 @@ function onPointerUp() {
   drawing = null;
   strokeCount++;   // 指を離したら1画
   updateModel();
-  if (strokeCount === STROKES[current.k].length) showRelated();  // 画数ぶん書き終わった
+  if (strokeCount === STROKES[current.k].length) {  // 画数ぶん書き終わった
+    markDay();
+    showRelated();
+  }
 }
 
 // 「消す」: 書いた線を消して1画目に戻る(別の字に移るときも、ここを通る)
@@ -8901,6 +8936,7 @@ function nextQuiz() {
   quiz.at++;
   quiz.answered = false;
   quiz.done = quiz.at >= quiz.questions.length;
+  if (quiz.done) markDay();  // クイズを1回終えた
   renderQuiz();
 }
 
