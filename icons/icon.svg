@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- ホーム画面のアイコンの元: 「字」をなぞっている途中(最初の2画だけ濃い)。
+       線は自分で描いたもの(フォントや KanjiVG のデータは使っていない)。直したら tools/make_icons.py で PNG を作り直す -->
+  <rect width="100" height="100" fill="#fafafa"/>
+  <g fill="none" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- これから書く画(薄い): 3画目、4画目、5画目、6画目。3画目の始まりは、2画目の下にかくれる -->
+    <path stroke="#b4b4b4" d="M27 33.5 L77.5 33.5 C77.5 37 76.5 39.8 74.8 42"/>
+    <path stroke="#b4b4b4" d="M37 48.2 L63 48.2 C60.7 52.2 57 55.4 52.3 58"/>
+    <path stroke="#b4b4b4" d="M52.3 58 C52.6 64 52.6 69 52.3 73.6 C51.8 79.8 47.2 79.8 41.2 77.4"/>
+    <path stroke="#b4b4b4" d="M22 63.3 L79 63.3"/>
+    <!-- もう書いた画(濃い): 1画目、2画目 -->
+    <path stroke="#333333" d="M50.7 20.5 L50.7 29.3"/>
+    <path stroke="#333333" d="M24 33.5 C24 38.4 23.3 42 22 45.4"/>
+  </g>
+</svg>
