@@ -30,6 +30,8 @@
   (tools/add_example_words.py)。KANJIDIC と同じく EDRDG の所有物で、同じライセンス(CC BY-SA 4.0)です。
     https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html
   1字ずつ見て選んだ言葉(「昭」の「昭和」。tools/pick_example_words.py)も、同じ JMdict からです。スペイン語の訳は AI が付けました。
+  見直しで変えた言葉と訳、字の意味(tools/word_fixes.json。tools/apply_word_fixes.py で入れた)も、JMdict にある言葉です。
+  日本語・英語・スペイン語は AI が見直しました(一覧は tools/reports/word_review.md)。
   例の言葉の読みを1字ずつに分けるのに、JmdictFurigana(Doublevil、JMdict と同じ CC BY-SA)を使っています。
     https://github.com/Doublevil/JmdictFurigana
   例文(ex)と、その英語・スペイン語の訳は、AI で作りました(tools/check_example_sentences.py で確かめています)。
@@ -1132,7 +1134,7 @@ const KANJI = [
   // ---------- 小学1年生(KANJIDIC2 から。日本語の意味はまだ。例の言葉は JMdict から自動で入れた。例文は AI が書いた) ----------
   {
     k: "一", grade: 1, jlpt: 5, yomi: "ひとつ・イチ",
-    mean: { ja: "", en: "one; one radical (no.1)", es: "uno; 1" },
+    mean: { ja: "", en: "one", es: "uno; 1" },
     on: [
       { yomi: "イチ", words: [
         { w: "{一時|いちじ}", en: "one o'clock", es: "una en punto; una hora", audio: "6642d", auto: true },
@@ -1239,7 +1241,7 @@ const KANJI = [
     on: [
       { yomi: "カ", words: [] },
       { yomi: "ゲ", words: [
-        { w: "{上下|じょうげ}", en: "top and bottom; high and low", es: "Vertical; fluctuación", auto: true },
+        { w: "{上下|じょうげ}", en: "top and bottom; high and low", es: "arriba y abajo" },
       ] },
     ],
     kun: [
@@ -1282,7 +1284,7 @@ const KANJI = [
     mean: { ja: "", en: "flower", es: "flor" },
     on: [
       { yomi: "カ", words: [
-        { w: "{開花|かいか}", en: "flowering; blooming", es: "eclosión; antesis", auto: true },
+        { w: "{開花|かいか}", en: "flowering; blooming", es: "floración" },
       ] },
     ],
     kun: [
@@ -1350,7 +1352,7 @@ const KANJI = [
     ],
     kun: [
       { yomi: "たま", forms: "玉", words: [
-        { w: "お{年玉|としだま}", en: "New Year's gift", es: "regalo de Año Nuevo", auto: true },
+        { w: "お{年玉|としだま}", en: "New Year's money (given to children)", es: "dinero de Año Nuevo (para los niños)" },
         { w: "{目玉|めだま}", en: "eyeball", es: "", audio: "7389g", auto: true },
       ] },
     ],
@@ -1363,7 +1365,7 @@ const KANJI = [
     mean: { ja: "", en: "gold", es: "oro; dinero; metal" },
     on: [
       { yomi: "キン", words: [
-        { w: "{大金|たいきん}", en: "large amount of money; great cost", es: "dineral; pastón", auto: true },
+        { w: "{大金|たいきん}", en: "large amount of money", es: "mucho dinero; dineral" },
       ] },
       { yomi: "コン", words: [] },
     ],
@@ -1438,7 +1440,7 @@ const KANJI = [
     mean: { ja: "", en: "dog", es: "perro" },
     on: [
       { yomi: "ケン", words: [
-        { w: "{愛犬|あいけん}", en: "pet dog; beloved dog", es: "perro favorito", auto: true },
+        { w: "{愛犬|あいけん}", en: "pet dog; beloved dog", es: "perro de la familia; perro querido" },
       ] },
     ],
     kun: [
@@ -1455,7 +1457,7 @@ const KANJI = [
     mean: { ja: "", en: "see; hopes; chances", es: "vista; ver; esperanza" },
     on: [
       { yomi: "ケン", words: [
-        { w: "{見学|けんがく}", en: "inspection; study by observation", es: "inspección; estudio por observación", auto: true },
+        { w: "{見学|けんがく}", en: "visit (to a factory, school, etc.); tour", es: "visita (a una fábrica, escuela, etc.)" },
       ] },
     ],
     kun: [
@@ -1650,7 +1652,7 @@ const KANJI = [
     mean: { ja: "", en: "seven", es: "siete; 7" },
     on: [
       { yomi: "シチ", words: [
-        { w: "{七月|しちがつ}", en: "July", es: "Julio", auto: true },
+        { w: "{七月|しちがつ}", en: "July", es: "julio" },
       ] },
     ],
     kun: [
@@ -1703,7 +1705,7 @@ const KANJI = [
     mean: { ja: "", en: "ten", es: "diez; 10" },
     on: [
       { yomi: "ジュウ", words: [
-        { w: "{何十|なんじゅう}", en: "(several) tens; dozens", es: "cientos", auto: true },
+        { w: "{何十|なんじゅう}", en: "(several) tens; dozens", es: "decenas" },
       ] },
       { yomi: "ジッ", words: [] },
     ],
@@ -1759,7 +1761,7 @@ const KANJI = [
     mean: { ja: "", en: "above; up", es: "arriba; encima; parte superior" },
     on: [
       { yomi: "ジョウ", words: [
-        { w: "{上下|じょうげ}", en: "top and bottom; high and low", es: "Vertical; fluctuación", auto: true },
+        { w: "{上下|じょうげ}", en: "top and bottom; high and low", es: "arriba y abajo" },
       ] },
       { yomi: "ショウ", words: [] },
     ],
@@ -1902,7 +1904,7 @@ const KANJI = [
     mean: { ja: "", en: "stone", es: "piedra" },
     on: [
       { yomi: "セキ", words: [
-        { w: "{化石|かせき}", en: "fossil", es: "fósiles", auto: true },
+        { w: "{化石|かせき}", en: "fossil", es: "fósil" },
       ] },
       { yomi: "シャク", words: [] },
       { yomi: "コク", words: [] },
@@ -1972,7 +1974,7 @@ const KANJI = [
   },
   {
     k: "川", grade: 1, jlpt: 5, yomi: "かわ・セン",
-    mean: { ja: "", en: "stream; river; river or three-stroke river radical (no. 47)", es: "arroyo; río" },
+    mean: { ja: "", en: "river; stream", es: "río; arroyo" },
     on: [
       { yomi: "セン", words: [
         { w: "{河川|かせん}", en: "rivers", es: "ríos y afluentes", audio: "5ddda", auto: true },
@@ -1992,7 +1994,7 @@ const KANJI = [
     mean: { ja: "", en: "early; fast", es: "temprano; rápido; pronto" },
     on: [
       { yomi: "ソウ", words: [
-        { w: "{早春|そうしゅん}", en: "early spring", es: "al inicio de la primavera", auto: true },
+        { w: "{早朝|そうちょう}", en: "early morning", es: "primera hora de la mañana" },
       ] },
       { yomi: "サッ", words: [] },
     ],
@@ -2004,7 +2006,7 @@ const KANJI = [
       { yomi: "はや[める]", forms: "早[める]" },
     ],
     ex: [
-      { ja: "{早春|そうしゅん}の{山|やま}は、まだ{寒|さむ}いです。", en: "The mountains are still cold in early spring.", es: "Al principio de la primavera todavía hace frío en la montaña." },
+      { ja: "{早朝|そうちょう}の{電車|でんしゃ}は、すいています。", en: "Early morning trains aren't crowded.", es: "A primera hora de la mañana, los trenes van casi vacíos." },
     ],
   },
   {
@@ -2029,7 +2031,7 @@ const KANJI = [
     mean: { ja: "", en: "leg; foot; be sufficient", es: "pierna; pie; ser suficiente" },
     on: [
       { yomi: "ソク", words: [
-        { w: "{発足|ほっそく}", en: "starting; inauguration", es: "apertura; inauguración", auto: true },
+        { w: "{遠足|えんそく}", en: "school trip; field trip", es: "excursión", audio: "9060b" },
       ] },
     ],
     kun: [
@@ -2041,12 +2043,12 @@ const KANJI = [
       { yomi: "た[す]", forms: "足[す]" },
     ],
     ex: [
-      { ja: "{新|あたら}しいサッカーチームが{発足|ほっそく}しました。", en: "A new soccer team was started.", es: "Se formó un nuevo equipo de fútbol." },
+      { ja: "あしたの{遠足|えんそく}が、{楽|たの}しみです。", en: "I'm looking forward to tomorrow's school trip.", es: "Tengo muchas ganas de ir a la excursión de mañana." },
     ],
   },
   {
     k: "村", grade: 1, jlpt: 2, yomi: "むら・ソン",
-    mean: { ja: "", en: "village; town", es: "ciudad; pueblo" },
+    mean: { ja: "", en: "village", es: "pueblo; aldea" },
     on: [
       { yomi: "ソン", words: [
         { w: "{農村|のうそん}", en: "agricultural community; farm village", es: "aldea agrícola", audio: "6751a", auto: true },
@@ -2102,7 +2104,7 @@ const KANJI = [
     mean: { ja: "", en: "bamboo", es: "bambú" },
     on: [
       { yomi: "チク", words: [
-        { w: "{爆竹|ばくちく}", en: "firecracker", es: "petardo", auto: true },
+        { w: "{竹林|ちくりん}", en: "bamboo grove", es: "bosque de bambú" },
       ] },
     ],
     kun: [
@@ -2111,7 +2113,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{爆竹|ばくちく}の{大|おお}きな{音|おと}におどろきました。", en: "I was startled by the loud noise of the firecrackers.", es: "Me asustó el ruido de los petardos." },
+      { ja: "{京都|きょうと}で、{竹林|ちくりん}を{歩|ある}きました。", en: "I walked through a bamboo grove in Kyoto.", es: "Paseé por un bosque de bambú en Kioto." },
     ],
   },
   {
@@ -2200,10 +2202,10 @@ const KANJI = [
   },
   {
     k: "土", grade: 1, jlpt: 5, yomi: "つち・ド",
-    mean: { ja: "", en: "soil; earth; ground", es: "suelo; tierra; Turquía" },
+    mean: { ja: "", en: "soil; earth; ground", es: "suelo; tierra" },
     on: [
       { yomi: "ド", words: [
-        { w: "{国土|こくど}", en: "country; territory", es: "territorio nacional", auto: true },
+        { w: "{土曜日|どようび}", en: "Saturday", es: "sábado" },
       ] },
       { yomi: "ト", words: [] },
     ],
@@ -2213,12 +2215,12 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "この{国|くに}は、{国土|こくど}の{半分|はんぶん}が{森|もり}です。", en: "Half of this country's land is forest.", es: "La mitad del territorio de este país es bosque." },
+      { ja: "{土曜日|どようび}は、{家|いえ}でゆっくりします。", en: "I relax at home on Saturdays.", es: "Los sábados descanso en casa." },
     ],
   },
   {
     k: "二", grade: 1, jlpt: 5, yomi: "ふた・ニ",
-    mean: { ja: "", en: "two; two radical (no. 7)", es: "dos; 2" },
+    mean: { ja: "", en: "two", es: "dos; 2" },
     on: [
       { yomi: "ニ", words: [
         { w: "{二十|にじゅう}", en: "twenty; 20", es: "veinte", auto: true },
@@ -2274,7 +2276,7 @@ const KANJI = [
     mean: { ja: "", en: "white", es: "blanco" },
     on: [
       { yomi: "ハク", words: [
-        { w: "{明白|めいはく}", en: "obvious; clear", es: "obvio; evidente", auto: true },
+        { w: "{白菜|はくさい}", en: "Chinese cabbage; napa cabbage", es: "col china" },
       ] },
       { yomi: "ビャク", words: [] },
     ],
@@ -2285,12 +2287,12 @@ const KANJI = [
       { yomi: "しろ[い]", forms: "白[い]" },
     ],
     ex: [
-      { ja: "この{問題|もんだい}の{答|こた}えは{明白|めいはく}です。", en: "The answer to this question is obvious.", es: "La respuesta a esta pregunta es obvia." },
+      { ja: "スーパーで、{白菜|はくさい}を{買|か}いました。", en: "I bought a Chinese cabbage at the supermarket.", es: "Compré una col china en el supermercado." },
     ],
   },
   {
     k: "八", grade: 1, jlpt: 5, yomi: "や・ハチ",
-    mean: { ja: "", en: "eight; eight radical (no. 12)", es: "ocho; 8" },
+    mean: { ja: "", en: "eight", es: "ocho; 8" },
     on: [
       { yomi: "ハチ", words: [
         { w: "{八月|はちがつ}", en: "August", es: "agosto", audio: "516ba", auto: true },
@@ -2377,10 +2379,10 @@ const KANJI = [
     k: "木", grade: 1, jlpt: 5, yomi: "き・ボク",
     mean: { ja: "", en: "tree; wood", es: "árbol; madera" },
     on: [
-      { yomi: "ボク", words: [
-        { w: "{土木|どぼく}", en: "engineering works; civil engineering", es: "obra pública", auto: true },
+      { yomi: "ボク", words: [] },
+      { yomi: "モク", words: [
+        { w: "{木曜日|もくようび}", en: "Thursday", es: "jueves" },
       ] },
-      { yomi: "モク", words: [] },
     ],
     kun: [
       { yomi: "き", forms: "木", words: [
@@ -2388,7 +2390,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{父|ちち}は、{土木|どぼく}の{仕事|しごと}をしています。", en: "My father works in civil engineering.", es: "Mi padre trabaja en ingeniería civil." },
+      { ja: "{木曜日|もくようび}に、{友|とも}だちと{会|あ}います。", en: "I'm meeting a friend on Thursday.", es: "El jueves voy a ver a un amigo." },
     ],
   },
   {
@@ -2396,7 +2398,7 @@ const KANJI = [
     mean: { ja: "", en: "eye; class; look", es: "ojo; mirada; percepción" },
     on: [
       { yomi: "モク", words: [
-        { w: "{注目|ちゅうもく}", en: "notice; attention", es: "prestar atención; poner interés", auto: true },
+        { w: "{注目|ちゅうもく}", en: "notice; attention", es: "atención; interés" },
       ] },
       { yomi: "ボク", words: [] },
     ],
@@ -2505,7 +2507,7 @@ const KANJI = [
     mean: { ja: "", en: "pull; tug; jerk", es: "tirar; remolcar; retroceder" },
     on: [
       { yomi: "イン", words: [
-        { w: "{強引|ごういん}", en: "overbearing; coercive", es: "a la fuerza; por la fuerza", auto: true },
+        { w: "{強引|ごういん}", en: "pushy; forceful", es: "insistente; avasallador" },
       ] },
     ],
     kun: [
@@ -2550,7 +2552,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{山|やま}の{上|うえ}に、{暗雲|あんうん}が{広|ひろ}がっています。", en: "Dark clouds are spreading over the mountain.", es: "Unas nubes oscuras se extienden sobre la montaña." },
+      { ja: "{今日|きょう}は、{雲|くも}が{一|ひと}つもありません。", en: "There isn't a single cloud today.", es: "Hoy no hay ni una nube." },
     ],
   },
   {
@@ -2612,7 +2614,7 @@ const KANJI = [
     mean: { ja: "", en: "summer", es: "verano" },
     on: [
       { yomi: "カ", words: [
-        { w: "{春夏秋冬|しゅんかしゅうとう}", en: "spring, summer, autumn (fall) and winter", es: "primavera-verano-otoño-invierno", auto: true },
+        { w: "{春夏秋冬|しゅんかしゅうとう}", en: "spring, summer, autumn (fall) and winter", es: "primavera, verano, otoño e invierno" },
       ] },
       { yomi: "ゲ", words: [] },
     ],
@@ -2622,7 +2624,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{春夏秋冬|しゅんかしゅうとう}の{中|なか}で、{夏|なつ}が{一番|いちばん}すきです。", en: "Of the four seasons, I like summer best.", es: "De las cuatro estaciones, la que más me gusta es el verano." },
+      { ja: "{夏|なつ}は、{海|うみ}で{泳|およ}ぎます。", en: "In summer, I swim in the sea.", es: "En verano nado en el mar." },
     ],
   },
   {
@@ -2922,7 +2924,7 @@ const KANJI = [
     mean: { ja: "", en: "scribe; account; narrative", es: "crónica; narración; memorizar" },
     on: [
       { yomi: "キ", words: [
-        { w: "{書記|しょき}", en: "clerk; secretary", es: "oficinista; secretario", auto: true },
+        { w: "{日記|にっき}", en: "diary; journal", es: "diario" },
       ] },
     ],
     kun: [
@@ -2931,7 +2933,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{今年|ことし}は、クラブの{書記|しょき}をしています。", en: "I'm the club secretary this year.", es: "Este año soy secretario del club." },
+      { ja: "ねる{前|まえ}に、{日記|にっき}を{書|か}きます。", en: "I write in my diary before bed.", es: "Escribo en mi diario antes de dormir." },
     ],
   },
   {
@@ -2986,7 +2988,7 @@ const KANJI = [
   },
   {
     k: "京", grade: 2, jlpt: 4, yomi: "キョウ",
-    mean: { ja: "", en: "capital; 10**16", es: "capital" },
+    mean: { ja: "", en: "capital", es: "capital" },
     on: [
       { yomi: "キョウ", words: [
         { w: "{上京|じょうきょう}", en: "going (up) to the capital", es: "ir a la capital; ir a Tokio", auto: true },
@@ -3115,7 +3117,7 @@ const KANJI = [
     mean: { ja: "", en: "beginning; former time; origin", es: "comienzo; principio; origen" },
     on: [
       { yomi: "ゲン", words: [
-        { w: "{元気|げんき}", en: "lively; full of spirit", es: "salud; saludable", auto: true },
+        { w: "{元気|げんき}", en: "lively; full of spirit", es: "animado; con buena salud" },
       ] },
       { yomi: "ガン", words: [] },
     ],
@@ -3133,7 +3135,7 @@ const KANJI = [
     mean: { ja: "", en: "meadow; original; primitive", es: "origen; pradera; prado" },
     on: [
       { yomi: "ゲン", words: [
-        { w: "{原子力|げんしりょく}", en: "atomic energy; nuclear power", es: "energía nuclear; energía atómica", auto: true },
+        { w: "{原因|げんいん}", en: "cause", es: "causa" },
       ] },
     ],
     kun: [
@@ -3142,7 +3144,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{大学|だいがく}で、{原子力|げんしりょく}を{勉強|べんきょう}しています。", en: "I'm studying nuclear energy at university.", es: "Estudio energía nuclear en la universidad." },
+      { ja: "{火事|かじ}の{原因|げんいん}は、たばこでした。", en: "The fire was caused by a cigarette.", es: "La causa del incendio fue un cigarrillo." },
     ],
   },
   {
@@ -3183,7 +3185,7 @@ const KANJI = [
   },
   {
     k: "戸", grade: 2, jlpt: 2, yomi: "と・コ",
-    mean: { ja: "", en: "door; counter for houses; door radical (no. 63)", es: "puerta; casa; puerta corrediza" },
+    mean: { ja: "", en: "door; counter for houses", es: "puerta; casa; puerta corrediza" },
     on: [
       { yomi: "コ", words: [
         { w: "{門戸|もんこ}", en: "door", es: "puerta", audio: "6238d", auto: true },
@@ -3195,7 +3197,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "この{大学|だいがく}は、{世界|せかい}に{門戸|もんこ}を{開|ひら}いています。", en: "This university opens its doors to the whole world.", es: "Esta universidad abre sus puertas a todo el mundo." },
+      { ja: "{台風|たいふう}が{来|く}るので、{雨戸|あまど}をしめます。", en: "A typhoon is coming, so I'm closing the storm shutters.", es: "Viene un tifón, así que cierro las contraventanas." },
     ],
   },
   {
@@ -3239,7 +3241,7 @@ const KANJI = [
     mean: { ja: "", en: "word; speech; language", es: "palabra; discurso; lenguaje" },
     on: [
       { yomi: "ゴ", words: [
-        { w: "{国語|こくご}", en: "national language", es: "idioma nacional", auto: true },
+        { w: "{国語|こくご}", en: "Japanese (as a school subject); national language", es: "lengua japonesa (asignatura); idioma nacional" },
       ] },
     ],
     kun: [
@@ -3257,7 +3259,7 @@ const KANJI = [
     mean: { ja: "", en: "mingle; mixing; association", es: "cambio; reemplazo; mezcla" },
     on: [
       { yomi: "コウ", words: [
-        { w: "{交流|こうりゅう}", en: "exchange (e.g. cultural); interchange", es: "intercambiar; hacer intercambio", auto: true },
+        { w: "{交流|こうりゅう}", en: "exchange (e.g. cultural); interchange", es: "intercambio" },
       ] },
     ],
     kun: [
@@ -3296,7 +3298,7 @@ const KANJI = [
   },
   {
     k: "工", grade: 2, jlpt: 4, yomi: "コウ",
-    mean: { ja: "", en: "craft; construction; katakana e radical (no. 48)", es: "construcción; fabricación; obrero" },
+    mean: { ja: "", en: "craft; construction", es: "construcción; fabricación; obrero" },
     on: [
       { yomi: "コウ", words: [
         { w: "{工場|こうじょう}", en: "factory; plant", es: "fábrica", audio: "5de5b", auto: true },
@@ -3315,7 +3317,7 @@ const KANJI = [
     mean: { ja: "", en: "wide; broad; spacious", es: "amplio; ancho; espacioso" },
     on: [
       { yomi: "コウ", words: [
-        { w: "{広大|こうだい}", en: "vast; extensive", es: "enorme; muy grande", auto: true },
+        { w: "{広告|こうこく}", en: "advertisement", es: "anuncio; publicidad" },
       ] },
     ],
     kun: [
@@ -3328,7 +3330,7 @@ const KANJI = [
       { yomi: "ひろ[げる]", forms: "広[げる]" },
     ],
     ex: [
-      { ja: "{北海道|ほっかいどう}で、{広大|こうだい}な{花畑|はなばたけ}を{見|み}ました。", en: "I saw vast flower fields in Hokkaido.", es: "Vi enormes campos de flores en Hokkaido." },
+      { ja: "{駅|えき}に、{大|おお}きい{広告|こうこく}があります。", en: "There's a big advertisement at the station.", es: "En la estación hay un anuncio grande." },
     ],
   },
   {
@@ -3336,7 +3338,7 @@ const KANJI = [
     mean: { ja: "", en: "consider; think over", es: "idea; pensar; investigar" },
     on: [
       { yomi: "コウ", words: [
-        { w: "{思考|しこう}", en: "thought; consideration", es: "pensar; mentalidad", auto: true },
+        { w: "{参考|さんこう}", en: "reference", es: "referencia" },
       ] },
     ],
     kun: [
@@ -3345,7 +3347,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "よくねると、{思考|しこう}がはっきりします。", en: "When I sleep well, I can think clearly.", es: "Cuando duermo bien, pienso con claridad." },
+      { ja: "この{本|ほん}を、{参考|さんこう}にしてください。", en: "Please use this book as a reference.", es: "Use este libro como referencia, por favor." },
     ],
   },
   {
@@ -3353,7 +3355,7 @@ const KANJI = [
     mean: { ja: "", en: "tall; high; expensive", es: "alto; caro; sobresaliente" },
     on: [
       { yomi: "コウ", words: [
-        { w: "{高校|こうこう}", en: "senior high school; high school", es: "instituto; (am) (escuela) preparatoria", auto: true },
+        { w: "{高校|こうこう}", en: "senior high school; high school", es: "instituto; preparatoria" },
       ] },
     ],
     kun: [
@@ -3373,7 +3375,7 @@ const KANJI = [
     mean: { ja: "", en: "fit; suit; join", es: "adecuado; apropiado; correcto" },
     on: [
       { yomi: "ゴウ", words: [
-        { w: "{合意|ごうい}", en: "(coming to an) agreement; consent", es: "acuerdo; consentimiento", auto: true },
+        { w: "{都合|つごう}", en: "convenience; one's schedule", es: "conveniencia; disponibilidad" },
       ] },
       { yomi: "ガッ", words: [] },
       { yomi: "カッ", words: [] },
@@ -3386,7 +3388,7 @@ const KANJI = [
       { yomi: "あ[わせる]", forms: "合[わせる]" },
     ],
     ex: [
-      { ja: "みんなで{話|はな}して、やっと{合意|ごうい}しました。", en: "We all talked and finally reached an agreement.", es: "Hablamos todos y por fin llegamos a un acuerdo." },
+      { ja: "あしたは、{都合|つごう}が{悪|わる}いです。", en: "Tomorrow doesn't work for me.", es: "Mañana no me viene bien." },
     ],
   },
   {
@@ -3461,7 +3463,7 @@ const KANJI = [
     mean: { ja: "", en: "dainty; get thin; taper", es: "estrecho; fino; delgado" },
     on: [
       { yomi: "サイ", words: [
-        { w: "{細工|さいく}", en: "work; workmanship", es: "artesanía; orfebrería", auto: true },
+        { w: "{明細|めいさい}", en: "details; itemized statement", es: "detalle; desglose" },
       ] },
     ],
     kun: [
@@ -3473,7 +3475,7 @@ const KANJI = [
       { yomi: "こま[かい]", forms: "細[かい]" },
     ],
     ex: [
-      { ja: "この{箱|はこ}は、{竹|たけ}の{細工|さいく}がきれいです。", en: "The bamboo work on this box is beautiful.", es: "El trabajo de bambú de esta caja es precioso." },
+      { ja: "カードの{明細|めいさい}を、{見|み}てください。", en: "Please look at the card statement.", es: "Mire el extracto de la tarjeta, por favor." },
     ],
   },
   {
@@ -3546,7 +3548,7 @@ const KANJI = [
     mean: { ja: "", en: "think", es: "pensar; considerar" },
     on: [
       { yomi: "シ", words: [
-        { w: "{思考|しこう}", en: "thought; consideration", es: "pensar; mentalidad", auto: true },
+        { w: "{不思議|ふしぎ}な", en: "mysterious; strange", es: "misterioso; extraño" },
       ] },
     ],
     kun: [
@@ -3555,7 +3557,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{本|ほん}を{読|よ}むと、{思考|しこう}{力|りょく}がつきます。", en: "Reading books builds your thinking skills.", es: "Leer libros desarrolla la capacidad de pensar." },
+      { ja: "ゆうべ、{不思議|ふしぎ}なゆめを{見|み}ました。", en: "I had a strange dream last night.", es: "Anoche tuve un sueño extraño." },
     ],
   },
   {
@@ -3563,7 +3565,7 @@ const KANJI = [
     mean: { ja: "", en: "stop; halt", es: "parar; cesar; dejar de hacer" },
     on: [
       { yomi: "シ", words: [
-        { w: "{中止|ちゅうし}", en: "interruption; discontinuance", es: "descontinuación; anulación", auto: true },
+        { w: "{中止|ちゅうし}", en: "cancellation; stopping", es: "cancelación; suspensión" },
       ] },
     ],
     kun: [
@@ -3682,7 +3684,7 @@ const KANJI = [
     mean: { ja: "", en: "weak; frail", es: "débil; endeble; delicado" },
     on: [
       { yomi: "ジャク", words: [
-        { w: "{病弱|びょうじゃく}", en: "weak (constitution); sickly", es: "constitución débil", auto: true },
+        { w: "{弱点|じゃくてん}", en: "weak point; weakness", es: "punto débil" },
       ] },
     ],
     kun: [
@@ -3694,7 +3696,7 @@ const KANJI = [
       { yomi: "よわ[める]", forms: "弱[める]" },
     ],
     ex: [
-      { ja: "{病弱|びょうじゃく}だった{妹|いもうと}も、{今|いま}は{元気|げんき}です。", en: "My younger sister used to be sickly, but she's healthy now.", es: "Mi hermana menor era enfermiza, pero ahora está sana." },
+      { ja: "わたしの{弱点|じゃくてん}は、{計算|けいさん}です。", en: "My weak point is doing calculations.", es: "Mi punto débil es el cálculo." },
     ],
   },
   {
@@ -3719,7 +3721,7 @@ const KANJI = [
     mean: { ja: "", en: "autumn", es: "otoño" },
     on: [
       { yomi: "シュウ", words: [
-        { w: "{春夏秋冬|しゅんかしゅうとう}", en: "spring, summer, autumn (fall) and winter", es: "primavera-verano-otoño-invierno", auto: true },
+        { w: "{春夏秋冬|しゅんかしゅうとう}", en: "spring, summer, autumn (fall) and winter", es: "primavera, verano, otoño e invierno" },
       ] },
     ],
     kun: [
@@ -3803,7 +3805,7 @@ const KANJI = [
     mean: { ja: "", en: "heart; mind; spirit", es: "corazón; centro" },
     on: [
       { yomi: "シン", words: [
-        { w: "{心理|しんり}", en: "state of mind; mentality", es: "mentalidad", auto: true },
+        { w: "{心配|しんぱい}", en: "worry; concern", es: "preocupación" },
       ] },
     ],
     kun: [
@@ -3812,7 +3814,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{大学|だいがく}で、{子|こ}どもの{心理|しんり}を{学|まな}びました。", en: "I studied child psychology at university.", es: "Estudié psicología infantil en la universidad." },
+      { ja: "{母|はは}の{体|からだ}が、{心配|しんぱい}です。", en: "I'm worried about my mother's health.", es: "Me preocupa la salud de mi madre." },
     ],
   },
   {
@@ -3849,7 +3851,7 @@ const KANJI = [
       { yomi: "した[しむ]", forms: "親[しむ]" },
     ],
     ex: [
-      { ja: "となりの{人|ひと}は、{肉親|にくしん}のように{親切|しんせつ}です。", en: "My neighbor is as kind to me as family.", es: "Mi vecino es tan amable como alguien de mi familia." },
+      { ja: "{親|おや}と、いっしょに{住|す}んでいます。", en: "I live with my parents.", es: "Vivo con mis padres." },
     ],
   },
   {
@@ -3886,7 +3888,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{今日|きょう}は、{多数|たすう}のお{客|きゃく}さんが{来|き}ました。", en: "A large number of customers came today.", es: "Hoy vino una gran cantidad de clientes." },
+      { ja: "{百|ひゃく}まで、{日本語|にほんご}で{数|かぞ}えることができます。", en: "I can count to one hundred in Japanese.", es: "Sé contar hasta cien en japonés." },
     ],
   },
   {
@@ -3994,7 +3996,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{積雪|せきせつ}で、バスがおくれています。", en: "The buses are running late because of the snow.", es: "Los autobuses van con retraso por la nieve." },
+      { ja: "{大雪|おおゆき}で、{電車|でんしゃ}が{止|と}まりました。", en: "The trains stopped because of the heavy snow.", es: "Los trenes se pararon por la fuerte nevada." },
     ],
   },
   {
@@ -4068,7 +4070,7 @@ const KANJI = [
     mean: { ja: "", en: "run", es: "correr; escapar; huir" },
     on: [
       { yomi: "ソウ", words: [
-        { w: "{走行|そうこう}", en: "running (of a car, bus, etc.); traveling", es: "", auto: true },
+        { w: "{走行|そうこう}", en: "running (of a car, bus, etc.); traveling", es: "marcha; circulación (de un vehículo)" },
       ] },
     ],
     kun: [
@@ -4139,7 +4141,7 @@ const KANJI = [
     mean: { ja: "", en: "pedestal; a stand; counter for machines and vehicles", es: "estante; banco; tribuna" },
     on: [
       { yomi: "ダイ", words: [
-        { w: "{土台|どだい}", en: "foundation; base", es: "base", auto: true },
+        { w: "{台所|だいどころ}", en: "kitchen", es: "cocina", audio: "6240j" },
       ] },
       { yomi: "タイ", words: [
         { w: "{台風|たいふう}", en: "typhoon; hurricane", es: "tifón", audio: "53f0h", auto: true },
@@ -4147,7 +4149,7 @@ const KANJI = [
     ],
     kun: [],
     ex: [
-      { ja: "この{家|いえ}の{土台|どだい}は、{石|いし}でできています。", en: "The foundation of this house is made of stone.", es: "Los cimientos de esta casa son de piedra." },
+      { ja: "{父|ちち}は、{台所|だいどころ}でりょうりをしています。", en: "My father is cooking in the kitchen.", es: "Mi padre está cocinando en la cocina." },
     ],
   },
   {
@@ -4172,7 +4174,7 @@ const KANJI = [
     mean: { ja: "", en: "know; wisdom", es: "conocer; saber; entender" },
     on: [
       { yomi: "チ", words: [
-        { w: "{通知|つうち}", en: "notice; notification", es: "noticia; notificación", auto: true },
+        { w: "{通知|つうち}", en: "notice; notification", es: "aviso; notificación" },
       ] },
     ],
     kun: [
@@ -4221,7 +4223,7 @@ const KANJI = [
     mean: { ja: "", en: "daytime; noon", es: "día; mediodía" },
     on: [
       { yomi: "チュウ", words: [
-        { w: "{昼夜|ちゅうや}", en: "day and night", es: "día y noche", auto: true },
+        { w: "{昼食|ちゅうしょく}", en: "lunch", es: "almuerzo" },
       ] },
     ],
     kun: [
@@ -4230,7 +4232,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "この{町|まち}は、{昼夜|ちゅうや}の{気温|きおん}がかなりちがいます。", en: "Day and night temperatures are quite different in this town.", es: "En este pueblo la temperatura cambia mucho entre el día y la noche." },
+      { ja: "{会社|かいしゃ}の{近|ちか}くで、{昼食|ちゅうしょく}を{食|た}べます。", en: "I eat lunch near my office.", es: "Almuerzo cerca de la oficina." },
     ],
   },
   {
@@ -4292,7 +4294,7 @@ const KANJI = [
     mean: { ja: "", en: "traffic; pass through; avenue", es: "atravesar; traspasar; hacer saber" },
     on: [
       { yomi: "ツウ", words: [
-        { w: "{通知|つうち}", en: "notice; notification", es: "noticia; notificación", auto: true },
+        { w: "{通知|つうち}", en: "notice; notification", es: "aviso; notificación" },
       ] },
       { yomi: "ツ", words: [] },
     ],
@@ -4331,13 +4333,13 @@ const KANJI = [
     mean: { ja: "", en: "spot; point; mark", es: "punto; marca" },
     on: [
       { yomi: "テン", words: [
-        { w: "{重点|じゅうてん}", en: "important point; emphasis", es: "orientación; enfoque", auto: true },
+        { w: "{終点|しゅうてん}", en: "last stop; end of the line", es: "última parada; final de la línea" },
         { w: "{点数|てんすう}", en: "marks; points", es: "puntuación; marcador", audio: "70b9d", auto: true },
       ] },
     ],
     kun: [],
     ex: [
-      { ja: "{今日|きょう}は、{会話|かいわ}に{重点|じゅうてん}をおいて{練習|れんしゅう}します。", en: "Today we'll practice with a focus on conversation.", es: "Hoy practicaremos sobre todo la conversación." },
+      { ja: "このバスの{終点|しゅうてん}は、どこですか。", en: "Where is the last stop on this bus?", es: "¿Cuál es la última parada de este autobús?" },
     ],
   },
   {
@@ -4359,7 +4361,7 @@ const KANJI = [
     mean: { ja: "", en: "winter", es: "invierno" },
     on: [
       { yomi: "トウ", words: [
-        { w: "{春夏秋冬|しゅんかしゅうとう}", en: "spring, summer, autumn (fall) and winter", es: "primavera-verano-otoño-invierno", auto: true },
+        { w: "{春夏秋冬|しゅんかしゅうとう}", en: "spring, summer, autumn (fall) and winter", es: "primavera, verano, otoño e invierno" },
       ] },
     ],
     kun: [
@@ -4408,7 +4410,7 @@ const KANJI = [
     mean: { ja: "", en: "hit; right; appropriate", es: "acertar; realizarse; tocar" },
     on: [
       { yomi: "トウ", words: [
-        { w: "{当局|とうきょく}", en: "authorities; relevant authorities", es: "autoridades correspondientes", auto: true },
+        { w: "{当日|とうじつ}", en: "the day itself; the day of (an event)", es: "el mismo día; el día (de un evento)" },
         { w: "{本当|ほんとう}", en: "true; real", es: "verdad; de verdad", audio: "5f53c" },
       ] },
     ],
@@ -4417,7 +4419,7 @@ const KANJI = [
       { yomi: "あ[てる]", forms: "当[てる]" },
     ],
     ex: [
-      { ja: "{水|みず}の{問題|もんだい}を、{当局|とうきょく}が{調|しら}べています。", en: "The authorities are looking into the water problem.", es: "Las autoridades están investigando el problema del agua." },
+      { ja: "チケットは、{当日|とうじつ}でも{買|か}えます。", en: "You can also buy tickets on the day.", es: "Las entradas también se pueden comprar el mismo día." },
     ],
   },
   {
@@ -4425,7 +4427,7 @@ const KANJI = [
     mean: { ja: "", en: "solution; answer", es: "solución; respuesta; contestar" },
     on: [
       { yomi: "トウ", words: [
-        { w: "{問答|もんどう}", en: "questions and answers; dialogue", es: "preguntas y respuestas; diálogo", auto: true },
+        { w: "{回答|かいとう}", en: "reply; answer", es: "respuesta" },
       ] },
     ],
     kun: [
@@ -4435,7 +4437,7 @@ const KANJI = [
       { yomi: "こた[え]", forms: "答[え]" },
     ],
     ex: [
-      { ja: "{先生|せんせい}との{問答|もんどう}は、おもしろかったです。", en: "The questions and answers with the teacher were interesting.", es: "Las preguntas y respuestas con el profesor fueron interesantes." },
+      { ja: "メールで、{回答|かいとう}してください。", en: "Please reply by email.", es: "Responda por correo electrónico, por favor." },
     ],
   },
   {
@@ -4490,7 +4492,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{水道|すいどう}の{水|みず}を、そのまま{飲|の}めますか。", en: "Can you drink the tap water?", es: "¿Se puede beber el agua del grifo?" },
+      { ja: "{水道|すいどう}の{水|みず}は、そのまま{飲|の}めますか。", en: "Can you drink the tap water?", es: "¿Se puede beber el agua del grifo?" },
     ],
   },
   {
@@ -4620,7 +4622,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{父母|ふぼ}に、{旅行|りょこう}をプレゼントしました。", en: "I gave my parents a trip as a present.", es: "Les regalé un viaje a mis padres." },
+      { ja: "{父|ちち}は、{毎朝|まいあさ}コーヒーを{飲|の}みます。", en: "My father drinks coffee every morning.", es: "Mi padre toma café todas las mañanas." },
     ],
   },
   {
@@ -4668,7 +4670,7 @@ const KANJI = [
     mean: { ja: "", en: "hear; ask; listen", es: "preguntar; escuchar; rumor" },
     on: [
       { yomi: "ブン", words: [
-        { w: "{見聞|けんぶん}", en: "information; experience", es: "información; conocimiento", auto: true },
+        { w: "{新聞|しんぶん}", en: "newspaper", es: "periódico", audio: "65b0a" },
       ] },
       { yomi: "モン", words: [] },
     ],
@@ -4679,7 +4681,7 @@ const KANJI = [
       { yomi: "き[こえる]", forms: "聞[こえる]" },
     ],
     ex: [
-      { ja: "{旅行|りょこう}をして、{見聞|けんぶん}を{広|ひろ}めたいです。", en: "I want to travel and see more of the world.", es: "Quiero viajar y conocer más mundo." },
+      { ja: "{毎朝|まいあさ}、{電車|でんしゃ}で{新聞|しんぶん}を{読|よ}みます。", en: "I read the newspaper on the train every morning.", es: "Todas las mañanas leo el periódico en el tren." },
     ],
   },
   {
@@ -4734,7 +4736,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{父母|ふぼ}に、{毎週|まいしゅう}{電話|でんわ}をしています。", en: "I call my father and mother every week.", es: "Llamo a mis padres todas las semanas." },
+      { ja: "{母|はは}は、{花|はな}がとてもすきです。", en: "My mother loves flowers.", es: "A mi madre le encantan las flores." },
     ],
   },
   {
@@ -4900,7 +4902,7 @@ const KANJI = [
     mean: { ja: "", en: "night; evening", es: "noche; tarde" },
     on: [
       { yomi: "ヤ", words: [
-        { w: "{前夜|ぜんや}", en: "last night; the previous night", es: "noche anterior; víspera", auto: true },
+        { w: "{今夜|こんや}", en: "tonight; this evening", es: "esta noche" },
       ] },
     ],
     kun: [
@@ -4910,7 +4912,7 @@ const KANJI = [
       { yomi: "よる", forms: "夜" },
     ],
     ex: [
-      { ja: "{旅行|りょこう}の{前夜|ぜんや}は、なかなかねむれません。", en: "I can hardly sleep the night before a trip.", es: "La noche antes de un viaje me cuesta dormir." },
+      { ja: "{今夜|こんや}は、{外|そと}で{食|た}べましょう。", en: "Let's eat out tonight.", es: "Esta noche cenemos fuera." },
     ],
   },
   {
@@ -5003,13 +5005,13 @@ const KANJI = [
     mean: { ja: "", en: "logic; arrangement; reason", es: "lógica; razón; preparar" },
     on: [
       { yomi: "リ", words: [
-        { w: "{代理|だいり}", en: "representation; agency", es: "representar (estar en nombre de ~)", auto: true },
+        { w: "{理由|りゆう}", en: "reason", es: "razón; motivo", audio: "7531d" },
         { w: "{料理|りょうり}する", en: "to cook", es: "cocinar", audio: "7406a" },
       ] },
     ],
     kun: [],
     ex: [
-      { ja: "{父|ちち}の{代理|だいり}で{来|き}ました。", en: "I'm here on behalf of my father.", es: "Vengo en representación de mi padre." },
+      { ja: "おくれた{理由|りゆう}を、{話|はな}しました。", en: "I explained why I was late.", es: "Expliqué por qué llegué tarde." },
     ],
   },
   {
@@ -5017,16 +5019,16 @@ const KANJI = [
     mean: { ja: "", en: "ri; village; parent's home", es: "ri (unidad de medida); aldea; pueblo" },
     on: [
       { yomi: "リ", words: [
-        { w: "{里|り}", en: "Japanese league; ri", es: "", auto: true },
+        { w: "{里|り}", en: "ri (old unit of distance, about 4 km)", es: "ri (antigua medida, unos 4 km)" },
       ] },
     ],
     kun: [
       { yomi: "さと", forms: "里", words: [
-        { w: "{里帰|さとがえ}り", en: "returning home to one's parents", es: "", auto: true },
+        { w: "{里帰|さとがえ}り", en: "returning home to one's parents", es: "visita a la casa de los padres" },
       ] },
     ],
     ex: [
-      { ja: "{一|いち}{里|り}は、{四|よん}キロぐらいです。", en: "One ri is about four kilometers.", es: "Un ri son unos cuatro kilómetros." },
+      { ja: "{夏休|なつやす}みに、{里帰|さとがえ}りをします。", en: "I'm going back to my parents' home for summer vacation.", es: "En las vacaciones de verano vuelvo a casa de mis padres." },
     ],
   },
   {
@@ -5053,7 +5055,7 @@ const KANJI = [
     mean: { ja: "", en: "bad; vice; rascal", es: "malo; incorrecto; equivocado" },
     on: [
       { yomi: "アク", words: [
-        { w: "{悪用|あくよう}", en: "abuse; misuse", es: "abuso; maltrato", auto: true },
+        { w: "{悪用|あくよう}", en: "abuse; misuse", es: "mal uso; uso indebido" },
       ] },
       { yomi: "オ", words: [] },
     ],
@@ -5097,7 +5099,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "この{絵|え}は、{明暗|めいあん}がとてもきれいです。", en: "The light and shade in this painting are beautiful.", es: "Las luces y sombras de este cuadro son muy bonitas." },
+      { ja: "この{部屋|へや}は、{少|すこ}し{暗|くら}いです。", en: "This room is a little dark.", es: "Esta habitación es un poco oscura." },
     ],
   },
   {
@@ -5149,7 +5151,7 @@ const KANJI = [
     mean: { ja: "", en: "bring up; grow up; raise", es: "educar; criar; ser educado" },
     on: [
       { yomi: "イク", words: [
-        { w: "{教育|きょういく}", en: "education; schooling", es: "entrenamiento; educación", auto: true },
+        { w: "{教育|きょういく}", en: "education; schooling", es: "educación; enseñanza" },
       ] },
     ],
     kun: [
@@ -5243,7 +5245,7 @@ const KANJI = [
     mean: { ja: "", en: "sideways; side; horizontal", es: "lateral; lado; horizontal" },
     on: [
       { yomi: "オウ", words: [
-        { w: "{横転|おうてん}", en: "toppling sideways; turning sideways", es: "volcar", auto: true },
+        { w: "{横断歩道|おうだんほどう}", en: "pedestrian crossing; crosswalk", es: "paso de peatones" },
       ] },
     ],
     kun: [
@@ -5252,7 +5254,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "おもちゃの{車|くるま}が、{横転|おうてん}しました。", en: "The toy car tipped over onto its side.", es: "El coche de juguete volcó." },
+      { ja: "{横断歩道|おうだんほどう}を、わたりましょう。", en: "Let's use the crosswalk.", es: "Crucemos por el paso de peatones." },
     ],
   },
   {
@@ -5297,7 +5299,7 @@ const KANJI = [
     mean: { ja: "", en: "change; take the form of; influence", es: "cambiar; transformarse; modificarse" },
     on: [
       { yomi: "カ", words: [
-        { w: "{強化|きょうか}", en: "strengthening; intensifying", es: "refuerzo; fortalecimiento", auto: true },
+        { w: "{文化|ぶんか}", en: "culture", es: "cultura" },
       ] },
       { yomi: "ケ", words: [] },
     ],
@@ -5308,15 +5310,15 @@ const KANJI = [
       { yomi: "ば[かす]", forms: "化[かす]" },
     ],
     ex: [
-      { ja: "チームを{強化|きょうか}するために、{練習|れんしゅう}します。", en: "We practice to make our team stronger.", es: "Entrenamos para reforzar el equipo." },
+      { ja: "{日本|にほん}の{文化|ぶんか}に、きょうみがあります。", en: "I'm interested in Japanese culture.", es: "Me interesa la cultura japonesa." },
     ],
   },
   {
     k: "荷", grade: 3, jlpt: 2, yomi: "に・カ",
-    mean: { ja: "", en: "baggage; shoulder-pole load; bear (a burden)", es: "bulto; carga; llevar una cargar" },
+    mean: { ja: "", en: "baggage; shoulder-pole load; bear (a burden)", es: "bulto; carga; llevar una carga" },
     on: [
       { yomi: "カ", words: [
-        { w: "{出荷|しゅっか}", en: "shipping; shipment", es: "flete; envío", auto: true },
+        { w: "{出荷|しゅっか}", en: "shipping; shipment", es: "envío; despacho (de mercancías)" },
       ] },
     ],
     kun: [
@@ -5367,7 +5369,7 @@ const KANJI = [
     mean: { ja: "", en: "storey; stair; counter for storeys of a building", es: "piso; nivel; grado" },
     on: [
       { yomi: "カイ", words: [
-        { w: "{二階|にかい}", en: "second floor; upstairs", es: "piso segundo", auto: true },
+        { w: "{二階|にかい}", en: "second floor; upstairs", es: "segundo piso; planta de arriba" },
         { w: "{階級|かいきゅう}", en: "(social) class", es: "clase; rango", audio: "968ec", auto: true },
       ] },
     ],
@@ -5474,7 +5476,7 @@ const KANJI = [
     mean: { ja: "", en: "rouse; wake up; get up", es: "despertar; levantarse; comenzar" },
     on: [
       { yomi: "キ", words: [
-        { w: "{発起人|ほっきにん}", en: "originator; promoter", es: "promotores", auto: true },
+        { w: "{起動|きどう}", en: "starting up (a computer, app, etc.)", es: "arranque; inicio (de un ordenador, etc.)" },
       ] },
     ],
     kun: [
@@ -5486,7 +5488,7 @@ const KANJI = [
       { yomi: "おこ[す]", forms: "起[す]" },
     ],
     ex: [
-      { ja: "この{会|かい}の{発起人|ほっきにん}は、わたしの{父|ちち}です。", en: "My father is the one who started this group.", es: "Mi padre es quien fundó este grupo." },
+      { ja: "パソコンが、{起動|きどう}しません。", en: "My computer won't start.", es: "Mi ordenador no arranca." },
     ],
   },
   {
@@ -5509,7 +5511,7 @@ const KANJI = [
     mean: { ja: "", en: "Shinto shrine; constellations; palace", es: "príncipe; familia imperial; santuario" },
     on: [
       { yomi: "キュウ", words: [
-        { w: "{宮中|きゅうちゅう}", en: "imperial court", es: "corte imperial", auto: true },
+        { w: "{宮殿|きゅうでん}", en: "palace", es: "palacio" },
       ] },
       { yomi: "グウ", words: [
         { w: "{神宮|じんぐう}", en: "high-status Shinto shrine with connection to imperial family", es: "templo shinto", auto: true },
@@ -5520,7 +5522,7 @@ const KANJI = [
       { yomi: "みや", forms: "宮" },
     ],
     ex: [
-      { ja: "{昔|むかし}、{宮中|きゅうちゅう}ではどんな{服|ふく}を{着|き}ていましたか。", en: "What did people wear at the imperial court long ago?", es: "¿Qué ropa se usaba antiguamente en la corte imperial?" },
+      { ja: "{海外|かいがい}で、{古|ふる}い{宮殿|きゅうでん}を{見|み}ました。", en: "I saw an old palace abroad.", es: "Vi un palacio antiguo en el extranjero." },
     ],
   },
   {
@@ -5644,13 +5646,13 @@ const KANJI = [
     mean: { ja: "", en: "bureau; board; office", es: "oficina; departamento" },
     on: [
       { yomi: "キョク", words: [
-        { w: "{当局|とうきょく}", en: "authorities; relevant authorities", es: "autoridades correspondientes", auto: true },
+        { w: "{郵便局|ゆうびんきょく}", en: "post office", es: "oficina de correos" },
         { w: "{薬局|やっきょく}", en: "pharmacy; drugstore", es: "farmacia", audio: "5c40g", auto: true },
       ] },
     ],
     kun: [],
     ex: [
-      { ja: "くわしいことは、{当局|とうきょく}に{聞|き}いてください。", en: "Please ask the authorities for details.", es: "Para más detalles, pregunte a las autoridades." },
+      { ja: "{郵便局|ゆうびんきょく}で、{荷物|にもつ}を{送|おく}りました。", en: "I sent a package from the post office.", es: "Envié un paquete desde la oficina de correos." },
     ],
   },
   {
@@ -5690,13 +5692,13 @@ const KANJI = [
     mean: { ja: "", en: "ward; district", es: "barrio; distrito; sección" },
     on: [
       { yomi: "ク", words: [
-        { w: "{区画|くかく}", en: "division; section", es: "compartimiento; sección", auto: true },
+        { w: "{地区|ちく}", en: "district; area", es: "distrito; zona" },
         { w: "{区役所|くやくしょ}", en: "ward office; council (regional)", es: "alcaldía; ayuntamiento", audio: "533af", auto: true },
       ] },
     ],
     kun: [],
     ex: [
-      { ja: "この{区画|くかく}には、{車|くるま}を{止|と}められません。", en: "You can't park in this section.", es: "No se puede aparcar en esta zona." },
+      { ja: "この{地区|ちく}は、{夜|よる}もにぎやかです。", en: "This district is lively even at night.", es: "Esta zona está animada incluso de noche." },
     ],
   },
   {
@@ -5704,7 +5706,7 @@ const KANJI = [
     mean: { ja: "", en: "suffering; trial; worry", es: "sufrimiento; pena; doloroso" },
     on: [
       { yomi: "ク", words: [
-        { w: "{苦心|くしん}", en: "pains; hard work", es: "sufrimiento; esfuerzo", auto: true },
+        { w: "{苦労|くろう}", en: "hardship; trouble", es: "dificultad; esfuerzo" },
       ] },
     ],
     kun: [
@@ -5717,7 +5719,7 @@ const KANJI = [
       { yomi: "にが[る]", forms: "苦[る]" },
     ],
     ex: [
-      { ja: "{父|ちち}が{苦心|くしん}して{作|つく}ったいすです。", en: "This is a chair my father worked hard to make.", es: "Es una silla que mi padre hizo con mucho esfuerzo." },
+      { ja: "{父|ちち}が{苦労|くろう}して{作|つく}ったいすです。", en: "This is a chair my father worked hard to make.", es: "Es una silla que mi padre hizo con mucho esfuerzo." },
     ],
   },
   {
@@ -5748,7 +5750,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "この{話|はなし}の{君主|くんしゅ}は、{動物|どうぶつ}と{話|はな}せます。", en: "The monarch in this story can talk to animals.", es: "El monarca de este cuento puede hablar con los animales." },
+      { ja: "これは、{君|きみ}のかばんですか。", en: "Is this your bag?", es: "¿Es tuyo este bolso?" },
     ],
   },
   {
@@ -5756,7 +5758,7 @@ const KANJI = [
     mean: { ja: "", en: "person in charge; connection; duty", es: "cargo; deber; concernir" },
     on: [
       { yomi: "ケイ", words: [
-        { w: "{関係|かんけい}", en: "relation; relationship", es: "estar relacionado con; tener que ver con", auto: true },
+        { w: "{関係|かんけい}", en: "relation; relationship", es: "relación" },
       ] },
     ],
     kun: [
@@ -5774,7 +5776,7 @@ const KANJI = [
     mean: { ja: "", en: "decide; fix; agree upon", es: "decidir; fijar; quedar decidido" },
     on: [
       { yomi: "ケツ", words: [
-        { w: "{決定|けってい}", en: "decision; determination", es: "dictaminar; fijar", auto: true },
+        { w: "{決定|けってい}", en: "decision; determination", es: "decisión" },
       ] },
     ],
     kun: [
@@ -5855,7 +5857,7 @@ const KANJI = [
     mean: { ja: "", en: "lake", es: "lago" },
     on: [
       { yomi: "コ", words: [
-        { w: "{湖沼|こしょう}", en: "lake; marsh", es: "lagos y pantanos", auto: true },
+        { w: "{湖畔|こはん}", en: "lakeside; lakeshore", es: "orilla del lago" },
       ] },
     ],
     kun: [
@@ -5864,7 +5866,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "この{県|けん}には、{湖沼|こしょう}が{多|おお}いです。", en: "There are many lakes and marshes in this prefecture.", es: "En esta prefectura hay muchos lagos y pantanos." },
+      { ja: "{湖畔|こはん}のホテルに、とまりました。", en: "I stayed at a hotel by the lake.", es: "Me alojé en un hotel a la orilla de un lago." },
     ],
   },
   {
@@ -5939,7 +5941,7 @@ const KANJI = [
   },
   {
     k: "根", grade: 3, jlpt: 2, yomi: "ね・コン",
-    mean: { ja: "", en: "root; radical; head (pimple)", es: "raíz matemática; perseverancia; raíz" },
+    mean: { ja: "", en: "root", es: "raíz; perseverancia" },
     on: [
       { yomi: "コン", words: [
         { w: "{根気|こんき}", en: "patience; perseverance", es: "perseverancia; tesón", audio: "6839c", auto: true },
@@ -5970,7 +5972,7 @@ const KANJI = [
       { yomi: "まつり", forms: "祭" },
     ],
     ex: [
-      { ja: "{祭日|さいじつ}は、{病院|びょういん}が{休|やす}みです。", en: "The hospital is closed on national holidays.", es: "El hospital cierra los días festivos." },
+      { ja: "{夏|なつ}の{祭|まつ}りで、{花火|はなび}を{見|み}ました。", en: "I saw fireworks at a summer festival.", es: "Vi fuegos artificiales en un festival de verano." },
     ],
   },
   {
@@ -6230,7 +6232,7 @@ const KANJI = [
     mean: { ja: "", en: "someone; person", es: "persona" },
     on: [
       { yomi: "シャ", words: [
-        { w: "{業者|ぎょうしゃ}", en: "trader; dealer", es: "comercios; empresas", auto: true },
+        { w: "{業者|ぎょうしゃ}", en: "contractor; service company", es: "empresa (de servicios); contratista" },
         { w: "{医者|いしゃ}", en: "doctor", es: "médico", audio: "8005a" },
       ] },
     ],
@@ -6264,7 +6266,7 @@ const KANJI = [
     mean: { ja: "", en: "take; fetch; take up", es: "tomar; coger" },
     on: [
       { yomi: "シュ", words: [
-        { w: "{取材|しゅざい}", en: "gathering material", es: "cobertura; reporte", auto: true },
+        { w: "{取材|しゅざい}", en: "news coverage; interviewing (for an article)", es: "reportaje; cobertura (periodística)" },
       ] },
     ],
     kun: [
@@ -6278,7 +6280,7 @@ const KANJI = [
   },
   {
     k: "守", grade: 3, jlpt: 3, yomi: "まもる・シュ",
-    mean: { ja: "", en: "guard; protect; defend", es: "guardar proteger; defender; guardar" },
+    mean: { ja: "", en: "guard; protect; defend", es: "guardar; proteger; defender" },
     on: [
       { yomi: "シュ", words: [
         { w: "{守備|しゅび}", en: "defense", es: "defensa", audio: "5b88a", auto: true },
@@ -6317,7 +6319,7 @@ const KANJI = [
     mean: { ja: "", en: "accept; undergo; answer (phone)", es: "recipiente; acepción; aceptar" },
     on: [
       { yomi: "ジュ", words: [
-        { w: "{受注|じゅちゅう}", en: "accepting an order; receiving an order", es: "recepción de un pedido", auto: true },
+        { w: "{受験|じゅけん}", en: "taking an (entrance) exam", es: "presentarse a un examen (de ingreso)" },
       ] },
     ],
     kun: [
@@ -6327,7 +6329,7 @@ const KANJI = [
       { yomi: "う[かる]", forms: "受[かる]" },
     ],
     ex: [
-      { ja: "きのう、{大|おお}きい{仕事|しごと}を{受注|じゅちゅう}しました。", en: "We got a big order yesterday.", es: "Ayer nos encargaron un trabajo grande." },
+      { ja: "{来年|らいねん}、{大学|だいがく}を{受験|じゅけん}します。", en: "I'm taking a university entrance exam next year.", es: "El año que viene haré el examen de ingreso a la universidad." },
     ],
   },
   {
@@ -6361,7 +6363,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "みんなが{話|はな}して、{収拾|しゅうしゅう}がつきません。", en: "Everyone is talking, and it's out of control.", es: "Todos hablan a la vez y no hay manera de poner orden." },
+      { ja: "ごみを{拾|ひろ}うボランティアをしています。", en: "I volunteer to pick up litter.", es: "Soy voluntario y recojo basura." },
     ],
   },
   {
@@ -6369,7 +6371,7 @@ const KANJI = [
     mean: { ja: "", en: "end; finish", es: "fin; final; terminar" },
     on: [
       { yomi: "シュウ", words: [
-        { w: "{終始|しゅうし}", en: "beginning and end", es: "siempre; de principio a fin", auto: true },
+        { w: "{終電|しゅうでん}", en: "last train (of the day)", es: "último tren (del día)" },
       ] },
     ],
     kun: [
@@ -6380,7 +6382,7 @@ const KANJI = [
       { yomi: "お[える]", forms: "終[える]" },
     ],
     ex: [
-      { ja: "{先生|せんせい}は、{終始|しゅうし}にこにこしていました。", en: "The teacher was smiling the whole time.", es: "El profesor estuvo sonriendo de principio a fin." },
+      { ja: "{終電|しゅうでん}に、{間|ま}に{合|あ}いました。", en: "I made it in time for the last train.", es: "Llegué a tiempo al último tren." },
     ],
   },
   {
@@ -6405,7 +6407,7 @@ const KANJI = [
     mean: { ja: "", en: "gather; meet; congregate", es: "reunir; coleccionar; reunirse" },
     on: [
       { yomi: "シュウ", words: [
-        { w: "{集会|しゅうかい}", en: "meeting; assembly", es: "reunión; asamblea", auto: true },
+        { w: "{集合|しゅうごう}", en: "meeting up; gathering", es: "reunión; encuentro" },
       ] },
     ],
     kun: [
@@ -6416,7 +6418,7 @@ const KANJI = [
       { yomi: "つど[う]", forms: "集[う]" },
     ],
     ex: [
-      { ja: "{月曜日|げつようび}の{朝|あさ}に、{集会|しゅうかい}をします。", en: "We have a meeting on Monday mornings.", es: "Los lunes por la mañana tenemos una reunión." },
+      { ja: "あしたは、{駅前|えきまえ}に{集合|しゅうごう}です。", en: "Tomorrow we're meeting in front of the station.", es: "Mañana nos reunimos frente a la estación." },
     ],
   },
   {
@@ -6490,7 +6492,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{夏|なつ}は、{避暑|ひしょ}に{山|やま}へ{行|い}きます。", en: "In summer, I go to the mountains to escape the heat.", es: "En verano voy a la montaña para escapar del calor." },
+      { ja: "{今年|ことし}の{夏|なつ}は、とても{暑|あつ}いです。", en: "It's very hot this summer.", es: "Este verano hace mucho calor." },
     ],
   },
   {
@@ -6517,7 +6519,7 @@ const KANJI = [
     mean: { ja: "", en: "victory; win; prevail", es: "ganar; sobresalir" },
     on: [
       { yomi: "ショウ", words: [
-        { w: "{決勝|けっしょう}", en: "decision of a contest", es: "final de una competencia", auto: true },
+        { w: "{決勝|けっしょう}", en: "final; finals (of a competition)", es: "final (de una competición)" },
       ] },
     ],
     kun: [
@@ -6575,7 +6577,7 @@ const KANJI = [
       { yomi: "け[す]", forms: "消[す]" },
     ],
     ex: [
-      { ja: "{古|ふる}い{友|とも}だちの{消息|しょうそく}を{聞|き}きました。", en: "I heard news of an old friend.", es: "Tuve noticias de un viejo amigo." },
+      { ja: "{電気|でんき}が、{急|きゅう}に{消|き}えることがあります。", en: "The lights sometimes go out suddenly.", es: "A veces se apaga la luz de repente." },
     ],
   },
   {
@@ -6652,7 +6654,7 @@ const KANJI = [
     mean: { ja: "", en: "have the honor to; sign of the monkey; 3-5PM", es: "decir; tener el honor de" },
     on: [
       { yomi: "シン", words: [
-        { w: "{答申|とうしん}", en: "report; reply", es: "informe; reporte", auto: true },
+        { w: "{申請|しんせい}", en: "application; request", es: "solicitud" },
       ] },
     ],
     kun: [
@@ -6661,7 +6663,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{委員会|いいんかい}が、{市|し}に{答申|とうしん}を{出|だ}しました。", en: "The committee submitted its report to the city.", es: "El comité presentó su informe a la ciudad." },
+      { ja: "ビザを{申請|しんせい}しました。", en: "I applied for a visa.", es: "Solicité un visado." },
     ],
   },
   {
@@ -6721,7 +6723,7 @@ const KANJI = [
     mean: { ja: "", en: "advance; proceed; progress", es: "avanzar; progresar; adelantar" },
     on: [
       { yomi: "シン", words: [
-        { w: "{進出|しんしゅつ}", en: "advance", es: "avance", auto: true },
+        { w: "{進学|しんがく}", en: "going on to a higher school", es: "pasar a un nivel superior de estudios" },
       ] },
     ],
     kun: [
@@ -6731,7 +6733,7 @@ const KANJI = [
       { yomi: "すす[める]", forms: "進[める]" },
     ],
     ex: [
-      { ja: "{日本|にほん}のラーメン{屋|や}が、{海外|かいがい}に{進出|しんしゅつ}しました。", en: "A Japanese ramen shop expanded overseas.", es: "Una tienda japonesa de ramen abrió en el extranjero." },
+      { ja: "むすめは、{大学|だいがく}に{進学|しんがく}しました。", en: "My daughter went on to university.", es: "Mi hija entró en la universidad." },
     ],
   },
   {
@@ -6893,7 +6895,7 @@ const KANJI = [
     mean: { ja: "", en: "other; another; the others", es: "otro; los demás" },
     on: [
       { yomi: "タ", words: [
-        { w: "{他方|たほう}", en: "one (esp. of two); the other", es: "por el otro lado; en comparación", auto: true },
+        { w: "{他人|たにん}", en: "other people; stranger", es: "otra persona; extraño" },
         { w: "その{他|た}", en: "others; and so on", es: "lo demás; otros", audio: "4ed6c" },
       ] },
     ],
@@ -6901,7 +6903,7 @@ const KANJI = [
       { yomi: "ほか", forms: "他" },
     ],
     ex: [
-      { ja: "{一方|いっぽう}は{山|やま}で、{他方|たほう}は{海|うみ}です。", en: "On one side are mountains, and on the other is the sea.", es: "A un lado están las montañas y al otro, el mar." },
+      { ja: "{他人|たにん}の{物|もの}に、さわらないでください。", en: "Please don't touch other people's things.", es: "No toque las cosas de otras personas, por favor." },
     ],
   },
   {
@@ -6909,7 +6911,7 @@ const KANJI = [
     mean: { ja: "", en: "strike; hit; knock", es: "golpear; pegar" },
     on: [
       { yomi: "ダ", words: [
-        { w: "{打開|だかい}", en: "break in the deadlock", es: "irrumpir; romper", auto: true },
+        { w: "{打者|だしゃ}", en: "batter (in baseball)", es: "bateador" },
       ] },
     ],
     kun: [
@@ -6918,7 +6920,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{今|いま}の{問題|もんだい}を、{話|はな}し{合|あ}いで{打開|だかい}したいです。", en: "I want to get past this problem by talking it over.", es: "Quiero superar este problema hablando." },
+      { ja: "この{打者|だしゃ}は、{足|あし}も{速|はや}いです。", en: "This batter is a fast runner, too.", es: "Este bateador también corre rápido." },
     ],
   },
   {
@@ -6926,7 +6928,7 @@ const KANJI = [
     mean: { ja: "", en: "vis-a-vis; opposite; even", es: "opuesto; contrario; por serie" },
     on: [
       { yomi: "タイ", words: [
-        { w: "{反対|はんたい}", en: "opposition; resistance", es: "opuesto; contrario", auto: true },
+        { w: "{反対|はんたい}", en: "opposition; being against; the opposite", es: "oposición; estar en contra; lo contrario" },
         { w: "{絶対|ぜったい}", en: "absolutely; definitely", es: "absolutamente; sin falta", audio: "5bfeg" },
       ] },
       { yomi: "ツイ", words: [] },
@@ -6941,7 +6943,7 @@ const KANJI = [
     mean: { ja: "", en: "wait; depend on", es: "esperar; aguardar" },
     on: [
       { yomi: "タイ", words: [
-        { w: "{期待|きたい}", en: "expectation; anticipation", es: "esperar que; tener la esperanza de", auto: true },
+        { w: "{期待|きたい}", en: "expectation; anticipation", es: "expectativa; esperanza" },
       ] },
     ],
     kun: [
@@ -7041,13 +7043,13 @@ const KANJI = [
     mean: { ja: "", en: "discuss; talk", es: "conversar; hablar" },
     on: [
       { yomi: "ダン", words: [
-        { w: "{会談|かいだん}", en: "talks (i.e. formal discussions)", es: "conversación; conferencia", auto: true },
+        { w: "{冗談|じょうだん}", en: "joke", es: "broma" },
         { w: "{相談|そうだん}する", en: "to ask for advice", es: "pedir consejo; consultar", audio: "8ac7e" },
       ] },
     ],
     kun: [],
     ex: [
-      { ja: "{二|ふた}つの{会社|かいしゃ}の{社長|しゃちょう}が、{会談|かいだん}しました。", en: "The presidents of the two companies held talks.", es: "Los presidentes de las dos empresas se reunieron." },
+      { ja: "{今|いま}の{話|はなし}は、{冗談|じょうだん}です。", en: "What I just said was a joke.", es: "Lo que acabo de decir era una broma." },
     ],
   },
   {
@@ -7055,7 +7057,7 @@ const KANJI = [
     mean: { ja: "", en: "don; arrive; wear", es: "usar; llevar puesto; vestir" },
     on: [
       { yomi: "チャク", words: [
-        { w: "{先着|せんちゃく}", en: "arriving first", es: "llegada con anterioridad", auto: true },
+        { w: "{到着|とうちゃく}", en: "arrival", es: "llegada" },
       ] },
       { yomi: "ジャク", words: [] },
     ],
@@ -7068,7 +7070,7 @@ const KANJI = [
       { yomi: "つ[ける]", forms: "着[ける]" },
     ],
     ex: [
-      { ja: "{先着|せんちゃく}{五十|ごじゅう}{人|にん}に、{花|はな}をプレゼントします。", en: "The first 50 people to arrive will get free flowers.", es: "Regalamos flores a las primeras 50 personas que lleguen." },
+      { ja: "{飛行機|ひこうき}は、{三時|さんじ}に{到着|とうちゃく}します。", en: "The plane arrives at three.", es: "El avión llega a las tres." },
     ],
   },
   {
@@ -7110,7 +7112,7 @@ const KANJI = [
     mean: { ja: "", en: "street; ward; town", es: "barrio; distrito; hoja" },
     on: [
       { yomi: "チョウ", words: [
-        { w: "{丁目|ちょうめ}", en: "nth district of a town; nth city block", es: "", auto: true },
+        { w: "{丁目|ちょうめ}", en: "nth district of a town; nth city block", es: "chome (zona numerada de un barrio, en direcciones)" },
       ] },
       { yomi: "テイ", words: [
         { w: "{丁寧|ていねい}な", en: "polite; careful", es: "cortés; cuidadoso", audio: "4e01i" },
@@ -7159,7 +7161,7 @@ const KANJI = [
     mean: { ja: "", en: "chase; drive away; follow", es: "perseguir; ahuyentar; expulsar" },
     on: [
       { yomi: "ツイ", words: [
-        { w: "{追放|ついほう}", en: "exile; banishment", es: "exilio; destierro", auto: true },
+        { w: "{追加|ついか}", en: "addition; adding", es: "añadido; adición" },
       ] },
     ],
     kun: [
@@ -7168,7 +7170,7 @@ const KANJI = [
       ] },
     ],
     ex: [
-      { ja: "{町|まち}から、ごみを{追放|ついほう}しましょう。", en: "Let's get rid of litter in our town.", es: "Eliminemos la basura de nuestra ciudad." },
+      { ja: "{飲|の}み{物|もの}を、{追加|ついか}しました。", en: "I added a drink to my order.", es: "Añadí una bebida a mi pedido." },
     ],
   },
   {
@@ -7244,7 +7246,7 @@ const KANJI = [
     mean: { ja: "", en: "revolve; turn around; change", es: "cambiar; girar; rodar" },
     on: [
       { yomi: "テン", words: [
-        { w: "{運転|うんてん}", en: "operation (of a machine); running", es: "operación; movimiento", auto: true },
+        { w: "{運転|うんてん}", en: "driving; operation (of a machine)", es: "conducción; manejo (de un vehículo)" },
       ] },
     ],
     kun: [
@@ -7264,7 +7266,7 @@ const KANJI = [
     mean: { ja: "", en: "ascend; climb up", es: "ascensión; escalada; subir" },
     on: [
       { yomi: "トウ", words: [
-        { w: "{登場|とうじょう}", en: "entrance (on the stage)", es: "entrada en escena; aparición", auto: true },
+        { w: "{登場|とうじょう}", en: "appearance (on stage, TV, etc.)", es: "aparición; entrada en escena" },
       ] },
       { yomi: "ト", words: [] },
     ],
@@ -7383,7 +7385,7 @@ const KANJI = [
   },
   {
     k: "豆", grade: 3, jlpt: 1, yomi: "まめ・トウ",
-    mean: { ja: "", en: "beans; pea; midget", es: "legumbres; habichuelas; prefijo diminutivo" },
+    mean: { ja: "", en: "beans; pea", es: "legumbres; habichuelas" },
     on: [
       { yomi: "トウ", words: [] },
       { yomi: "ズ", words: [
@@ -7405,7 +7407,7 @@ const KANJI = [
     on: [
       { yomi: "ドウ", words: [
         { w: "{童話|どうわ}", en: "children's story; fairy tale", es: "cuento de hadas", audio: "7ae5a", auto: true },
-        { w: "{学童|がくどう}", en: "schoolchild; pupil", es: "", auto: true },
+        { w: "{学童|がくどう}", en: "schoolchild; pupil", es: "escolar; alumno de primaria" },
       ] },
     ],
     kun: [
@@ -7431,7 +7433,7 @@ const KANJI = [
   },
   {
     k: "波", grade: 3, jlpt: 2, yomi: "なみ・ハ",
-    mean: { ja: "", en: "waves; billows; Poland", es: "onda; ola; Polonia" },
+    mean: { ja: "", en: "waves; billows", es: "onda; ola" },
     on: [
       { yomi: "ハ", words: [
         { w: "{電波|でんぱ}", en: "radio wave; reception", es: "onda electromagnética; ondas de radio", audio: "6ce2e", auto: true },
@@ -7527,7 +7529,7 @@ const KANJI = [
     mean: { ja: "", en: "anti-", es: "anti-; opuesto; devolver" },
     on: [
       { yomi: "ハン", words: [
-        { w: "{反対|はんたい}", en: "opposition; resistance", es: "opuesto; contrario", auto: true },
+        { w: "{反対|はんたい}", en: "opposition; being against; the opposite", es: "oposición; estar en contra; lo contrario" },
       ] },
       { yomi: "ホン", words: [] },
       { yomi: "タン", words: [] },
@@ -7669,7 +7671,7 @@ const KANJI = [
     mean: { ja: "", en: "surface; table; chart", es: "superficie; tabla; diagrama" },
     on: [
       { yomi: "ヒョウ", words: [
-        { w: "{代表|だいひょう}", en: "representation; representative", es: "representar", auto: true },
+        { w: "{代表|だいひょう}", en: "representation; representative", es: "representante; representación" },
       ] },
     ],
     kun: [
@@ -7717,10 +7719,10 @@ const KANJI = [
   },
   {
     k: "負", grade: 3, jlpt: 3, yomi: "まける・フ",
-    mean: { ja: "", en: "defeat; negative; -", es: "llevar; tomar a su cargo; deber" },
+    mean: { ja: "", en: "defeat; negative", es: "perder; derrota; negativo" },
     on: [
       { yomi: "フ", words: [
-        { w: "{勝負|しょうぶ}", en: "victory or defeat", es: "enfrentarse; competir", auto: true },
+        { w: "{勝負|しょうぶ}", en: "match; contest", es: "competición; duelo" },
       ] },
     ],
     kun: [
@@ -7781,7 +7783,7 @@ const KANJI = [
     mean: { ja: "", en: "thing; object; matter", es: "cosa; objeto; materia" },
     on: [
       { yomi: "ブツ", words: [
-        { w: "{人物|じんぶつ}", en: "person; character", es: "carácter; personalidad", auto: true },
+        { w: "{人物|じんぶつ}", en: "person; character", es: "persona; personaje" },
       ] },
       { yomi: "モツ", words: [] },
     ],
@@ -7849,7 +7851,7 @@ const KANJI = [
     mean: { ja: "", en: "set free; release; fire", es: "dejar libre; soltar; liberar" },
     on: [
       { yomi: "ホウ", words: [
-        { w: "{放送|ほうそう}", en: "broadcasting; broadcast", es: "emitir; transmitir", auto: true },
+        { w: "{放送|ほうそう}", en: "broadcast; announcement", es: "emisión; anuncio (por megafonía)" },
       ] },
     ],
     kun: [
@@ -8104,7 +8106,7 @@ const KANJI = [
     mean: { ja: "", en: "fall; drop; come down", es: "caer; ser inferior; ser omitido" },
     on: [
       { yomi: "ラク", words: [
-        { w: "{集落|しゅうらく}", en: "settlement; village", es: "aldea; villa", auto: true },
+        { w: "{落書|らくが}き", en: "graffiti; scribble", es: "grafiti; garabato" },
       ] },
     ],
     kun: [
@@ -8114,7 +8116,7 @@ const KANJI = [
       { yomi: "お[とす]", forms: "落[とす]" },
     ],
     ex: [
-      { ja: "{山|やま}の{集落|しゅうらく}で、おいしいそばを{食|た}べました。", en: "I ate delicious soba in a mountain village.", es: "Comí unos fideos soba muy ricos en una aldea de montaña." },
+      { ja: "かべに、{落書|らくが}きがあります。", en: "There's graffiti on the wall.", es: "Hay grafitis en la pared." },
     ],
   },
   {
@@ -8122,7 +8124,7 @@ const KANJI = [
     mean: { ja: "", en: "current; a sink; flow", es: "corriente; derramar; verter" },
     on: [
       { yomi: "リュウ", words: [
-        { w: "{交流|こうりゅう}", en: "exchange (e.g. cultural); interchange", es: "intercambiar; hacer intercambio", auto: true },
+        { w: "{交流|こうりゅう}", en: "exchange (e.g. cultural); interchange", es: "intercambio" },
       ] },
       { yomi: "ル", words: [] },
     ],
@@ -8141,7 +8143,7 @@ const KANJI = [
     mean: { ja: "", en: "trip; travel", es: "viaje; trayecto; excursión" },
     on: [
       { yomi: "リョ", words: [
-        { w: "{旅行|りょこう}", en: "travel; trip", es: "viajar; viaje", auto: true },
+        { w: "{旅行|りょこう}", en: "travel; trip", es: "viaje" },
       ] },
     ],
     kun: [
@@ -8219,7 +8221,7 @@ const KANJI = [
     mean: { ja: "", en: "practice; gloss; train", es: "práctica; entrenamiento; ablandar" },
     on: [
       { yomi: "レン", words: [
-        { w: "{練習|れんしゅう}", en: "practice; training", es: "ejercitar; practicar", auto: true },
+        { w: "{練習|れんしゅう}", en: "practice; training", es: "práctica; ejercicio" },
       ] },
     ],
     kun: [
@@ -8285,7 +8287,7 @@ const GROUPS = {
 const UI = {
   ja: {
     back: "← 一覧", see: "お手本", write: "書く",
-    strokes: "画", related: "次はこれ",
+    stroke: "画", strokes: "画", related: "次はこれ",
     searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
     done: "書けた", learningOnly: "練習中の字だけ", levelAll: "すべて",
     folder: "フォルダに追加", folderDone: "保存して閉じる", folderAll: "すべて", folderAdd: "フォルダを作る", folderNew: "＋ 新しいフォルダ", folderTitle: "新しいフォルダ",
@@ -8328,7 +8330,7 @@ const UI = {
   },
   en: {
     back: "← List", see: "Watch", write: "Write",
-    strokes: " strokes", related: "Next",
+    stroke: " stroke", strokes: " strokes", related: "Next",
     searchHint: "Search kanji, reading, meaning", noResult: "No results",
     done: "I can write it", learningOnly: "Still learning", levelAll: "All",
     folder: "Add to folder", folderDone: "Save and close", folderAll: "All", folderAdd: "New folder", folderNew: "＋ New folder", folderTitle: "New folder",
@@ -8371,7 +8373,7 @@ const UI = {
   },
   es: {
     back: "← Lista", see: "Ver", write: "Escribir",
-    strokes: " trazos", related: "Siguiente",
+    stroke: " trazo", strokes: " trazos", related: "Siguiente",
     searchHint: "Buscar kanji, lectura, significado", noResult: "Sin resultados",
     done: "Ya lo escribo", learningOnly: "Aún practicando", levelAll: "Todos",
     folder: "Añadir a carpeta", folderDone: "Guardar y cerrar", folderAll: "Todos", folderAdd: "Nueva carpeta", folderNew: "＋ Nueva carpeta", folderTitle: "Nueva carpeta",
@@ -8548,6 +8550,12 @@ function sortedKanji() {
   return KANJI.slice().sort(function (a, b) { return STROKES[a.k].length - STROKES[b.k].length; });
 }
 
+// 「5画」。英語とスペイン語は、1画のときだけ形が変わる(1 stroke / 2 strokes)
+function strokesText(k) {
+  const n = STROKES[k].length;
+  return n + (n === 1 ? UI[lang].stroke : UI[lang].strokes);
+}
+
 function showList() {
   stopAnimation();
   cameFromList = false;
@@ -8636,7 +8644,7 @@ function renderItems() {
     html += '<li><button data-k="' + item.k + '">' +
               '<span class="k">' + item.k + '</span>' +
               '<span class="y">' + escapeHtml(item.yomi) + '</span>' +
-              '<span class="n">' + STROKES[item.k].length + UI[lang].strokes + '</span>' +
+              '<span class="n">' + strokesText(item.k) + '</span>' +
               (written.has(item.k) ? '<span class="done-mark">✓</span>' : '') +  // 「書けた」の印
             '</button></li>';
   }
@@ -9155,7 +9163,7 @@ function renderPicker() {
     html += '<li><label><input type="checkbox" value="' + item.k + '">' +
               '<span class="k">' + item.k + '</span>' +
               '<span class="y">' + escapeHtml(item.yomi) + '</span>' +
-              '<span class="n">' + STROKES[item.k].length + t.strokes + '</span>' +
+              '<span class="n">' + strokesText(item.k) + '</span>' +
             '</label></li>';
   }
   $("pick-list").innerHTML = html;

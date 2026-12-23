@@ -80,7 +80,7 @@ for (const name of names) {
   await scene("言語の切り替え", {}, async function (page) {
     for (const lang of ["en", "es", "ja"]) {
       await page.click('#lang-switch [data-lang="' + lang + '"]');
-      const ok = await page.evaluate(function (l) { return $("credits-link").textContent === UI[l].credits && document.querySelector("#lang-switch .active").dataset.lang === l && document.querySelector("#kanji-list .n").textContent.endsWith(UI[l].strokes); }, lang);
+      const ok = await page.evaluate(function (l) { return $("credits-link").textContent === UI[l].credits && document.querySelector("#lang-switch .active").dataset.lang === l && Array.from(document.querySelectorAll("#kanji-list .n")).every(function (n) { const count = parseInt(n.textContent, 10); return n.textContent === count + (count === 1 ? UI[l].stroke : UI[l].strokes); }) && UI[l].stroke !== undefined; }, lang);
       R.ok("一覧の右上で、言語を切り替えられる(" + lang + ")", ok);
     }
     const missing = await page.evaluate(function () {
