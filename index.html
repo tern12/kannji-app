@@ -86,6 +86,13 @@
 
   /* ===== 画面1: 一覧 ===== */
 
+  /* 検索欄の上の1行: 左に「今日の1字」、その横に「3日連続」、右に「クイズ」(ボタンはどちらも枠だけ) */
+  .today-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  #today-btn { display: flex; align-items: center; gap: 8px; flex: none; padding: 0 12px; white-space: nowrap; }
+  #today-kanji { font-size: 22px; line-height: 1.2; }
+  #streak { min-width: 0; font-size: 12px; line-height: 1.3; color: #777; }  /* 幅が足りないときは、2行に折り返す */
+  #quiz-btn { flex: none; margin-left: auto; font-size: 14px; }
+
   /* 検索欄。「×」は欄の中の右端に重ねる */
   .search { position: relative; margin-bottom: 10px; }
   .search input { width: 100%; min-height: 44px; padding: 10px 40px 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; } /* 16px未満だと、iPhoneは入力時に拡大する */
@@ -175,6 +182,22 @@
   .credits-item p { margin: 6px 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; } /* 長いURLも折り返す */
   .credits-item a { color: #2a62c9; }
 
+  /* ===== 画面5: クイズ ===== */
+  .quiz-count { margin: 8px 0 0; font-size: 14px; color: #777; }
+  .quiz-ask { margin: 4px 0 0; }
+  .quiz-main { margin: 12px 0 16px; line-height: 1.4; text-align: center; font-size: 28px; font-weight: bold; }
+  .quiz-main.kanji { font-size: 72px; font-weight: normal; line-height: 1.2; }
+  .quiz-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .quiz-choices.kanji { grid-template-columns: repeat(2, minmax(0, 1fr)); }  /* 漢字を選ぶときは、2つずつ */
+  .quiz-choices button { padding: 10px 14px; border: 1px solid #999; background: none; border-radius: 8px; overflow-wrap: anywhere; }
+  .quiz-choices.kanji button { font-size: 36px; line-height: 1.3; }
+  .quiz-choices button:disabled { color: #999; border-color: #ddd; cursor: default; }
+  .quiz-choices button.right { color: #2e7d32; border-color: #2e7d32; box-shadow: inset 0 0 0 1px #2e7d32; }  /* 正解: 緑の枠と「✓」 */
+  .quiz-choices button.wrong { color: #d32f2f; border-color: #d32f2f; }                                      /* 選んだまちがい: 赤の枠と「×」 */
+  .quiz-answer { margin: 14px 0 0; line-height: 1.6; text-align: center; white-space: pre-line; overflow-wrap: anywhere; } /* 1行目は「正解です」、2行目に字・読み・意味 */
+  #quiz-next { scroll-margin-bottom: calc(12px + env(safe-area-inset-bottom)); }  /* 低い画面で「次へ」まで動かすとき、下に余白を取る */
+  .quiz-score { margin: 20px 0; font-size: 20px; font-weight: bold; text-align: center; }
+
   /* ===== 画面3: フォルダの字を選ぶ ===== */
   #pick-title { margin-top: 4px; }
   .pick-folder { margin: 0 0 8px; color: #555; overflow-wrap: anywhere; }
@@ -235,6 +258,11 @@
   .yomi-body { flex: 1; min-width: 0; }                         /* 読み(1行目)と単語(2行目)。幅が足りないと単語は折り返す */
   .yomi { font-weight: bold; }
   .words { margin-top: 2px; }
+  /* 読み上げのボタン: 絵は小さく、押せる範囲は44px。日本語の声がないブラウザでは出さない(html に no-speech が付く) */
+  .speak { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #777; vertical-align: middle; }
+  .speak svg { display: block; }
+  .no-speech .speak { display: none; }
+  html:not(.no-speech) .yomi-row { margin: 6px 0; }  /* ボタンの分だけ行が高くなるので、すき間をつめる */
   .word, .forms { display: inline-block; margin-right: 16px; }
   .tr { color: #666; font-size: 14px; }
   .oku { color: #d9534f; }                           /* 送り仮名の色 */
@@ -289,6 +317,13 @@
     </div>
   </div>
   <p class="error hidden" id="login-error"></p>
+
+  <!-- 検索欄の上の1行: 左に「今日の1字」(押すとその字の画面へ)、その横に「3日連続」(2日以上続いたときだけ)、右に「クイズ」 -->
+  <div class="today-bar">
+    <button type="button" class="small hidden" id="today-btn"><span id="today-label"></span><span id="today-kanji"></span></button>
+    <span class="hidden" id="streak"></span>
+    <button type="button" class="small" id="quiz-btn"></button>
+  </div>
 
   <div class="search">
     <input type="text" id="search-input" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -373,6 +408,31 @@
       <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
     </p>
   </section>
+</div>
+
+<!-- ===== 画面5: クイズ(1回5問。問題と結果は、同じ画面で入れ替える。中身は ② が作る) ===== -->
+<div id="quiz-screen" class="screen hidden">
+  <button class="back" id="quiz-back"></button>
+  <!-- 問題 -->
+  <div id="quiz-question">
+    <p class="quiz-count" id="quiz-count"></p>
+    <p class="quiz-ask" id="quiz-ask"></p>
+    <div class="quiz-main" id="quiz-main"></div>
+    <div class="quiz-choices" id="quiz-choices"></div>
+    <div id="quiz-after" class="hidden">
+      <p class="quiz-answer" id="quiz-answer" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="quiz-next"></button></div>
+    </div>
+  </div>
+  <!-- 結果: 正解の数と、間違えた字(押すとその字の画面へ。全部正解のときは出さない) -->
+  <div id="quiz-result" class="hidden">
+    <p class="quiz-score" id="quiz-score"></p>
+    <div id="quiz-missed">
+      <h2 id="quiz-missed-title"></h2>
+      <ul class="kanji-list" id="quiz-missed-list"></ul>
+    </div>
+    <div class="controls"><button type="button" id="quiz-again"></button></div>
+  </div>
 </div>
 
 <!-- ===== 画面2: 漢字の画面 ===== -->
@@ -7373,7 +7433,11 @@ const UI = {
     hideModel: "見本を隠す", showModel: "見本を見る", clear: "消す",
     meaning: "意味", reading: "読み",
     on: "音読み", kun: "訓読み", ex: "例文",
-    none: "—", noEx: "例文はこれから入れます",
+    none: "—", noEx: "例文はこれから入れます", listen: "読み上げる",
+    today: "今日の1字", streak: "{n}日連続",
+    quiz: "クイズ", quizAskChoice: "この漢字の読みは?", quizAskKanji: "この読みの漢字は?",
+    quizRight: "正解です", quizWrong: "正解はこれです", quizResult: "結果を見る",
+    quizScore: "{total}問中 {n}問 正解", quizMissed: "間違えた字",
     credit: "書き順のデータは KanjiVG を使っています。",
     credits: "出典",
     home: "ホーム画面に追加する方法", homeClose: "閉じる",
@@ -7409,7 +7473,11 @@ const UI = {
     hideModel: "Hide guide", showModel: "Show guide", clear: "Clear",
     meaning: "Meaning", reading: "Reading",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Example sentences",
-    none: "—", noEx: "Examples coming soon.",
+    none: "—", noEx: "Examples coming soon.", listen: "Listen",
+    today: "Kanji of the day", streak: "{n}-day streak",
+    quiz: "Quiz", quizAskChoice: "What does this kanji mean?", quizAskKanji: "Which kanji has this reading?",
+    quizRight: "Correct!", quizWrong: "The answer is:", quizResult: "See results",
+    quizScore: "{n} out of {total} correct", quizMissed: "Kanji you missed",
     credit: "Stroke order data: KanjiVG.",
     credits: "Credits",
     home: "Add to Home Screen", homeClose: "Close",
@@ -7445,7 +7513,11 @@ const UI = {
     hideModel: "Ocultar guía", showModel: "Ver guía", clear: "Borrar",
     meaning: "Significado", reading: "Lectura",
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Oraciones de ejemplo",
-    none: "—", noEx: "Pronto habrá ejemplos.",
+    none: "—", noEx: "Pronto habrá ejemplos.", listen: "Escuchar",
+    today: "Kanji del día", streak: "{n} días seguidos",
+    quiz: "Quiz", quizAskChoice: "¿Qué significa este kanji?", quizAskKanji: "¿Qué kanji se lee así?",
+    quizRight: "¡Correcto!", quizWrong: "La respuesta es:", quizResult: "Ver resultado",
+    quizScore: "Aciertos: {n} de {total}", quizMissed: "Kanji que fallaste",
     credit: "Datos del orden de los trazos: KanjiVG.",
     credits: "Créditos",
     home: "Añadir a la pantalla de inicio", homeClose: "Cerrar",
@@ -7529,10 +7601,13 @@ let cameFromList = false;  // 一覧から開いたか
 let listScrollY = 0;       // 一覧のスクロール位置(戻ったときに元の位置へ)
 
 function route() {
+  stopSpeaking();  // 画面が変わったら、読み上げは止める
   const k = decodeURIComponent(location.hash.slice(1));
   const item = KANJI.find(function (x) { return x.k === k; });
   if (k === "credits") {
     showCredits();   // #credits は出典の画面
+  } else if (k === "quiz") {
+    showQuiz();      // #quiz はクイズの画面
   } else if (item) {
     showKanji(item);
   } else {
@@ -7551,6 +7626,7 @@ function showCredits() {
   $("lang-screen").classList.add("hidden");
   $("list-screen").classList.add("hidden");
   $("kanji-screen").classList.add("hidden");
+  $("quiz-screen").classList.add("hidden");
   $("credits-screen").classList.remove("hidden");
   window.scrollTo(0, 0);
 
@@ -7588,8 +7664,10 @@ function sortedKanji() {
 function showList() {
   stopAnimation();
   cameFromList = false;
+  quiz = null;  // 一覧に戻ったら、クイズは終わり
   $("kanji-screen").classList.add("hidden");
   $("credits-screen").classList.add("hidden");
+  $("quiz-screen").classList.add("hidden");
   // 言語をまだ選んでいないときは、一覧の代わりに言語を聞く画面を出す
   $("lang-screen").classList.toggle("hidden", langChosen);
   $("list-screen").classList.toggle("hidden", !langChosen);
@@ -7611,6 +7689,8 @@ function renderList() {
   $("search-input").setAttribute("aria-label", UI[lang].searchHint);
   $("search-clear").setAttribute("aria-label", UI[lang].clear);
   $("learning-label").textContent = UI[lang].learningOnly;
+  $("quiz-btn").textContent = UI[lang].quiz;
+  renderToday();
   renderLevels();
   renderAccount();
   renderFolders();
@@ -7652,6 +7732,81 @@ function renderItems() {
   $("no-result").textContent = folder && folder.kanji.length === 0 ? UI[lang].folderEmpty : UI[lang].noResult;
   $("no-result").classList.toggle("hidden", items.length > 0);
   $("search-clear").classList.toggle("hidden", $("search-input").value === "");
+}
+
+
+// ---------- 今日の1字 ----------
+// その日に選んだ字は、日が変わるまで同じ。フォルダと同じく localStorage に保存する
+let todayKanji = loadToday();  // { day: "2026-01-31", k: "行" }。まだなければ null
+
+function loadToday() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("todayKanji"));
+    if (saved && typeof saved.day === "string" && typeof saved.k === "string") return saved;
+  } catch (e) { /* 読めないときは、選び直す */ }
+  return null;
+}
+
+// 今日から offset 日ずれた日付("2026-01-31" の形)。使っている人の端末の時間で数える
+function dayKey(offset) {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+// 「練習中」の字の中で、いちばんやさしい JLPT のレベル(N5 から。レベルのない字は最後)から選ぶ。練習中の字がなければ null
+function kanjiOfTheDay() {
+  const day = dayKey(0);
+  const before = todayKanji && KANJI.find(function (x) { return x.k === todayKanji.k; });
+  if (before && todayKanji.day === day) return before;
+
+  const learning = KANJI.filter(function (x) { return !written.has(x.k); });
+  const easiest = Math.max(...learning.map(function (x) { return x.jlpt || 0; }));
+  let pool = learning.filter(function (x) { return (x.jlpt || 0) === easiest; });
+  if (pool.length > 1) pool = pool.filter(function (x) { return x !== before; });  // 前の日と同じ字にしない
+  if (pool.length === 0) return null;
+
+  const item = pool[Date.parse(day) / 86400000 % pool.length];  // 日付で決める(保存できないブラウザでも、その日は同じ字になるように)
+  todayKanji = { day: day, k: item.k };
+  try { localStorage.setItem("todayKanji", JSON.stringify(todayKanji)); } catch (e) { /* 覚えられなくても出す */ }
+  return item;
+}
+
+function renderToday() {
+  const item = kanjiOfTheDay();
+  $("today-btn").classList.toggle("hidden", !item);
+  $("today-label").textContent = UI[lang].today;
+  $("today-kanji").textContent = item ? item.k : "";
+  renderStreak();
+}
+
+
+// ---------- 連続記録 ----------
+// 1字を最後まで書くか、クイズを1回終えた日が「やった日」。最後にやった日と、そこまで何日続いたかを、
+// フォルダと同じく localStorage に保存する
+let streak = loadStreak();  // { day: "2026-01-31", count: 3 }。まだなければ null
+
+function loadStreak() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("streak"));
+    if (saved && typeof saved.day === "string" && Number.isInteger(saved.count) && saved.count > 0) return saved;
+  } catch (e) { /* 読めないときは、はじめから数える */ }
+  return null;
+}
+
+// 今日を「やった日」にする。昨日もやっていれば1日のばし、あいていれば1日目から。
+// (時差のある国へ行くと、最後の日が端末の「明日」になることがある。そのときは、もう数えてあるので何もしない)
+function markDay() {
+  if (streak && (streak.day === dayKey(0) || streak.day === dayKey(1))) return;
+  streak = { day: dayKey(0), count: streak && streak.day === dayKey(-1) ? streak.count + 1 : 1 };
+  try { localStorage.setItem("streak", JSON.stringify(streak)); } catch (e) { /* 覚えられなくても、今の画面には出す */ }
+}
+
+// 2日以上続いているときだけ出す。昨日までやっていて、今日はまだのときは、途切れていないので出したまま
+function renderStreak() {
+  const alive = streak && streak.count >= 2 && [dayKey(-1), dayKey(0), dayKey(1)].includes(streak.day);
+  $("streak").textContent = alive ? fill(UI[lang].streak, { n: streak.count }) : "";
+  $("streak").classList.toggle("hidden", !alive);
 }
 
 
@@ -8272,6 +8427,7 @@ function showKanji(item) {
   $("lang-screen").classList.add("hidden");
   $("list-screen").classList.add("hidden");
   $("credits-screen").classList.add("hidden");
+  $("quiz-screen").classList.add("hidden");
   $("kanji-screen").classList.remove("hidden");
   window.scrollTo(0, 0);
 
@@ -8430,7 +8586,10 @@ function onPointerUp() {
   drawing = null;
   strokeCount++;   // 指を離したら1画
   updateModel();
-  if (strokeCount === STROKES[current.k].length) showRelated();  // 画数ぶん書き終わった
+  if (strokeCount === STROKES[current.k].length) {  // 画数ぶん書き終わった
+    markDay();
+    showRelated();
+  }
 }
 
 // 「消す」: 書いた線を消して1画目に戻る(別の字に移るときも、ここを通る)
@@ -8514,6 +8673,41 @@ function showRelated() {
 }
 
 
+// ---------- 読み上げ(ブラウザに入っている日本語の声を使う) ----------
+let utterance = null;  // 読み上げ中のもの(どこかで持っていないと、途中で止まるブラウザがある)
+
+// 読み上げのボタン。text は、かな(漢字のままだと、画面と違う読み方をすることがある)
+function speakButton(text) {
+  if (text === "は" || text === "へ") text = text === "は" ? "ハ" : "ヘ";  // 1字だけだと「わ」「え」と読まれるので
+  return '<button type="button" class="speak" data-say="' + text + '" aria-label="' + UI[lang].listen + ' ' + text + '">' +
+         '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' +
+         '<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z" fill="currentColor"/>' +
+         '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+         '</svg></button>';
+}
+
+function speak(text) {
+  stopSpeaking();  // 前の音は止める
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ja-JP";
+  speechSynthesis.speak(utterance);
+}
+
+function stopSpeaking() {
+  if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+}
+
+// 読み上げができないときは、ボタンを隠す。声の一覧はあとから届くことがあるので、空の間は「できる」とみなす
+function checkSpeech() {
+  let ok = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  if (ok) {
+    const voices = speechSynthesis.getVoices();
+    ok = voices.length === 0 || voices.some(function (v) { return /^ja/i.test(v.lang); });
+  }
+  document.documentElement.classList.toggle("no-speech", !ok);
+}
+
+
 // ---------- 下の部分: 音読み・訓読み・例文 ----------
 function renderReadings(item) {
   const t = UI[lang];
@@ -8525,7 +8719,8 @@ function renderReadings(item) {
   function wordsHtml(words) {
     let html = "";
     for (const word of words) {
-      html += '<span class="word">' + toRuby(word.w);
+      html += '<span class="word">' + toRuby(word.w) +
+              speakButton(word.w.replace(/\{[^|}]+\|([^}]+)\}/g, "$1"));  // {銀行|ぎんこう} → ぎんこう
       const meaning = lang === "ja" ? "" : word[lang] || word.en;  // スペイン語の訳がない言葉は、英語の訳
       if (meaning) html += ' <span class="tr">' + escapeHtml(meaning) + '</span>';
       html += '</span>';
@@ -8534,9 +8729,9 @@ function renderReadings(item) {
   }
 
   // 1行目に「番号+読み」、2行目に単語(読みの左端にそろえる)
-  function readingRowHtml(label, yomiHtml, secondLineHtml) {
+  function readingRowHtml(label, yomi, secondLineHtml) {
     return '<div class="yomi-row"><span class="tag">' + label + '</span>' +
-           '<div class="yomi-body"><div class="yomi">' + yomiHtml + '</div>' +
+           '<div class="yomi-body"><div class="yomi">' + toOkurigana(yomi) + speakButton(yomi.replace(/[\[\]]/g, "")) + '</div>' +
            (secondLineHtml ? '<div class="words">' + secondLineHtml + '</div>' : '') +
            '</div></div>';
   }
@@ -8544,7 +8739,7 @@ function renderReadings(item) {
   // 音読みと例の言葉。見出し(コウ など)に「音1」「音2」を付ける(漢字ごとに1から)
   let onHtml = "";
   item.on.forEach(function (on, i) {
-    onHtml += readingRowHtml("音" + (i + 1), escapeHtml(on.yomi), wordsHtml(on.words));
+    onHtml += readingRowHtml("音" + (i + 1), on.yomi, wordsHtml(on.words));
   });
   $("on-list").innerHTML = onHtml || '<div class="empty">' + t.none + '</div>';
 
@@ -8560,7 +8755,7 @@ function renderReadings(item) {
     const formsHtml = ((hasOkurigana && !sameWord) || words.length === 0)
       ? '<span class="forms">' + escapeHtml(forms) + '</span>'
       : "";
-    kunHtml += readingRowHtml("訓" + (i + 1), toOkurigana(kun.yomi), formsHtml + wordsHtml(words));
+    kunHtml += readingRowHtml("訓" + (i + 1), kun.yomi, formsHtml + wordsHtml(words));
   });
   $("kun-list").innerHTML = kunHtml || '<div class="empty">' + t.none + '</div>';
 
@@ -8572,6 +8767,192 @@ function renderReadings(item) {
     exHtml += '</div>';
   });
   $("ex-list").innerHTML = exHtml || '<div class="empty">' + t.noEx + '</div>';
+}
+
+
+// ---------- 画面5: クイズ ----------
+// 1回5問、4つから選ぶ。「練習中」の字から3問、「書けた」の字から2問(足りなければ、もう片方から足す)
+const QUIZ_LEARNING = 3, QUIZ_WRITTEN = 2, QUIZ_TOTAL = QUIZ_LEARNING + QUIZ_WRITTEN;
+let quiz = null;                // { questions: [{ item, askKanji, choices }], at: 何問目か, answered, missed: [間違えた字のデータ], done }
+let quizMissed = loadMissed();  // 前に間違えて、まだ正解していない字。フォルダと同じく localStorage に保存する
+
+function loadMissed() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("quizMissed"));
+    if (Array.isArray(saved)) return new Set(saved.filter(function (k) { return typeof k === "string"; }));
+  } catch (e) { /* 読めないときは、間違えた字なしで始める */ }
+  return new Set();
+}
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 出す字を5つ選ぶ。どちらの組でも、前に間違えた字が先
+function quizItems() {
+  function pool(isWritten) {
+    const items = shuffle(KANJI.filter(function (x) { return written.has(x.k) === isWritten; }));
+    return items.filter(function (x) { return quizMissed.has(x.k); })
+      .concat(items.filter(function (x) { return !quizMissed.has(x.k); }));
+  }
+  const learning = pool(false), done = pool(true);
+  return shuffle(learning.slice(0, Math.max(QUIZ_LEARNING, QUIZ_TOTAL - done.length))
+    .concat(done.slice(0, Math.max(QUIZ_WRITTEN, QUIZ_TOTAL - learning.length))));
+}
+
+// 読みをひらがなでくらべる。shown は一覧に出す読み(いく・コウ)、all はその字の読みを全部
+function shownReadings(item) { return item.yomi.split("・").map(normalizeText); }
+function allReadings(item) {
+  return shownReadings(item).concat(item.on.concat(item.kun).map(function (r) { return normalizeText(r.yomi.replace(/[\[\]]/g, "")); }));
+}
+
+// 意味の言葉は違うけれど、似ていて迷う字の組。同じ組の字は、意味を選ぶ問題で一緒に出さない(足してもよい)
+const ALIKE = ("岩石 出発 服着 湖池海 国州県 室部 物品具事 記書 言話語談 受取 配送放 高上登 小細短少弱 後次 知思考 知学勉習練 区市町村 " +
+  "坂山 川流 原野 米麦 広大太 休止待終 開始 合集 交会組 号名番 絵写画図表 重強 真正実 意心感気命 箱庫 地所場 倍二両 全毎 消死 " +
+  "進向行 明晴陽光昭 歩走行 帰来返 館家屋 仕事業役").split(" ");
+
+// 意味に出てくる言葉(英語とスペイン語の両方)。似た言葉も同じとみなすため、はじめの4文字だけにする(begin と beginning など)
+const SMALL_WORDS = "a an and be by for in no of on or the to counter radical de del el en la las los para por que se un una y contador".split(" ");
+function meaningWords(item) {
+  return (normalizeText(item.mean.en + " " + item.mean.es).match(/[a-z]+/g) || [])
+    .filter(function (w) { return !SMALL_WORDS.includes(w); })
+    .map(function (w) { return w.slice(0, 4); });
+}
+
+// 選択肢 x も正解に見えてしまうか。迷うものは、選択肢に入れない
+function alsoRight(item, x, askKanji) {
+  const share = function (a, b) { return a.some(function (v) { return b.includes(v); }); };
+  if (askKanji) return share(shownReadings(item), allReadings(x));       // 出した読みが、x にもある
+  if (lang === "ja") return share(allReadings(item), shownReadings(x));  // x の読みが、この字の読みにもある
+  const kun = function (y) { return y.kun.map(function (r) { return r.yomi.replace(/[\[\]]/g, ""); }); };
+  if (share(kun(item), kun(x))) return true;                             // 同じ訓読み(早い・速い など)は、意味も似ている
+  if (ALIKE.some(function (group) { return group.includes(item.k) && group.includes(x.k); })) return true;
+  const words = meaningWords(x);
+  return meaningWords(item).some(function (w) {
+    return words.some(function (v) { return w === v || (w.length === 3 && v.startsWith(w)) || (v.length === 3 && w.startsWith(v)); });
+  });
+}
+
+// 選択肢に出す文字。漢字を選ぶ問題は漢字、ほかは意味(日本語のときは読み)
+function choiceText(item, askKanji) {
+  if (askKanji) return item.k;
+  return lang === "ja" ? item.yomi : meaningOf(item);
+}
+
+function newQuiz() {
+  const questions = quizItems().map(function (item, i) {
+    const askKanji = i % 2 === 1;  // 2種類の問題を、交互に出す
+    const choices = [item];
+    for (const x of shuffle(KANJI)) {
+      if (choices.length === 4) break;
+      const text = choiceText(x, askKanji);
+      const same = choices.some(function (c) { return choiceText(c, askKanji) === text; });
+      if (text && !same && !alsoRight(item, x, askKanji)) choices.push(x);
+    }
+    return { item: item, askKanji: askKanji, choices: shuffle(choices) };
+  });
+  quiz = { questions: questions, at: 0, answered: false, missed: [], done: false };
+}
+
+function showQuiz() {
+  if ($("list-screen").classList.contains("hidden")) {
+    cameFromList = false;            // 一覧以外(結果から開いた字の画面から戻ったなど)から来た
+  } else {
+    listScrollY = window.scrollY;
+  }
+  stopAnimation();
+  for (const id of ["lang-screen", "list-screen", "kanji-screen", "credits-screen"]) $(id).classList.add("hidden");
+  $("quiz-screen").classList.remove("hidden");
+  $("quiz-back").textContent = UI[lang].back;
+  if (!quiz) newQuiz();  // 結果から字の画面へ行って「戻る」で来たときは、同じ結果をもう一度出す
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const t = UI[lang];
+  $("quiz-question").classList.toggle("hidden", quiz.done);
+  $("quiz-result").classList.toggle("hidden", !quiz.done);
+  window.scrollTo(0, 0);
+  if (quiz.done) {
+    renderQuizResult();
+    return;
+  }
+  const q = quiz.questions[quiz.at];
+  $("quiz-count").textContent = (quiz.at + 1) + " / " + quiz.questions.length;
+  $("quiz-ask").textContent = q.askKanji ? t.quizAskKanji : t.quizAskChoice;
+  $("quiz-main").textContent = q.askKanji ? q.item.yomi : q.item.k;
+  $("quiz-main").classList.toggle("kanji", !q.askKanji);
+  $("quiz-choices").classList.toggle("kanji", q.askKanji);
+  let html = "";
+  for (const x of q.choices) {
+    html += '<button type="button" data-k="' + x.k + '">' + escapeHtml(choiceText(x, q.askKanji)) + '</button>';
+  }
+  $("quiz-choices").innerHTML = html;
+  $("quiz-after").classList.add("hidden");
+  $("quiz-next").textContent = quiz.at + 1 < quiz.questions.length ? t.next : t.quizResult;
+  if (quiz.answered) markAnswer(quiz.answered);
+}
+
+// 答えたら、すぐに正解を見せる。間違えた字は覚えておいて、次のクイズで先に出す(正解したら外す)
+function answerQuiz(k) {
+  if (quiz.answered) return;
+  quiz.answered = k;
+  const item = quiz.questions[quiz.at].item;
+  if (k === item.k) {
+    quizMissed.delete(item.k);
+  } else {
+    quizMissed.add(item.k);
+    quiz.missed.push(item);
+  }
+  try { localStorage.setItem("quizMissed", JSON.stringify(Array.from(quizMissed))); } catch (e) { /* 保存できなくても、クイズは続ける */ }
+  markAnswer(k);
+  $("quiz-next").focus({ preventScroll: true });
+  $("quiz-next").scrollIntoView({ block: "nearest" });
+}
+
+function markAnswer(k) {
+  const t = UI[lang];
+  const item = quiz.questions[quiz.at].item;
+  $("quiz-choices").querySelectorAll("button").forEach(function (button) {
+    button.disabled = true;
+    const right = button.dataset.k === item.k;
+    const wrong = !right && button.dataset.k === k;
+    button.classList.toggle("right", right);
+    button.classList.toggle("wrong", wrong);
+    if (right || wrong) button.textContent = (right ? "✓ " : "× ") + button.textContent;
+  });
+  const meaning = lang === "ja" ? "" : meaningOf(item);
+  $("quiz-answer").textContent = (k === item.k ? t.quizRight : t.quizWrong) + "\n" + item.k + " " + item.yomi + (meaning ? " " + meaning : "");
+  $("quiz-after").classList.remove("hidden");
+}
+
+function nextQuiz() {
+  if (!quiz.answered) return;
+  quiz.at++;
+  quiz.answered = false;
+  quiz.done = quiz.at >= quiz.questions.length;
+  if (quiz.done) markDay();  // クイズを1回終えた
+  renderQuiz();
+}
+
+function renderQuizResult() {
+  const t = UI[lang];
+  const total = quiz.questions.length;
+  $("quiz-score").textContent = fill(t.quizScore, { total: total, n: total - quiz.missed.length });
+  $("quiz-missed").classList.toggle("hidden", quiz.missed.length === 0);
+  $("quiz-missed-title").textContent = t.quizMissed;
+  let html = "";
+  for (const item of quiz.missed) {
+    html += '<li><button type="button" data-k="' + item.k + '"><span class="k">' + item.k + '</span>' +
+            '<span class="y">' + escapeHtml(item.yomi) + '</span></button></li>';
+  }
+  $("quiz-missed-list").innerHTML = html;
+  $("quiz-again").textContent = t.again;
 }
 
 
@@ -8591,6 +8972,30 @@ function start() {
   // 出典の画面: 一覧の「出典」で開き(#credits)、「← 一覧」かスマホの「戻る」で一覧へ
   $("credits-link").addEventListener("click", function () { cameFromList = true; });
   $("credits-back").addEventListener("click", goBack);
+  // 今日の1字: 押すとその字の画面へ。開いたまま日が変わったときは、戻ってきたときに新しい字にする
+  $("today-btn").addEventListener("click", function () {
+    cameFromList = true;
+    location.hash = encodeURIComponent($("today-kanji").textContent);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && langChosen) renderToday();
+  });
+  // クイズ: 一覧の「クイズ」で開き(#quiz)、選ぶ → 正解を見る → 次へ → 結果
+  $("quiz-btn").addEventListener("click", function () {
+    cameFromList = true;
+    location.hash = "quiz";
+  });
+  $("quiz-back").addEventListener("click", goBack);
+  $("quiz-choices").addEventListener("click", function (e) {
+    const button = e.target.closest("button");
+    if (button) answerQuiz(button.dataset.k);
+  });
+  $("quiz-next").addEventListener("click", nextQuiz);
+  $("quiz-again").addEventListener("click", function () { newQuiz(); renderQuiz(); });
+  $("quiz-missed-list").addEventListener("click", function (e) {
+    const button = e.target.closest("button");
+    if (button) location.hash = encodeURIComponent(button.dataset.k);
+  });
   // 「ホーム画面に追加する方法」: ポップアップで手順を出す
   $("home-link").addEventListener("click", openHomeHelp);
   $("home-close").addEventListener("click", closeLayer);
@@ -8717,6 +9122,16 @@ function start() {
     const button = e.target.closest("button");
     if (button) location.hash = encodeURIComponent(button.dataset.k);
   });
+
+  // 読み上げ: 読みと例の言葉の横のボタン
+  checkSpeech();
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = checkSpeech;
+  for (const id of ["on-list", "kun-list"]) {
+    $(id).addEventListener("click", function (e) {
+      const button = e.target.closest(".speak");
+      if (button) speak(button.dataset.say);
+    });
+  }
 
   const frame = $("frame");
   frame.addEventListener("pointerdown", onPointerDown);
