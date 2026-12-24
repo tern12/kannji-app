@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate"> <!-- 上の translate="no" とセット: ブラウザの自動翻訳で、漢字や例の言葉まで英語などに変わらないように -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>漢字アプリ</title>
 <!-- ホーム画面に追加して、アプリのように開くための設定。アイコンは tools/make_icons.py で作る。
@@ -8658,13 +8659,67 @@ function renderItems() {
 }
 
 
+// ---------- 記録の読み書き ----------
+// 記録(今日の1字・連続記録・フォルダ・書けた・クイズで間違えた字)は、このブラウザの localStorage に保存する。
+// アプリを2つ以上のタブで開くと、どのタブも同じ所に保存する。ほかのタブの記録を上書きして消さないように、
+// 記録を変える前には、いつも syncRecords() で、最後に保存されたものを読み直す
+const lastText = {};  // 記録の名前 → このタブが最後に読んだか保存した文字
+
+function readRecord(name) {
+  lastText[name] = localStorage.getItem(name);
+  return JSON.parse(lastText[name]);
+}
+
+function saveRecord(name, value) {
+  const text = JSON.stringify(value);
+  localStorage.setItem(name, text);
+  lastText[name] = text;
+}
+
+// ほかのタブが保存したか。読めないときと、何も保存されていないときは、今覚えている記録をそのまま使う
+function savedElsewhere(name) {
+  try {
+    const text = localStorage.getItem(name);
+    return text !== null && text !== lastText[name];
+  } catch (e) { return false; }
+}
+
+// ほかのタブが保存した記録を読み直して、今の画面にも出す。
+// 記録を変える前のほかに、このタブに戻ってきたときと、ほかのタブが保存したときにも呼ぶ
+function syncRecords() {
+  const changed = ["todayKanji", "streak", "folders", "written", "quizMissed"].filter(savedElsewhere);
+  if (changed.length === 0) return;
+  if (changed.includes("todayKanji")) todayKanji = loadToday();
+  if (changed.includes("streak")) streak = loadStreak();
+  if (changed.includes("folders")) folders = loadFolders();
+  if (changed.includes("written")) written = loadWritten();
+  if (changed.includes("quizMissed")) quizMissed = loadMissed();
+
+  // 使っているフォルダが、ほかのタブで消されていたら、そのフォルダの画面・メニュー・ポップアップを閉じる
+  if (layers.includes("pick") && !findFolder(pick.id)) closeLayers(layers.length - layers.indexOf("pick"));
+  if (folderId !== null && !selectedFolder()) {
+    const using = topLayer() === "menu" || formMode === "rename" || confirmYes === deleteFolder;
+    folderId = null;
+    if (using) closeLayer();
+  }
+
+  if (!$("list-screen").classList.contains("hidden")) {
+    renderToday();
+    renderFolders();
+    renderItems();
+  }
+  if (!$("kanji-screen").classList.contains("hidden")) renderDone();
+  if (layers.includes("folders")) renderKanjiFolders();
+}
+
+
 // ---------- 今日の1字 ----------
 // その日に選んだ字は、日が変わるまで同じ。フォルダと同じく localStorage に保存する
 let todayKanji = loadToday();  // { day: "2026-01-31", k: "行" }。まだなければ null
 
 function loadToday() {
   try {
-    const saved = JSON.parse(localStorage.getItem("todayKanji"));
+    const saved = readRecord("todayKanji");
     if (saved && typeof saved.day === "string" && typeof saved.k === "string") return saved;
   } catch (e) { /* 読めないときは、選び直す */ }
   return null;
@@ -8679,6 +8734,7 @@ function dayKey(offset) {
 
 // 「練習中」の字の中で、いちばんやさしい JLPT のレベル(N5 から。レベルのない字は最後)から選ぶ。練習中の字がなければ null
 function kanjiOfTheDay() {
+  if (savedElsewhere("todayKanji")) todayKanji = loadToday();  // ほかのタブがもう選んでいれば、同じ字にする
   const day = dayKey(0);
   const before = todayKanji && KANJI.find(function (x) { return x.k === todayKanji.k; });
   if (before && todayKanji.day === day) return before;
@@ -8691,13 +8747,14 @@ function kanjiOfTheDay() {
 
   const item = pool[Date.parse(day) / 86400000 % pool.length];  // 日付で決める(保存できないブラウザでも、その日は同じ字になるように)
   todayKanji = { day: day, k: item.k };
-  try { localStorage.setItem("todayKanji", JSON.stringify(todayKanji)); } catch (e) { /* 覚えられなくても出す */ }
+  try { saveRecord("todayKanji", todayKanji); } catch (e) { /* 覚えられなくても出す */ }
   return item;
 }
 
 function renderToday() {
   const item = kanjiOfTheDay();
   $("today-btn").classList.toggle("hidden", !item);
+  $("today-btn").dataset.k = item ? item.k : "";
   $("today-label").textContent = UI[lang].today;
   $("today-kanji").textContent = item ? item.k : "";
   renderStreak();
@@ -8711,7 +8768,7 @@ let streak = loadStreak();  // { day: "2026-01-31", count: 3 }。まだなけれ
 
 function loadStreak() {
   try {
-    const saved = JSON.parse(localStorage.getItem("streak"));
+    const saved = readRecord("streak");
     if (saved && typeof saved.day === "string" && Number.isInteger(saved.count) && saved.count > 0) return saved;
   } catch (e) { /* 読めないときは、はじめから数える */ }
   return null;
@@ -8720,9 +8777,10 @@ function loadStreak() {
 // 今日を「やった日」にする。昨日もやっていれば1日のばし、あいていれば1日目から。
 // (時差のある国へ行くと、最後の日が端末の「明日」になることがある。そのときは、もう数えてあるので何もしない)
 function markDay() {
+  syncRecords();
   if (streak && (streak.day === dayKey(0) || streak.day === dayKey(1))) return;
   streak = { day: dayKey(0), count: streak && streak.day === dayKey(-1) ? streak.count + 1 : 1 };
-  try { localStorage.setItem("streak", JSON.stringify(streak)); } catch (e) { /* 覚えられなくても、今の画面には出す */ }
+  try { saveRecord("streak", streak); } catch (e) { /* 覚えられなくても、今の画面には出す */ }
 }
 
 // 2日以上続いているときだけ出す。昨日までやっていて、今日はまだのときは、途切れていないので出したまま
@@ -8769,7 +8827,7 @@ let confirmYes = null;        // 確認のポップアップで「はい」を�
 
 function loadFolders() {
   try {
-    const saved = JSON.parse(localStorage.getItem("folders"));
+    const saved = readRecord("folders");
     if (Array.isArray(saved)) {
       return saved.filter(function (f) {
         return f && typeof f.id === "number" && typeof f.name === "string" && Array.isArray(f.kanji);
@@ -8779,12 +8837,12 @@ function loadFolders() {
   return [];
 }
 
-// フォルダを書き換えて保存する。保存できなければ、元に戻して false
+// フォルダを書き換えて保存する。保存できなければ、元に戻して false(呼ぶ前に、syncRecords で読み直しておく)
 function changeFolders(change) {
   const before = JSON.stringify(folders);
   change();
   try {
-    localStorage.setItem("folders", JSON.stringify(folders));
+    saveRecord("folders", folders);
     return true;
   } catch (e) {
     folders = JSON.parse(before);
@@ -8945,10 +9003,13 @@ function onNameInput() {
 // 「保存」: 新しく作る、または名前を変える
 function saveFolderName(e) {
   e.preventDefault();
+  syncRecords();
+  if (!formMode) return;  // 名前を変えるフォルダが、ほかのタブで消されていた(ポップアップはもう閉じた)
   const name = $("folder-name").value.trim();
   const renaming = formMode === "rename";
   const fromKanji = formPlace === "kanji";
-  const id = renaming ? folderId : folders.reduce(function (max, f) { return Math.max(max, f.id); }, 0) + 1;
+  // 新しい id は今の時刻から。消したフォルダの id をもう一度使うと、ほかのタブが別のフォルダと間違えるため
+  const id = renaming ? folderId : folders.reduce(function (max, f) { return Math.max(max, f.id + 1); }, Date.now());
 
   formError = nameError(name);
   if (!formError) {
@@ -8970,13 +9031,14 @@ function saveFolderName(e) {
     renderItems();
     return;
   }
-  if (fromKanji) draft.add(id);  // 作ったフォルダはチェックを付けた状態に。ほかのチェックは、そのまま
-  else folderId = id;            // 作ったフォルダを選んだ状態にする
+  if (!fromKanji) folderId = id;  // 作ったフォルダを選んだ状態にする
   openPicker(id, true);          // ポップアップを閉じてから、そのまま「字を追加」(openLayer が入れ替える)
 }
 
 // フォルダを消す(字は一覧に残る)
 function deleteFolder() {
+  syncRecords();
+  if (!selectedFolder()) return;  // ほかのタブで、もう消されていた(確認はもう閉じた)
   const id = folderId;
   const saved = changeFolders(function () {
     folders = folders.filter(function (f) { return f.id !== id; });
@@ -9202,6 +9264,8 @@ function checkAll(checked) {
 // 選んだ字を、フォルダに追加する・フォルダから消す
 function applyPick() {
   const chosen = pickedKanji();
+  syncRecords();
+  if (!layers.includes("pick")) return;  // フォルダが、ほかのタブで消されていた(字を選ぶ画面はもう閉じた)
   const saved = changeFolders(function () {
     const folder = findFolder(pick.id);
     folder.kanji = folder.kanji.filter(function (k) { return !chosen.includes(k); });
@@ -9216,11 +9280,15 @@ function applyPick() {
 
 
 // ---------- 漢字の画面の「フォルダに追加」(この字を、どのフォルダに入れるか) ----------
-let draft = null;  // 一覧で付けているチェック(フォルダの id の集まり)。「✓」を押すまで保存しない
+let draft = null;  // 一覧で変えたチェックだけ(フォルダの id → 付けたか)。「✓」を押すまで保存しない
+
+// チェックが付いているか。変えていないフォルダは、この字がもう入っていれば付いている
+function isChecked(f) {
+  return draft.has(f.id) ? draft.get(f.id) : f.kanji.includes(current.k);
+}
 
 function openKanjiFolders() {
-  draft = new Set(folders.filter(function (f) { return f.kanji.includes(current.k); })
-                         .map(function (f) { return f.id; }));  // もう入っているフォルダは、最初からチェック
+  draft = new Map();
   renderKanjiFolders();
   openLayer("folders");  // ポップアップが出る
   $("kanji-folder-checks").scrollTop = 0;  // 開くたびに、一覧の先頭から
@@ -9231,7 +9299,7 @@ function renderKanjiFolders() {
   $("folders-title").textContent = t.folder;
   let html = "";
   for (const f of folders) {
-    html += '<label><input type="checkbox" data-id="' + f.id + '"' + (draft.has(f.id) ? " checked" : "") + '>' +
+    html += '<label><input type="checkbox" data-id="' + f.id + '"' + (isChecked(f) ? " checked" : "") + '>' +
             '<span>' + escapeHtml(f.name) + '</span></label>';
   }
   $("kanji-folder-checks").innerHTML = html || '<p>' + t.folderNone + '</p>';
@@ -9241,20 +9309,19 @@ function renderKanjiFolders() {
 }
 
 function onFolderCheck(e) {
-  const id = Number(e.target.dataset.id);
-  if (e.target.checked) draft.add(id);
-  else draft.delete(id);
+  draft.set(Number(e.target.dataset.id), e.target.checked);
   showError("kanji-folder-error", "");
 }
 
 // 「✓」: チェックのとおりに保存して、閉じる。書く/お手本や、書いた線はそのまま
 function saveKanjiFolders() {
+  syncRecords();
   const k = current.k;
-  const differs = function (f) { return f.kanji.includes(k) !== draft.has(f.id); };
+  const differs = function (f) { return f.kanji.includes(k) !== isChecked(f); };
   if (folders.some(differs)) {
     const saved = changeFolders(function () {
       for (const f of folders.filter(differs)) {
-        if (draft.has(f.id)) f.kanji.push(k);
+        if (isChecked(f)) f.kanji.push(k);
         else f.kanji = f.kanji.filter(function (x) { return x !== k; });
       }
     });
@@ -9306,7 +9373,7 @@ let written = loadWritten();  // 「書けた」にした字の集まり
 
 function loadWritten() {
   try {
-    const saved = JSON.parse(localStorage.getItem("written"));
+    const saved = readRecord("written");
     if (Array.isArray(saved)) return new Set(saved.filter(function (k) { return typeof k === "string"; }));
   } catch (e) { /* 読めないときは、何も書けていない状態で始める */ }
   return new Set();
@@ -9314,15 +9381,16 @@ function loadWritten() {
 
 // 「書けた」を付ける・外す。保存できなければ元に戻して false
 function toggleWritten(k) {
-  const had = written.has(k);
+  const had = written.has(k);  // 押したときの画面のとおりに、付けるか外すかを決めてから、読み直す
+  syncRecords();
+  const before = new Set(written);
   if (had) written.delete(k);
   else written.add(k);
   try {
-    localStorage.setItem("written", JSON.stringify(Array.from(written)));
+    saveRecord("written", Array.from(written));
     return true;
   } catch (e) {
-    if (had) written.add(k);
-    else written.delete(k);
+    written = before;
     return false;
   }
 }
@@ -9993,7 +10061,7 @@ let quizMissed = loadMissed();  // 前に間違えて、まだ正解していな
 
 function loadMissed() {
   try {
-    const saved = JSON.parse(localStorage.getItem("quizMissed"));
+    const saved = readRecord("quizMissed");
     if (Array.isArray(saved)) return new Set(saved.filter(function (k) { return typeof k === "string"; }));
   } catch (e) { /* 読めないときは、間違えた字なしで始める */ }
   return new Set();
@@ -10117,6 +10185,7 @@ function renderQuiz() {
 function answerQuiz(k) {
   if (quiz.answered) return;
   quiz.answered = k;
+  syncRecords();
   const item = quiz.questions[quiz.at].item;
   if (k === item.k) {
     quizMissed.delete(item.k);
@@ -10124,7 +10193,7 @@ function answerQuiz(k) {
     quizMissed.add(item.k);
     quiz.missed.push(item);
   }
-  try { localStorage.setItem("quizMissed", JSON.stringify(Array.from(quizMissed))); } catch (e) { /* 保存できなくても、クイズは続ける */ }
+  try { saveRecord("quizMissed", Array.from(quizMissed)); } catch (e) { /* 保存できなくても、クイズは続ける */ }
   markAnswer(k);
   $("quiz-next").focus({ preventScroll: true });
   $("quiz-next").scrollIntoView({ block: "nearest" });
@@ -10194,11 +10263,14 @@ function start() {
   // 今日の1字: 押すとその字の画面へ。開いたまま日が変わったときは、戻ってきたときに新しい字にする
   $("today-btn").addEventListener("click", function () {
     cameFromList = true;
-    location.hash = encodeURIComponent($("today-kanji").textContent);
+    location.hash = encodeURIComponent($("today-btn").dataset.k);
   });
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && langChosen) renderToday();
+    if (document.hidden) return;
+    syncRecords();
+    if (langChosen) renderToday();
   });
+  window.addEventListener("storage", syncRecords);  // ほかのタブが保存したとき
   // クイズ: 一覧の「クイズ」で開き(#quiz)、選ぶ → 正解を見る → 次へ → 結果
   $("quiz-btn").addEventListener("click", function () {
     cameFromList = true;

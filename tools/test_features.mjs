@@ -3,7 +3,7 @@
 //   node tools/test_features.mjs              Chromium と WebKit(iPhone の Safari に近いもの)の両方で動かす
 //   node tools/test_features.mjs chromium     片方だけ
 //
-// 言語、検索、レベル、フォルダ、「書けた」、今日の1字、連続記録、クイズ、音声、お手本、書く、次はこれ、出典、
+// 言語、自動翻訳を止める設定、検索、レベル、フォルダ、「書けた」、今日の1字、連続記録、クイズ、音声、お手本、書く、次はこれ、出典、
 // ホーム画面の説明、ログイン(にせもの)、保存できないとき・こわれた記録のとき、押せる大きさ を確かめる。
 // 「開き直す」は、本当にページを再読み込みして確かめる。結果は tools/reports/test_features.md
 import fs from "node:fs";
@@ -91,6 +91,23 @@ for (const name of names) {
     R.ok("画面の文字が、3つの言語で全部そろっている", missing.length === 0, missing.join(" "));
   });
 
+  // ---------- ブラウザの自動翻訳 ----------
+  // 本物の翻訳は、ここでは動かせない。翻訳を止める印が、全部の画面の文字に効いているかを見る
+  await scene("自動翻訳", {}, async function (page) {
+    R.ok("自動翻訳: 止める設定が入っている", await page.evaluate(function () { return document.documentElement.getAttribute("translate") === "no" && !!document.querySelector('head > meta[name="google"][content="notranslate"]'); }));
+    const open = [];
+    for (const hash of ["", "水", "quiz", "credits"]) {
+      await go(page, hash);
+      open.push(...await page.evaluate(function () { return Array.from(document.body.querySelectorAll("*")).filter(function (el) { return el instanceof HTMLElement && el.translate !== false; }).map(function (el) { return el.id || el.className || el.tagName; }); }));
+    }
+    R.ok("自動翻訳: どの画面にも、翻訳される文字がない", open.length === 0, open.slice(0, 5).join(" "));
+    await go(page, "");
+    const k = await text(page, "today-kanji");
+    await page.evaluate(function () { $("today-kanji").textContent = "water"; });
+    await tap(page, "#today-btn");
+    R.ok("自動翻訳: もし「今日の1字」の文字が変わっても、押すとその字が開く", await shown(page, "kanji-screen") && await page.evaluate(function () { return current.k; }) === k);
+  });
+
   // ---------- 検索 ----------
   await scene("検索", {}, async function (page) {
     const all = (await listed(page)).length;
@@ -172,7 +189,7 @@ for (const name of names) {
     await page.waitForTimeout(50);
     R.ok("フォルダ: 追加すると、その2字だけの一覧になる", (await listed(page)).sort().join("") === ["病", "院"].sort().join("") && (await text(page, "folder-info-count")).includes("2"));
     await page.reload();
-    await page.click('#folder-tabs [data-id="1"]');
+    await page.click('#folder-tabs button:has-text("病院")');
     R.ok("フォルダ: 開き直しても、名前と中の字が残る", (await listed(page)).length === 2 && await text(page, "folder-info-name") === "病院<b>&\"");
     await page.click("#folder-edit");
     R.ok("フォルダ: 「編集」でメニューが出る", await shown(page, "folder-menu"));
@@ -226,7 +243,7 @@ for (const name of names) {
     R.ok("ポップアップ: 暗い背景を押すと閉じる", !(await shown(page, "folders-popup")));
     // 消す
     await go(page, "");
-    await page.click('#folder-tabs [data-id="2"]');
+    await page.click('#folder-tabs button:has-text("ふたつめ")');
     await page.click("#folder-edit");
     await page.click('#folder-menu [data-action="delete"]');
     R.ok("フォルダを消す前に、名前つきで確認する", (await text(page, "confirm-text")).includes("ふたつめ"));
