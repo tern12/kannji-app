@@ -13,6 +13,7 @@
 | 変えた例文(言葉を変えたもの 42、例文だけ 16) | 58 |
 | 訳だけ直した言葉 | 48 |
 | 直した字の意味 | 15 |
+| 作った人が見て決めて、直したもの(録音つきの言葉の訳 13、自分で作った字 3、意見が分かれたもの 3) | 19 |
 | ふりがな・読みのまちがい | 0 |
 
 ## 4回の見直しのしかた
@@ -22,7 +23,7 @@
 3. **訳**: 英語とスペイン語だけを見て、日本語に戻して、元の意味とくらべた。
 4. **別の目**: 1〜3回目の結果を知らない、別の AI エージェント3人が、字を分けて最初から見直した。
 
-直したのは、**私(2・3回目)と、別のエージェント(4回目)の両方が「おかしい」と言ったものだけ**。そのあと、もう1人の何も知らないエージェントに、前と後のどちらがよいかを、どちらが前か伏せて選んでもらった(121 組ぜんぶで、直した後が選ばれた。小さい指摘は取り入れた)。最後に、直した後の言葉を、もう一度1回目から確かめた(問題 0)。
+直したのは、**私(2・3回目)と、別のエージェント(4回目)の両方が「おかしい」と言ったものだけ**(あとから、作った人が見て決めた19個も直した。下の別の表)。そのあと、もう1人の何も知らないエージェントに、前と後のどちらがよいかを、どちらが前か伏せて選んでもらった(121 組ぜんぶで、直した後が選ばれた。小さい指摘は取り入れた)。最後に、直した後の言葉を、もう一度1回目から確かめた(問題 0)。
 
 AI どうしの見直しなので、同じまちがいに気づけないことはある。下の表は、日本語が分かる人が一度見るのがよい。
 
@@ -241,11 +242,40 @@ AI どうしの見直しなので、同じまちがいに気づけないこと�
 | 村 | village; town<br>ciudad; pueblo | village<br>pueblo; aldea | 「ciudad」は「市・大きい町」の意味 |
 | 負 | defeat; negative; -<br>llevar; tomar a su cargo; deber | defeat; negative<br>perder; derrota; negativo | 最後に「-」だけが残っていた |
 
+### 作った人が見て決めたもの(19個)
+
+報告を見て、アプリを作った人が「案のほうに直す」と決めたもの。録音つきの言葉は、訳だけを変えた(言葉と録音は、そのまま)。`tools/word_fixes.json` では `decided: true` が付いている。
+言葉を変えた2字(京・注)は、例文も、新しい言葉に合わせて変えた。今度・急行・調子は、英語と同じまちがいがスペイン語にもあったので、両方変えた。
+
+| 字 | 直す前 | 直した後 | 理由 |
+|---|---|---|---|
+| 着 | 着物(きもの)<br>kimono<br>ropa | 着物(きもの)<br>kimono<br>kimono | 「ropa」は「服」の意味 |
+| 度 | 今度(こんど)<br>this time; now<br>ahora; esta vez | 今度(こんど)<br>next time; this time<br>la próxima vez; esta vez | 「また今度」のように、「次」の意味でよく使う。「now / ahora(今)」の意味はない |
+| 葉 | 言葉(ことば)<br>language; dialect<br>palabra; idioma | 言葉(ことば)<br>word; language<br>palabra; idioma | ふつうは「word」の意味。「dialect(方言)」ではない |
+| 急 | 急行(きゅうこう)<br>hurrying (to somewhere); rushing<br>ir rápidamente; personarse enseguida | 急行(きゅうこう)<br>express (train)<br>(tren) expreso | ふつうは「急行電車」の意味。例文も電車の話 |
+| 調 | 調子(ちょうし)<br>tune; tone<br>tono | 調子(ちょうし)<br>condition<br>estado; condición | ふつうは「体や機械のぐあい」の意味。例文もパソコンの話 |
+| 上 | 年上(としうえ)<br>older; senior<br>viejo; anciano | 年上(としうえ)<br>older; senior<br>mayor (que otra persona) | 「viejo; anciano」は「老人」の意味 |
+| 七 | 七日(なのか)<br>7th day of the month<br>séptimo día del año | 七日(なのか)<br>7th day of the month<br>séptimo día del mes | 「1年の7日目」になっていた |
+| 多 | 多少(たしょう)<br>a little; some<br>cantidad; hasta cierto grado | 多少(たしょう)<br>a little; some<br>un poco; más o menos | 「cantidad」は「量」の意味 |
+| 待 | 待つ(まつ)<br>to wait<br>esperar de; tener la esperanza puesta en | 待つ(まつ)<br>to wait<br>esperar | 「人に期待する」の意味になっていた |
+| 太 | 太い(ふとい)<br>fat; thick<br>gordo; obeso | 太い(ふとい)<br>thick<br>grueso | 「太い」は、線・木・足などに使う。人の体が「太っている」とは違う |
+| 切 | 切る(きる)<br>to cut; to cut through<br>cortar; caer | 切る(きる)<br>to cut; to cut through<br>cortar | 「caer」は「落ちる」の意味 |
+| 県 | 県立(けんりつ)<br>prefectural<br>estatal | 県立(けんりつ)<br>prefectural<br>de la prefectura | 「estatal」は「国の・州の」の意味 |
+| 拾 | 拾う(ひろう)<br>to pick up; to gather<br>reunir; juntar | 拾う(ひろう)<br>to pick up; to gather<br>recoger | 「reunir; juntar」は「集める」の意味 |
+| 菜 | 菜の花(なのはな)<br>rape blossoms<br>flores de colza | 菜の花(なのはな)<br>rapeseed flowers (canola)<br>flores de colza | 「rape」には「性的暴行」の意味もある |
+| 京 | 上京(じょうきょう)<br>going (up) to the capital<br>ir a la capital; ir a Tokio | 京都(きょうと)<br>Kyoto<br>Kioto | 「上京」は、N5〜N4 の人には難しい |
+| 注 | 注目(ちゅうもく)<br>notice; attention<br>prestar atención; poner interés | 注意(ちゅうい)<br>attention; caution<br>atención; cuidado | 「注意」のほうが、ずっとよく使う |
+| 出 | 受付で保険証を出します。<br>I hand in my health insurance card at the reception desk.<br>Entrego mi tarjeta del seguro médico en la recepción. | 雨なので、かばんから傘を出します。<br>It's raining, so I take my umbrella out of my bag.<br>Como llueve, saco el paraguas del bolso. | 今までの保険証は、2025年12月1日で期限が終わった。毎日の生活で使う、別の文にした |
+| 読 | 駅で地図を読みます。<br>I read the map at the station.<br>Leo el mapa en la estación. | 電車で本を読みます。<br>I read a book on the train.<br>Leo un libro en el tren. | 駅で地図を確かめるときは、ふつう「見ます」と言う。「読」の例文なので、「読みます」を使う別の文にした |
+| 上 | 箱の上下に気をつけてください。<br>Please keep the box right side up.<br>Por favor, no ponga la caja al revés. | 箱の上下をまちがえないでください。<br>Please don't put the box upside down.<br>Por favor, no ponga la caja al revés. | 「逆さまにしないで」という意味が、伝わりにくかった |
+| 京 | 姉は、大学に入る時に上京しました。<br>My older sister moved to Tokyo when she started university.<br>Mi hermana mayor se mudó a Tokio al entrar en la universidad. | 来月、家族と京都へ行きます。<br>I'm going to Kyoto with my family next month.<br>El mes que viene voy a Kioto con mi familia. | 言葉を変えたので |
+| 注 | みなさん、黒板に注目してください。<br>Everyone, please look at the blackboard.<br>Todos, miren la pizarra, por favor. | 道を渡る時は、車に注意してください。<br>Please watch out for cars when you cross the street.<br>Al cruzar la calle, tenga cuidado con los coches, por favor. | 言葉を変えたので |
+
 ## 直していないもの
 
 ### 1. 録音が付いている言葉: 訳のまちがい
 
-「録音が付いている言葉は変えない」という決まりなので、直していない。録音は日本語だけなので、**訳だけなら、録音はそのままで直せる**。
+「録音が付いている言葉は変えない」という決まりなので、直していない。録音は日本語だけなので、**訳だけなら、録音はそのままで直せる**(このうち13個は、作った人が決めて、直した。上の「作った人が見て決めたもの」)。
 
 | 字 | 言葉 | 今の訳 | 直す案 |
 |---|---|---|---|
@@ -253,8 +283,6 @@ AI どうしの見直しなので、同じまちがいに気づけないこと�
 | 雨 | 大雨 | heavy rain; torrential rainfall / chaparrón; chubasco | en=heavy rain / es=lluvia fuerte; lluvia intensa |
 | 音 | 音楽 | music / música; movimiento musical | en=music / es=música |
 | 玉 | 目玉 | eyeball / (空) | en=eyeball / es=globo ocular |
-| 七 | 七日 | 7th day of the month / séptimo día del año | en=7th day of the month / es=séptimo día del mes |
-| 上 | 年上 | older; senior / viejo; anciano | en=older (than someone) / es=mayor (que otra persona) |
 | 大 | 大雨 | heavy rain; torrential rainfall / chaparrón; chubasco | en=heavy rain / es=lluvia fuerte; lluvia intensa |
 | 町 | 町長 | town mayor / jefe del pueblo | en=town mayor / es=alcalde (de un pueblo) |
 | 天 | 天気 | weather / clima; los elementos | en=weather / es=tiempo (meteorológico) |
@@ -275,10 +303,7 @@ AI どうしの見直しなので、同じまちがいに気づけないこと�
 | 少 | 少ない | few; little / poco; un poco | en=few; not much / es=poco; escaso |
 | 色 | 茶色 | brown; light brown / café (castaño, marrón) claro | en=brown / es=marrón; café (color) |
 | 図 | 図る | to plan; to attempt / tramar; intentar | en=to plan; to try to achieve / es=planear; procurar |
-| 切 | 切る | to cut; to cut through / cortar; caer | en=to cut / es=cortar |
 | 組 | 組織 | organization; formation / organizar; formar | en=organization / es=organización |
-| 多 | 多少 | a little; some / cantidad; hasta cierto grado | en=a little; somewhat / es=un poco; algo; más o menos |
-| 太 | 太い | fat; thick / gordo; obeso | en=thick / es=grueso |
 | 地 | 地元 | home area; home town / residentes locales; nativos | en=hometown; local area / es=tierra natal; zona donde uno vive |
 | 茶 | 茶色 | brown; light brown / café (castaño, marrón) claro | en=brown / es=marrón; café (color) |
 | 刀 | 刀 | sword (esp. Japanese single-edged) / espada; cuchilla | en=(Japanese) sword / es=espada japonesa; katana |
@@ -286,32 +311,24 @@ AI どうしの見直しなので、同じまちがいに気づけないこと�
 | 寒 | 寒気 | cold; coldness / aire frío | en=cold air / es=aire frío |
 | 漢 | 漢語 | Japanese word of Chinese origin / (空) | es=palabra japonesa de origen chino |
 | 岸 | 岸 | bank; coast / playa; costa | en=shore; bank (of a river) / es=orilla |
-| 急 | 急行 | hurrying (to somewhere); rushing / ir rápidamente; personarse enseguida | en=express (train) / es=(tren) expreso |
 | 球 | 地球 | Earth; the globe / la tierra | en=Earth; the globe / es=la Tierra |
 | 級 | 高級 | high-class; high-grade / clase alta; grado alto | en=high-class; luxury / es=de lujo; de alta calidad |
-| 県 | 県立 | prefectural / estatal | en=prefectural / es=de la prefectura; prefectural |
 | 幸 | 幸い | happiness; blessedness / felicidad; bienaventuranza | en=fortunately; good fortune / es=por suerte; fortuna |
 | 祭 | 祭り | festival; feast / festival; festín | en=festival / es=festival; fiesta |
 | 皿 | 受け皿 | saucer / (空) | en=saucer / es=platillo |
 | 州 | 九州 | Kyūshū / (空) | es=Kyushu (isla del sur de Japón) (enも例文と同じ表記の Kyushu にそろえるとよい) |
-| 拾 | 拾う | to pick up; to gather / reunir; juntar | es=recoger (algo del suelo); encontrar |
 | 集 | 集まり | gathering; meeting / colección; encuentro | es=reunión; encuentro |
 | 暑 | 暑い | hot; warm / caliente; cálido (clima) | en=hot (weather) / es=caluroso; que hace calor |
 | 消 | 消息 | news (from someone); letter / paradero; acontecimiento | es=noticias (de alguien); paradero |
 | 章 | 文章 | writing; composition / frase; escrito | en=text; (piece of) writing / es=texto; escrito |
 | 全 | 全体 | whole; entirety / enteramente; íntegramente | es=totalidad; conjunto; todo |
 | 息 | 消息 | news (from someone); letter / paradero; acontecimiento | es=noticias (de alguien); paradero |
-| 待 | 待つ | to wait / esperar de; tener la esperanza puesta en | es=esperar (a alguien o algo) |
-| 着 | 着物 | kimono / ropa | es=kimono |
 | 帳 | 手帳 | notebook; memo pad / cuaderno | en=pocket planner; pocket notebook / es=agenda; libreta de bolsillo |
-| 調 | 調子 | tune; tone / tono | en=condition; how something is going / es=estado; cómo va o funciona algo |
 | 都 | 都市 | town; city / pueblo; ciudad | en=city / es=ciudad |
-| 度 | 今度 | this time; now / ahora; esta vez | en=next time; sometime soon; this time / es=la próxima vez; un día de estos; esta vez |
 | 反 | 反る | to warp; to curve / (空) | es=combarse; curvarse |
 | 皮 | 毛皮 | fur; skin / peletería; pieles finas | es=piel (de animal con pelo) |
 | 命 | 使命 | mission; errand / misión; recado | en=mission; duty / es=misión; deber |
 | 由 | 理由 | reason; grounds / razón; pretexto | es=razón; motivo |
-| 葉 | 言葉 | language; dialect / palabra; idioma | en=word; language |
 | 練 | 練る | to knead / refinar; forjar | es=amasar; elaborar (un plan) |
 | 路 | 進路 | route; course / curso | en=path after graduation; route; course / es=camino a seguir (después de graduarse); rumbo |
 
@@ -426,18 +443,15 @@ AI どうしの見直しなので、同じまちがいに気づけないこと�
 
 ### 3. 自分で作った29字
 
-決まりなので、変えていない。気になったところだけ:
+決まりなので、変えていない(出・読の例文と、菜の花の訳だけは、作った人が決めて直した)。気になったところだけ:
 
-- **出**「受付で保険証を出します。」: 紙やカードの「健康保険証」は、2025年12月に使えなくなった(今はマイナ保険証か資格確認書)。日本に住む学習者には、古い文になっている
 - **家**「田中家(たなかけ)」「家の中」: 辞書の見出しにはない形(まちがいではない)
 - **飲** 飲食店: 行政・ニュースで使う分類名で、日常会話ではあまり言わない。N5〜N4には「飲み物」のほうが役に立つ → 案: 飲み物【のみもの】
 - **買** 売買: 「売買」は商売・法律・不動産などの硬い言葉で、日常ではほとんど使わない → 案: 買い物【かいもの】
-- **読** 駅で地図を読みます。: 駅で地図を確かめる場面なら「地図を見ます」と言う。「地図を読む」は読み取る能力の話に聞こえる → 案: {電車|でんしゃ}で{本|ほん}を{読|よ}みます。 | en=I read a book on the train. | es=Leo un libro en el tren.
 - **出** 外出: 名詞なのにスペイン語が動詞「salir」になっている → 案: en=going out | es=salida (de casa)
 - **病** 病気で学校を休みます。: 「I miss school」は「学校が恋しい」とも読めてしまう → 案: en=I'm staying home from school because I'm sick. | es=Falto a la escuela porque estoy enfermo.
 - **族** 民族: ニュースや社会科の言葉で、N5〜N4の日常生活ではほとんど使わない → 案: 水族館【すいぞくかん】
 - **学** 子どもを学校に送ります。: 「連れて行く」の意味なら「送っていきます」「学校まで送ります」が自然。「学校に送ります」だけだと物を送るように聞こえることがある → 案: {子|こ}どもを{学校|がっこう}まで{送|おく}ります。 | en=I take my child to school. | es=Llevo a mi hijo a la escuela.
-- **菜** 菜の花: 「rape blossoms」は学習者には「rape(性的暴行)」に見えて不適切に感じられる。今は rapeseed / canola を使う → 案: en=rapeseed flowers (canola) | es=flores de colza
 - **場** 売り場: 「sales area」「sección de ventas」は直訳で、会社の営業部のように聞こえる。店の中の「〜コーナー」の意味 → 案: en=section (of a store); counter | es=sección (de una tienda)
 - **動** 毎朝、体を動かします。: 「move my body」「Muevo el cuerpo」は直訳。日本語は「軽い運動をする」の意味 → 案: en=I get some exercise every morning. | es=Hago un poco de ejercicio todas las mañanas.
 
@@ -447,15 +461,12 @@ AI どうしの見直しなので、同じまちがいに気づけないこと�
 
 | 字 | 今のもの | 気になると言った理由 | 案 |
 |---|---|---|---|
-| 京 | 上京 | (私)N5〜N4 の人には難しい | 京都 |
-| 注 | 注目 | (私)「注意」のほうが、ずっとよく使う | 注意 |
 | 秋 | この公園は、春夏秋冬の花が見られます。 | (私)場所なので「では」のほうがふつう | この公園では、… |
 | 始 | 意味「comenzar; empezar; empezar (trans.)」 | (私)同じ言葉が2回ある | comenzar; empezar |
 | 花 | 開花 | 春のニュースの言葉。会話では「さくらはいつごろ咲きますか」と言う | 花びん【かびん】 |
 | 金 | 大金 | N5の漢字の例としては使う場面が少ない。「金曜日」が毎日の生活で使う言葉 | 金曜日【きんようび】 |
 | 犬 | 毎朝、愛犬とさんぽをします。 | 「愛犬」はペット雑誌や広告の言葉。自分の犬のことを会話で「愛犬」とはあまり言わない | 毎朝、犬とさんぽをします。 \| en=I take my dog for a walk every morning. \| es=Todas las mañanas saco a pasear a mi perro. (音… |
 | 十 | 何十 | 「何十」だけでは使わない(何十年、何十人など)。N5には「十月」などのほうがよい | 十月【じゅうがつ】 |
-| 上 | 箱の上下に気をつけてください。 | 「箱の上と下に注意」と読め、「逆さまにしないで」という意味が伝わりにくい。日本人は「上下をまちがえないで」「逆さまにしないで」と言う | 箱の上下をまちがえないでください。 \| en=Please don't put the box upside down. \| es=Por favor, no ponga la caja al revés. |
 | 森 | 森林の中を歩くと、気持ちがいいです。 | 「森林」は地理・環境の話で使う書き言葉。散歩の話では「森の中を歩くと」と言う | 森の中を歩くと、気持ちがいいです。 \| en=It feels good to walk in the forest. \| es=Es agradable caminar por el bosque. |
 | 正 | 電車は、正午に京都に着きます。 | 「正午」はニュースや時報の硬い言葉。会話では「昼の12時」「お昼」と言う。「ショウ」なら「お正月」のほうが身近 | 正月【しょうがつ】 en=New Year \| es=Año Nuevo。例文: お正月は、家族とすごします。 \| en=I spend New Year's with my family. \| es=Paso el A… |
 | 年 | 年間: (period of) a year / año(s); período de X años | 「período de X años」は辞書の記号がそのまま残っていて読みにくい | en=(for) ... years; period of a year \| es=(durante) ... años; período de un año |
@@ -471,7 +482,6 @@ AI どうしの見直しなので、同じまちがいに気づけないこと�
 | 顔 | ボールが顔面に当たりました。 | 話す時は「顔に当たりました」が自然 | ボールが顔に当たりました。 \| en=The ball hit me in the face. \| es=La pelota me dio en la cara. |
 | 帰 | 帰国: return to one's country / regresar a su país | 名詞なのにスペイン語が動詞 | en=return to one's country \| es=regreso a su país |
 | 弓 | 学校で、弓の練習をしています。 | 学校でする場合は「弓道」と言う。「弓の練習」は少し不自然 | 学校で、弓道の練習をしています。 \| en=I practice kyudo (Japanese archery) at school. \| es=Practico kyudo (tiro con arco japoné… |
-| 京 | 上京: going (up) to the capital / ir a la capital; ir a Tokio | 「going (up) to the capital」は直訳。今は「東京へ行って住むこと」 | en=moving to Tokyo; going to Tokyo \| es=mudarse a Tokio; ir a Tokio |
 | 言 | 発言 | 会議や授業で使う少し硬い言葉。旅行や生活では「方言」のほうがよく話題になる | 方言【ほうげん】 |
 | 光 | 日光が強いので、ぼうしをかぶります。 | 会話では「日差しが強いので」と言う。「日光が強い」は理科の説明のよう | 観光【かんこう】 en=sightseeing \| es=turismo。例文: 京都を観光しました。 \| en=I went sightseeing in Kyoto. \| es=Hice turismo en Kio… |
 | 寺 | 京都で、古い寺院を見て回りました。 | 旅行の話で「寺院」は硬い。ふつうは「お寺」。 | 京都で、古いお寺を見て回りました。 en=I went around looking at old temples in Kyoto. es=Recorrí los templos antiguos de Kioto. |
@@ -516,7 +526,6 @@ AI どうしの見直しなので、同じまちがいに気づけないこと�
 | 息 | 昔の先生の消息を知りたいです。 | 「消息を知りたい」は大人の書き言葉。N5〜N4なら「先生は今どうしているか」と言う。 | 走ったので、息が苦しいです。 \| en=I ran, so I'm out of breath. \| es=He corrido y me falta el aire. |
 | 速 | 急速 | 「急速に」は説明文・ニュースの硬い語。N5〜N4には「速度」や「高速道路」のほうが身近。 | 速度【そくど】 |
 | 炭 | 昔の汽車は、石炭で走りました。 | 昔ずっとそうだったことなので「走っていました」が自然。en「used to run」とも合う。 | 昔の汽車は、石炭で走っていました。 \| en=Trains used to run on coal. \| es=Antes los trenes funcionaban con carbón. |
-| 注 | 注目: notice; attention / prestar atención; poner interés | 名詞なのにesが動詞句(prestar atención; poner interés)。 | es=atención; interés |
 | 丁 | 図書館は、三丁目にあります。 | 「the 3-chome area」「la zona 3-chome」は不自然。住所なのでそのまま言えばよい。 | en=The library is in 3-chome. \| es=La biblioteca está en 3-chome. |
 | 定 | 予定: plans; arrangement / planes; preparativo | es「preparativo」は「準備」で、「予定」ではない。 | en=plan; schedule \| es=plan; programa |
 | 登 | すきな歌手が、テレビに登場しました。 | 番組の宣伝文のような言い方。会話では「テレビに出ました」と言う。 | 登録【とうろく】 en=registration; signing up \| es=registro / 例文: アプリに、メールアドレスを登録しました。 \| en=I registered my email addre… |

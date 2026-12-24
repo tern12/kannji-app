@@ -6,7 +6,8 @@
     python tools/apply_word_fixes.py --write    # index.html に入れる
 
 守っていること:
-    - 自分で作った字(「小学1年生」より前)と、録音(audio)が付いている言葉は、変えない(見つけたら止まる)
+    - 自分で作った字(「小学1年生」より前)と、録音(audio)が付いている言葉は、変えない(見つけたら止まる)。
+      ただし、アプリを作った人が見て決めたもの(decided: true)は変える。録音は日本語なので、訳だけを変えて、録音はそのまま
     - 前の中身が word_fixes.json の old と同じときだけ、書きかえる(だれかが手で直したものは、上書きしない)
     - 直した言葉は、auto: true を消す(add_example_words.py が選び直すときに、消えないように)
 """
@@ -41,6 +42,11 @@ def apply_fix(block, f):
         return block.replace(line.group(), line.group().replace(a, b), 1), "入れた"
     else:
         a, b = "{ " + text_of(old, ("w", "en", "es")) + ", auto: true }", "{ " + text_of(new, ("w", "en", "es", "audio")) + " }"
+        if f.get("decided") and "audio" in old:
+            if new["w"] != old["w"] or new.get("audio") != old["audio"]:
+                sys.exit("止めました: 「{}」は、録音と言葉が合わなくなります".format(f["k"]))
+            a = "{ " + text_of(old, ("w", "en", "es", "audio"))
+            a += ", auto: true }" if a + ", auto: true }" in block else " }"
     if block.count(a) != 1:
         if b in block:
             return block, "もう入っている"
@@ -69,7 +75,7 @@ def main():
         html = fh.read()
     count = {}
     for f in fixes:
-        if f["k"] in own:
+        if f["k"] in own and not f.get("decided"):
             sys.exit("止めました: 「{}」は、自分で作った字です".format(f["k"]))
         start = html.index('    k: "' + f["k"] + '", ')
         end = re.compile(r"^  \},", re.M).search(html, start).end()

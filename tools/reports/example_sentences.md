@@ -49,7 +49,7 @@
 | 九 | 九月になっても、まだ暑いです。 | 九月 | くがつ | きゅうがつ | 例文が正しい。月の名前は「くがつ」(ソフトは数字と「月」を分けて読んでいる) |
 | 四 | 四月に、新しい仕事を始めます。 | 四月 | しがつ | よんがつ | 例文が正しい。月の名前は「しがつ」(同じ理由) |
 | 七 | 七月から、夏休みが始まります。 | 七月 | しちがつ | なながつ | 例文が正しい。月の名前は「しちがつ」(同じ理由) |
-| 上 | 箱の上下に気をつけてください。 | 箱 | はこ | ばこ | 例文が正しい。「この箱」「箱の」のように、1つの言葉のときは「はこ」 |
+| 上 | 箱の上下をまちがえないでください。 | 箱 | はこ | ばこ | 例文が正しい。「この箱」「箱の」のように、1つの言葉のときは「はこ」 |
 | 赤 | 赤道の近くは、一年中暑いです。 | 一年中 | いちねんじゅう | いちねんちゅう | 例文が正しい。「1年の間ずっと」の意味では「じゅう」 |
 | 文 | 大学で日本の文学を学びました。 | 日本 | にほん | にっぽん | どちらも正しい。ふだんよく使い、「日本語」とも同じ「にほん」にした |
 | 林 | 日本は、森林が多い国です。 | 日本 | にほん | にっぽん | どちらも正しい。ふだんよく使い、「日本語」とも同じ「にほん」にした |
@@ -79,7 +79,7 @@
 
 ## アプリにない漢字
 
-例の言葉に入っている字だけ、そのまま使った。ほかの難しい字は、ひらがなにした: 不(思)、便(局)、備(守)、冗(談)、到(着)、加(追)、労(苦)、参(考)、告(広)、因(原)、愛(犬)、断(横)、昆(虫)、材(取)、機(着)、殿(宮)、河(川)、渓(谷)、畔(湖)、紅(葉)、織(組)、請(申)、議(思)、郵(局)、銭(湯)、関(係)、飛(着)、験(受)
+例の言葉に入っている字だけ、そのまま使った。ほかの難しい字は、ひらがなにした: 不(思)、便(局)、備(守)、冗(談)、到(着)、加(追)、労(苦)、参(考)、告(広)、因(原)、愛(犬)、断(横)、昆(虫)、材(取)、機(着)、殿(宮)、河(川)、渓(谷)、渡(注)、畔(湖)、紅(葉)、織(組)、請(申)、議(思)、郵(局)、銭(湯)、関(係)、飛(着)、験(受)
 
 ## 例文(413 字)
 
@@ -120,7 +120,7 @@
 | 十 | この店は、何十年も前からあります。 | このみせは、なんじゅうねんもまえからあります。 | This shop has been here for decades. | Esta tienda lleva décadas aquí. |
 | 女 | 女子トイレはどこですか。 | じょしトイレはどこですか。 | Where is the women's restroom? | ¿Dónde está el baño de mujeres? |
 | 小 | むすこは来年、小学校に入ります。 | むすこはらいねん、しょうがっこうにはいります。 | My son starts elementary school next year. | Mi hijo empieza la escuela primaria el año que viene. |
-| 上 | 箱の上下に気をつけてください。 | はこのじょうげにきをつけてください。 | Please keep the box right side up. | Por favor, no ponga la caja al revés. |
+| 上 | 箱の上下をまちがえないでください。 | はこのじょうげをまちがえないでください。 | Please don't put the box upside down. | Por favor, no ponga la caja al revés. |
 | 森 | 森林の中を歩くと、気持ちがいいです。 | しんりんのなかをあるくと、きもちがいいです。 | It feels good to walk in the forest. | Es agradable caminar por el bosque. |
 | 人 | どのケーキが一番人気ですか。 | どのケーキがいちばんにんきですか。 | Which cake is the most popular? | ¿Cuál es el pastel más popular? |
 | 水 | 水中でも使えるカメラを買いました。 | すいちゅうでもつかえるカメラをかいました。 | I bought a camera that works underwater. | Compré una cámara que funciona bajo el agua. |
@@ -189,7 +189,7 @@
 | 弓 | 学校で、弓の練習をしています。 | がっこうで、ゆみのれんしゅうをしています。 | I practice archery at school. | Practico tiro con arco en la escuela. |
 | 牛 | スーパーで、牛肉が安かったです。 | スーパーで、ぎゅうにくがやすかったです。 | Beef was cheap at the supermarket. | La carne de res estaba barata en el supermercado. |
 | 魚 | 子どもが金魚にえさをやっています。 | こどもがきんぎょにえさをやっています。 | My child is feeding the goldfish. | Mi hijo está dando de comer al pez dorado. |
-| 京 | 姉は、大学に入る時に上京しました。 | あねは、だいがくにはいるときにじょうきょうしました。 | My older sister moved to Tokyo when she started university. | Mi hermana mayor se mudó a Tokio al entrar en la universidad. |
+| 京 | 来月、家族と京都へ行きます。 | らいげつ、かぞくときょうとへいきます。 | I'm going to Kyoto with my family next month. | El mes que viene voy a Kioto con mi familia. |
 | 強 | 図書館で、三時間勉強しました。 | としょかんで、さんじかんべんきょうしました。 | I studied for three hours at the library. | Estudié tres horas en la biblioteca. |
 | 教 | 教室では、日本語で話しましょう。 | きょうしつでは、にほんごではなしましょう。 | Let's speak Japanese in the classroom. | Hablemos en japonés en el aula. |
 | 近 | 近代の日本の絵を見に行きました。 | きんだいのにほんのえをみにいきました。 | I went to see modern Japanese paintings. | Fui a ver pinturas japonesas modernas. |
@@ -428,7 +428,7 @@
 | 談 | 今の話は、冗談です。 | いまのはなしは、じょうだんです。 | What I just said was a joke. | Lo que acabo de decir era una broma. |
 | 着 | 飛行機は、三時に到着します。 | ひこうきは、さんじにとうちゃくします。 | The plane arrives at three. | El avión llega a las tres. |
 | 柱 | 鳥が、電柱の上に止まっています。 | とりが、でんちゅうのうえにとまっています。 | A bird is sitting on top of the utility pole. | Hay un pájaro posado en lo alto del poste de la luz. |
-| 注 | みなさん、黒板に注目してください。 | みなさん、こくばんにちゅうもくしてください。 | Everyone, please look at the blackboard. | Todos, miren la pizarra, por favor. |
+| 注 | 道を渡る時は、車に注意してください。 | みちをわたるときは、くるまにちゅういしてください。 | Please watch out for cars when you cross the street. | Al cruzar la calle, tenga cuidado con los coches, por favor. |
 | 丁 | 図書館は、三丁目にあります。 | としょかんは、さんちょうめにあります。 | The library is in the 3-chome area. | La biblioteca está en la zona 3-chome. |
 | 帳 | 予定を、手帳に書いておきます。 | よていを、てちょうにかいておきます。 | I write my plans down in my planner. | Apunto mis planes en la agenda. |
 | 調 | パソコンの調子が悪いです。 | パソコンのちょうしがわるいです。 | My computer isn't working well. | Mi ordenador no funciona bien. |
@@ -519,13 +519,13 @@
 | 買 | スーパーで牛乳を買います。 | スーパーでぎゅうにゅうをかいます。 | I buy milk at the supermarket. | Compro leche en el supermercado. |
 | 買 | 薬局で薬を買いました。 | やっきょくでくすりをかいました。 | I bought medicine at the pharmacy. | Compré medicina en la farmacia. |
 | 読 | 薬の説明を読みます。 | くすりのせつめいをよみます。 | I read the instructions for the medicine. | Leo las instrucciones de la medicina. |
-| 読 | 駅で地図を読みます。 | えきでちずをよみます。 | I read the map at the station. | Leo el mapa en la estación. |
+| 読 | 電車で本を読みます。 | でんしゃでほんをよみます。 | I read a book on the train. | Leo un libro en el tren. |
 | 書 | 受付で名前を書きます。 | うけつけでなまえをかきます。 | I write my name at the reception desk. | Escribo mi nombre en la recepción. |
 | 書 | 薬の袋に名前が書いてあります。 | くすりのふくろになまえがかいてあります。 | The name is written on the medicine bag. | El nombre está escrito en la bolsa de la medicina. |
 | 入 | 店に入ります。 | みせにはいります。 | I go into the shop. | Entro en la tienda. |
 | 入 | 袋に野菜を入れます。 | ふくろにやさいをいれます。 | I put the vegetables in the bag. | Meto las verduras en la bolsa. |
 | 出 | 病院を出て、薬局に行きます。 | びょういんをでて、やっきょくにいきます。 | I leave the hospital and go to the pharmacy. | Salgo del hospital y voy a la farmacia. |
-| 出 | 受付で保険証を出します。 | うけつけでほけんしょうをだします。 | I hand in my health insurance card at the reception desk. | Entrego mi tarjeta del seguro médico en la recepción. |
+| 出 | 雨なので、かばんから傘を出します。 | あめなので、かばんからかさをだします。 | It's raining, so I take my umbrella out of my bag. | Como llueve, saco el paraguas del bolso. |
 | 売 | この店は野菜を売っています。 | このみせはやさいをうっています。 | This shop sells vegetables. | Esta tienda vende verduras. |
 | 売 | 病院の売店で水を買います。 | びょういんのばいてんでみずをかいます。 | I buy water at the hospital kiosk. | Compro agua en el quiosco del hospital. |
 | 住 | 駅の近くに住んでいます。 | えきのちかくにすんでいます。 | I live near the station. | Vivo cerca de la estación. |
