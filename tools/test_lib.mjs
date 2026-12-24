@@ -4,11 +4,11 @@
 //   npm install playwright
 //   npx playwright install chromium webkit
 // 動かし方(リポジトリのいちばん上のフォルダで。PLAYWRIGHT_DIR は、上の npm install をしたフォルダ):
-//   PLAYWRIGHT_DIR=/path/to/folder node tools/test_basic.mjs
+//   PLAYWRIGHT_DIR=/path/to/folder node tools/test_features.mjs
 //
 // 本物の Firebase には、つながない:
 //   テスト用のサーバー(127.0.0.1)以外への通信は、全部止める。
-//   ログインの見た目を確かめるときだけ、下の FAKE_AUTH(にせもの)を代わりに渡す。
+//   ログインとクラウドへの保存を確かめるときだけ、下の FAKE_AUTH(にせもの)を代わりに渡す。
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,9 +22,36 @@ export const playwright = require("playwright");
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".mp3": "audio/mpeg", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
+// にせもののクラウド。人の ID → { version: 何回目に書いたものか, data: 記録 }。どのブラウザ(端末)からも、同じものが見える。
+// テストから、直接見たり、書きかえたりしてよい。cloud.fail = true にすると、読むのも書くのも断る。cloud.delay は、返事を待たせる時間(ミリ秒)。
+// cloud.beforeAnswer に関数を入れると、書き終わってから返事をするまでの間に、1回だけ動かす
+export function makeCloud() { return { docs: {}, fail: false, delay: 0, beforeAnswer: null, reads: 0, writes: 0 }; }
+
+function answerCloud(cloud, req, res) {
+  let body = "";
+  req.on("data", function (part) { body += part; });
+  req.on("end", async function () {
+    const uid = new URL(req.url, "http://x").searchParams.get("uid");
+    const send = function (status, value) { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(value)); };
+    if (cloud.delay) await new Promise(function (resolve) { setTimeout(resolve, cloud.delay); });
+    if (cloud.fail) return send(403, {});
+    const now = cloud.docs[uid] || { version: 0, data: null };
+    if (req.method === "GET") { cloud.reads++; return send(200, now); }
+    const { version, data } = JSON.parse(body);
+    if (version !== now.version) return send(409, {});  // 読んでから書くまでに、ほかの端末が書いていた
+    cloud.writes++;
+    cloud.docs[uid] = { version: version + 1, data: Object.assign({}, now.data, data) };
+    const task = cloud.beforeAnswer;
+    cloud.beforeAnswer = null;
+    if (task) await task();
+    send(200, {});
+  });
+}
+
 // index.html と audio/ などを出すだけの、小さなサーバー。空いている番号を使う
-export function startServer(root = path.resolve(process.env.TEST_ROOT || ROOT)) {
+export function startServer(root = path.resolve(process.env.TEST_ROOT || ROOT), cloud = makeCloud()) {
   const server = http.createServer(function (req, res) {
+    if (req.url.startsWith("/__cloud?")) { answerCloud(cloud, req, res); return; }
     const name = decodeURIComponent(new URL(req.url, "http://x").pathname);
     const file = path.join(root, name === "/" ? "index.html" : name);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -41,23 +68,25 @@ export function startServer(root = path.resolve(process.env.TEST_ROOT || ROOT)) 
     res.end(body);
   });
   return new Promise(function (resolve) {
-    server.listen(0, "127.0.0.1", function () { resolve({ server, url: "http://127.0.0.1:" + server.address().port + "/" }); });
+    server.listen(0, "127.0.0.1", function () { resolve({ server, cloud, url: "http://127.0.0.1:" + server.address().port + "/" }); });
   });
 }
 
-// にせもののログイン。window.__fakeAuth.fail に番号(auth/…)を入れると、失敗する
+// にせもののログインと、にせもののクラウド(上の makeCloud と話す)。window.__fakeAuth.fail に番号(auth/…)を入れると、ログインとログアウトが失敗する。
+// window.__fakeAuth.uid を変えると、別の人としてログインする。ほかのタブでのログイン・ログアウトも、本物と同じように伝わる
 export const FAKE_AUTH = {
   "firebase-app.js": "export function initializeApp() { return {}; }",
   "firebase-auth.js": `
     let tell = function () {};
     const KEY = "__fakeUser";
     const read = function () { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
-    window.__fakeAuth = { fail: "" };
+    window.__fakeAuth = { fail: "", uid: "user-1" };
+    window.addEventListener("storage", function (e) { if (e.key === KEY || e.key === null) tell(read()); });
     export function getAuth() { return {}; }
     export class GoogleAuthProvider {}
     export async function signInWithPopup() {
       if (window.__fakeAuth.fail) throw Object.assign(new Error("fake"), { code: window.__fakeAuth.fail });
-      localStorage.setItem(KEY, JSON.stringify({ email: "test.user.with.a.very.long.address@example.com" }));
+      localStorage.setItem(KEY, JSON.stringify({ uid: window.__fakeAuth.uid, email: "test.user.with.a.very.long.address@example.com" }));
       tell(read());
     }
     export async function signOut() {
@@ -66,6 +95,29 @@ export const FAKE_AUTH = {
       tell(null);
     }
     export function onAuthStateChanged(auth, callback) { tell = callback; setTimeout(function () { callback(read()); }, 0); }`,
+  "firebase-firestore-lite.js": `
+    export function getFirestore() { return {}; }
+    export function doc(db, users, uid) { return { users, uid }; }
+    async function ask(ref, options) {
+      if (ref.users !== "users") throw new Error("保存先が違う: " + ref.users);
+      const answer = await fetch("/__cloud?uid=" + encodeURIComponent(ref.uid), options);
+      if (answer.status === 409) return null;
+      if (!answer.ok) throw Object.assign(new Error("fake"), { code: "permission-denied" });
+      return answer.json();
+    }
+    const found = function (now) { return { exists: function () { return now.data !== null; }, data: function () { return now.data; } }; };
+    export async function getDoc(ref) { return found(await ask(ref)); }
+    export async function runTransaction(db, body) {
+      for (let i = 0; i < 5; i++) {
+        let version, to, data = null;
+        await body({
+          get: async function (ref) { const now = await ask(ref); version = now.version; to = ref; return found(now); },
+          set: function (ref, next, options) { if (!options || !options.merge) throw new Error("merge がない"); data = next; },
+        });
+        if (!data || await ask(to, { method: "POST", body: JSON.stringify({ version, data }) })) return;
+      }
+      throw Object.assign(new Error("fake"), { code: "aborted" });
+    }`,
 };
 
 // 新しいブラウザの入れもの(保存しているものは空)を作って、ページを1つ開く用意をする。
@@ -92,6 +144,7 @@ export async function openPage(browser, url, { width = 375, height = 667, lang =
   page.on("console", function (m) {
     if (m.type() !== "error") return;
     if (/ERR_FAILED|Failed to load resource|access control checks|Cross-Origin|CORS/i.test(m.text()) && /gstatic\.com|firebase/.test(m.text() + (m.location().url || ""))) return;  // わざと止めた Firebase
+    if (/Failed to load resource/.test(m.text()) && (m.location().url || "").includes("/__cloud?")) return;  // わざと断った・オフラインにした、にせもののクラウド
     errors.push("コンソール: " + m.text() + " " + (m.location().url || ""));
   });
   await page.goto(url);
