@@ -1,0 +1,2786 @@
+[
+ {
+  "k": "早",
+  "kind": "言葉",
+  "old": {
+   "w": "{早春|そうしゅん}",
+   "en": "early spring",
+   "es": "al inicio de la primavera"
+  },
+  "new": {
+   "w": "{早朝|そうちょう}",
+   "en": "early morning",
+   "es": "primera hora de la mañana"
+  },
+  "why": "「早春」は、ふだんの会話であまり使わない"
+ },
+ {
+  "k": "足",
+  "kind": "言葉",
+  "old": {
+   "w": "{発足|ほっそく}",
+   "en": "starting; inauguration",
+   "es": "apertura; inauguración"
+  },
+  "new": {
+   "w": "{遠足|えんそく}",
+   "en": "school trip; field trip",
+   "es": "excursión",
+   "audio": "9060b"
+  },
+  "why": "「発足(ほっそく)」はニュースの言葉で、N5〜N4 の人には難しい"
+ },
+ {
+  "k": "竹",
+  "kind": "言葉",
+  "old": {
+   "w": "{爆竹|ばくちく}",
+   "en": "firecracker",
+   "es": "petardo"
+  },
+  "new": {
+   "w": "{竹林|ちくりん}",
+   "en": "bamboo grove",
+   "es": "bosque de bambú"
+  },
+  "why": "「爆竹」は、生活でほとんど使わない"
+ },
+ {
+  "k": "土",
+  "kind": "言葉",
+  "old": {
+   "w": "{国土|こくど}",
+   "en": "country; territory",
+   "es": "territorio nacional"
+  },
+  "new": {
+   "w": "{土曜日|どようび}",
+   "en": "Saturday",
+   "es": "sábado"
+  },
+  "why": "「国土」はかたい言葉。同じ読みで、毎日の生活で使う言葉がある"
+ },
+ {
+  "k": "白",
+  "kind": "言葉",
+  "old": {
+   "w": "{明白|めいはく}",
+   "en": "obvious; clear",
+   "es": "obvio; evidente"
+  },
+  "new": {
+   "w": "{白菜|はくさい}",
+   "en": "Chinese cabbage; napa cabbage",
+   "es": "col china"
+  },
+  "why": "「明白」はかたい言葉"
+ },
+ {
+  "k": "木",
+  "kind": "言葉",
+  "old": {
+   "w": "{土木|どぼく}",
+   "en": "engineering works; civil engineering",
+   "es": "obra pública"
+  },
+  "new": {
+   "w": "{木曜日|もくようび}",
+   "en": "Thursday",
+   "es": "jueves"
+  },
+  "why": "「土木」は仕事の言葉で、N5 の人には難しい",
+  "row": "モク"
+ },
+ {
+  "k": "記",
+  "kind": "言葉",
+  "old": {
+   "w": "{書記|しょき}",
+   "en": "clerk; secretary",
+   "es": "oficinista; secretario"
+  },
+  "new": {
+   "w": "{日記|にっき}",
+   "en": "diary; journal",
+   "es": "diario"
+  },
+  "why": "「書記」は、ふだんあまり使わない"
+ },
+ {
+  "k": "原",
+  "kind": "言葉",
+  "old": {
+   "w": "{原子力|げんしりょく}",
+   "en": "atomic energy; nuclear power",
+   "es": "energía nuclear; energía atómica"
+  },
+  "new": {
+   "w": "{原因|げんいん}",
+   "en": "cause",
+   "es": "causa"
+  },
+  "why": "「原子力」は、ふだんの会話の言葉ではない"
+ },
+ {
+  "k": "広",
+  "kind": "言葉",
+  "old": {
+   "w": "{広大|こうだい}",
+   "en": "vast; extensive",
+   "es": "enorme; muy grande"
+  },
+  "new": {
+   "w": "{広告|こうこく}",
+   "en": "advertisement",
+   "es": "anuncio; publicidad"
+  },
+  "why": "「広大」はかたい書き言葉"
+ },
+ {
+  "k": "考",
+  "kind": "言葉",
+  "old": {
+   "w": "{思考|しこう}",
+   "en": "thought; consideration",
+   "es": "pensar; mentalidad"
+  },
+  "new": {
+   "w": "{参考|さんこう}",
+   "en": "reference",
+   "es": "referencia"
+  },
+  "why": "「思考」はかたい書き言葉"
+ },
+ {
+  "k": "合",
+  "kind": "言葉",
+  "old": {
+   "w": "{合意|ごうい}",
+   "en": "(coming to an) agreement; consent",
+   "es": "acuerdo; consentimiento"
+  },
+  "new": {
+   "w": "{都合|つごう}",
+   "en": "convenience; one's schedule",
+   "es": "conveniencia; disponibilidad"
+  },
+  "why": "「合意」はニュースや契約の言葉"
+ },
+ {
+  "k": "細",
+  "kind": "言葉",
+  "old": {
+   "w": "{細工|さいく}",
+   "en": "work; workmanship",
+   "es": "artesanía; orfebrería"
+  },
+  "new": {
+   "w": "{明細|めいさい}",
+   "en": "details; itemized statement",
+   "es": "detalle; desglose"
+  },
+  "why": "「細工」は、ふだんあまり使わない"
+ },
+ {
+  "k": "思",
+  "kind": "言葉",
+  "old": {
+   "w": "{思考|しこう}",
+   "en": "thought; consideration",
+   "es": "pensar; mentalidad"
+  },
+  "new": {
+   "w": "{不思議|ふしぎ}な",
+   "en": "mysterious; strange",
+   "es": "misterioso; extraño"
+  },
+  "why": "「思考」はかたい書き言葉"
+ },
+ {
+  "k": "弱",
+  "kind": "言葉",
+  "old": {
+   "w": "{病弱|びょうじゃく}",
+   "en": "weak (constitution); sickly",
+   "es": "constitución débil"
+  },
+  "new": {
+   "w": "{弱点|じゃくてん}",
+   "en": "weak point; weakness",
+   "es": "punto débil"
+  },
+  "why": "「病弱」は、ふだんあまり使わない"
+ },
+ {
+  "k": "心",
+  "kind": "言葉",
+  "old": {
+   "w": "{心理|しんり}",
+   "en": "state of mind; mentality",
+   "es": "mentalidad"
+  },
+  "new": {
+   "w": "{心配|しんぱい}",
+   "en": "worry; concern",
+   "es": "preocupación"
+  },
+  "why": "「心理」はかたい言葉。同じ読みで、毎日使う言葉がある"
+ },
+ {
+  "k": "台",
+  "kind": "言葉",
+  "old": {
+   "w": "{土台|どだい}",
+   "en": "foundation; base",
+   "es": "base"
+  },
+  "new": {
+   "w": "{台所|だいどころ}",
+   "en": "kitchen",
+   "es": "cocina",
+   "audio": "6240j"
+  },
+  "why": "「土台」は建物の言葉。同じ読みで、毎日使う言葉がある"
+ },
+ {
+  "k": "昼",
+  "kind": "言葉",
+  "old": {
+   "w": "{昼夜|ちゅうや}",
+   "en": "day and night",
+   "es": "día y noche"
+  },
+  "new": {
+   "w": "{昼食|ちゅうしょく}",
+   "en": "lunch",
+   "es": "almuerzo"
+  },
+  "why": "「昼夜」はかたい書き言葉"
+ },
+ {
+  "k": "点",
+  "kind": "言葉",
+  "old": {
+   "w": "{重点|じゅうてん}",
+   "en": "important point; emphasis",
+   "es": "orientación; enfoque"
+  },
+  "new": {
+   "w": "{終点|しゅうてん}",
+   "en": "last stop; end of the line",
+   "es": "última parada; final de la línea"
+  },
+  "why": "「重点」はかたい言葉"
+ },
+ {
+  "k": "当",
+  "kind": "言葉",
+  "old": {
+   "w": "{当局|とうきょく}",
+   "en": "authorities; relevant authorities",
+   "es": "autoridades correspondientes"
+  },
+  "new": {
+   "w": "{当日|とうじつ}",
+   "en": "the day itself; the day of (an event)",
+   "es": "el mismo día; el día (de un evento)"
+  },
+  "why": "「当局」はニュースの言葉"
+ },
+ {
+  "k": "答",
+  "kind": "言葉",
+  "old": {
+   "w": "{問答|もんどう}",
+   "en": "questions and answers; dialogue",
+   "es": "preguntas y respuestas; diálogo"
+  },
+  "new": {
+   "w": "{回答|かいとう}",
+   "en": "reply; answer",
+   "es": "respuesta"
+  },
+  "why": "「問答」は、ふだんほとんど使わない"
+ },
+ {
+  "k": "聞",
+  "kind": "言葉",
+  "old": {
+   "w": "{見聞|けんぶん}",
+   "en": "information; experience",
+   "es": "información; conocimiento"
+  },
+  "new": {
+   "w": "{新聞|しんぶん}",
+   "en": "newspaper",
+   "es": "periódico",
+   "audio": "65b0a"
+  },
+  "why": "「見聞」はかたい言葉。同じ読みで、毎日使う言葉がある"
+ },
+ {
+  "k": "夜",
+  "kind": "言葉",
+  "old": {
+   "w": "{前夜|ぜんや}",
+   "en": "last night; the previous night",
+   "es": "noche anterior; víspera"
+  },
+  "new": {
+   "w": "{今夜|こんや}",
+   "en": "tonight; this evening",
+   "es": "esta noche"
+  },
+  "why": "「前夜」より「今夜」のほうが、ずっとよく使う"
+ },
+ {
+  "k": "理",
+  "kind": "言葉",
+  "old": {
+   "w": "{代理|だいり}",
+   "en": "representation; agency",
+   "es": "representar (estar en nombre de ~)"
+  },
+  "new": {
+   "w": "{理由|りゆう}",
+   "en": "reason",
+   "es": "razón; motivo",
+   "audio": "7531d"
+  },
+  "why": "「代理」より「理由」のほうが、ずっとよく使う"
+ },
+ {
+  "k": "横",
+  "kind": "言葉",
+  "old": {
+   "w": "{横転|おうてん}",
+   "en": "toppling sideways; turning sideways",
+   "es": "volcar"
+  },
+  "new": {
+   "w": "{横断歩道|おうだんほどう}",
+   "en": "pedestrian crossing; crosswalk",
+   "es": "paso de peatones"
+  },
+  "why": "「横転」は事故のニュースの言葉"
+ },
+ {
+  "k": "化",
+  "kind": "言葉",
+  "old": {
+   "w": "{強化|きょうか}",
+   "en": "strengthening; intensifying",
+   "es": "refuerzo; fortalecimiento"
+  },
+  "new": {
+   "w": "{文化|ぶんか}",
+   "en": "culture",
+   "es": "cultura"
+  },
+  "why": "「強化」より「文化」のほうが、ずっとよく使う"
+ },
+ {
+  "k": "起",
+  "kind": "言葉",
+  "old": {
+   "w": "{発起人|ほっきにん}",
+   "en": "originator; promoter",
+   "es": "promotores"
+  },
+  "new": {
+   "w": "{起動|きどう}",
+   "en": "starting up (a computer, app, etc.)",
+   "es": "arranque; inicio (de un ordenador, etc.)"
+  },
+  "why": "「発起人」は、ふだんほとんど使わない"
+ },
+ {
+  "k": "宮",
+  "kind": "言葉",
+  "old": {
+   "w": "{宮中|きゅうちゅう}",
+   "en": "imperial court",
+   "es": "corte imperial"
+  },
+  "new": {
+   "w": "{宮殿|きゅうでん}",
+   "en": "palace",
+   "es": "palacio"
+  },
+  "why": "「宮中」は、ふだんほとんど使わない"
+ },
+ {
+  "k": "局",
+  "kind": "言葉",
+  "old": {
+   "w": "{当局|とうきょく}",
+   "en": "authorities; relevant authorities",
+   "es": "autoridades correspondientes"
+  },
+  "new": {
+   "w": "{郵便局|ゆうびんきょく}",
+   "en": "post office",
+   "es": "oficina de correos"
+  },
+  "why": "「当局」はニュースの言葉。同じ読みで、生活で使う言葉がある"
+ },
+ {
+  "k": "区",
+  "kind": "言葉",
+  "old": {
+   "w": "{区画|くかく}",
+   "en": "division; section",
+   "es": "compartimiento; sección"
+  },
+  "new": {
+   "w": "{地区|ちく}",
+   "en": "district; area",
+   "es": "distrito; zona"
+  },
+  "why": "「区画」は、ふだんあまり使わない"
+ },
+ {
+  "k": "苦",
+  "kind": "言葉",
+  "old": {
+   "w": "{苦心|くしん}",
+   "en": "pains; hard work",
+   "es": "sufrimiento; esfuerzo"
+  },
+  "new": {
+   "w": "{苦労|くろう}",
+   "en": "hardship; trouble",
+   "es": "dificultad; esfuerzo"
+  },
+  "why": "「苦心」はかたい。「苦労」がふつう"
+ },
+ {
+  "k": "湖",
+  "kind": "言葉",
+  "old": {
+   "w": "{湖沼|こしょう}",
+   "en": "lake; marsh",
+   "es": "lagos y pantanos"
+  },
+  "new": {
+   "w": "{湖畔|こはん}",
+   "en": "lakeside; lakeshore",
+   "es": "orilla del lago"
+  },
+  "why": "「湖沼」は地理の本の言葉"
+ },
+ {
+  "k": "受",
+  "kind": "言葉",
+  "old": {
+   "w": "{受注|じゅちゅう}",
+   "en": "accepting an order; receiving an order",
+   "es": "recepción de un pedido"
+  },
+  "new": {
+   "w": "{受験|じゅけん}",
+   "en": "taking an (entrance) exam",
+   "es": "presentarse a un examen (de ingreso)"
+  },
+  "why": "「受注」は会社の仕事の言葉"
+ },
+ {
+  "k": "終",
+  "kind": "言葉",
+  "old": {
+   "w": "{終始|しゅうし}",
+   "en": "beginning and end",
+   "es": "siempre; de principio a fin"
+  },
+  "new": {
+   "w": "{終電|しゅうでん}",
+   "en": "last train (of the day)",
+   "es": "último tren (del día)"
+  },
+  "why": "「終始」はかたい書き言葉"
+ },
+ {
+  "k": "集",
+  "kind": "言葉",
+  "old": {
+   "w": "{集会|しゅうかい}",
+   "en": "meeting; assembly",
+   "es": "reunión; asamblea"
+  },
+  "new": {
+   "w": "{集合|しゅうごう}",
+   "en": "meeting up; gathering",
+   "es": "reunión; encuentro"
+  },
+  "why": "「集会」より「集合」のほうが、よく使う"
+ },
+ {
+  "k": "申",
+  "kind": "言葉",
+  "old": {
+   "w": "{答申|とうしん}",
+   "en": "report; reply",
+   "es": "informe; reporte"
+  },
+  "new": {
+   "w": "{申請|しんせい}",
+   "en": "application; request",
+   "es": "solicitud"
+  },
+  "why": "「答申」は役所の言葉。「申請」は、外国の人が生活でよく使う"
+ },
+ {
+  "k": "進",
+  "kind": "言葉",
+  "old": {
+   "w": "{進出|しんしゅつ}",
+   "en": "advance",
+   "es": "avance"
+  },
+  "new": {
+   "w": "{進学|しんがく}",
+   "en": "going on to a higher school",
+   "es": "pasar a un nivel superior de estudios"
+  },
+  "why": "「進出」は会社のニュースの言葉"
+ },
+ {
+  "k": "他",
+  "kind": "言葉",
+  "old": {
+   "w": "{他方|たほう}",
+   "en": "one (esp. of two); the other",
+   "es": "por el otro lado; en comparación"
+  },
+  "new": {
+   "w": "{他人|たにん}",
+   "en": "other people; stranger",
+   "es": "otra persona; extraño"
+  },
+  "why": "「他方」はかたい書き言葉"
+ },
+ {
+  "k": "打",
+  "kind": "言葉",
+  "old": {
+   "w": "{打開|だかい}",
+   "en": "break in the deadlock",
+   "es": "irrumpir; romper"
+  },
+  "new": {
+   "w": "{打者|だしゃ}",
+   "en": "batter (in baseball)",
+   "es": "bateador"
+  },
+  "why": "「打開」はニュースの言葉"
+ },
+ {
+  "k": "談",
+  "kind": "言葉",
+  "old": {
+   "w": "{会談|かいだん}",
+   "en": "talks (i.e. formal discussions)",
+   "es": "conversación; conferencia"
+  },
+  "new": {
+   "w": "{冗談|じょうだん}",
+   "en": "joke",
+   "es": "broma"
+  },
+  "why": "「会談」は政治や会社のニュースの言葉"
+ },
+ {
+  "k": "着",
+  "kind": "言葉",
+  "old": {
+   "w": "{先着|せんちゃく}",
+   "en": "arriving first",
+   "es": "llegada con anterioridad"
+  },
+  "new": {
+   "w": "{到着|とうちゃく}",
+   "en": "arrival",
+   "es": "llegada"
+  },
+  "why": "「先着」より「到着」のほうが、ずっとよく使う"
+ },
+ {
+  "k": "追",
+  "kind": "言葉",
+  "old": {
+   "w": "{追放|ついほう}",
+   "en": "exile; banishment",
+   "es": "exilio; destierro"
+  },
+  "new": {
+   "w": "{追加|ついか}",
+   "en": "addition; adding",
+   "es": "añadido; adición"
+  },
+  "why": "「追放」は、ふだんほとんど使わない"
+ },
+ {
+  "k": "落",
+  "kind": "言葉",
+  "old": {
+   "w": "{集落|しゅうらく}",
+   "en": "settlement; village",
+   "es": "aldea; villa"
+  },
+  "new": {
+   "w": "{落書|らくが}き",
+   "en": "graffiti; scribble",
+   "es": "grafiti; garabato"
+  },
+  "why": "「集落」はニュースや地理の言葉"
+ },
+ {
+  "k": "早",
+  "kind": "例文",
+  "old": {
+   "ja": "{早春|そうしゅん}の{山|やま}は、まだ{寒|さむ}いです。",
+   "en": "The mountains are still cold in early spring.",
+   "es": "Al principio de la primavera todavía hace frío en la montaña."
+  },
+  "new": {
+   "ja": "{早朝|そうちょう}の{電車|でんしゃ}は、すいています。",
+   "en": "Early morning trains aren't crowded.",
+   "es": "A primera hora de la mañana, los trenes van casi vacíos."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "足",
+  "kind": "例文",
+  "old": {
+   "ja": "{新|あたら}しいサッカーチームが{発足|ほっそく}しました。",
+   "en": "A new soccer team was started.",
+   "es": "Se formó un nuevo equipo de fútbol."
+  },
+  "new": {
+   "ja": "あしたの{遠足|えんそく}が、{楽|たの}しみです。",
+   "en": "I'm looking forward to tomorrow's school trip.",
+   "es": "Tengo muchas ganas de ir a la excursión de mañana."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "竹",
+  "kind": "例文",
+  "old": {
+   "ja": "{爆竹|ばくちく}の{大|おお}きな{音|おと}におどろきました。",
+   "en": "I was startled by the loud noise of the firecrackers.",
+   "es": "Me asustó el ruido de los petardos."
+  },
+  "new": {
+   "ja": "{京都|きょうと}で、{竹林|ちくりん}を{歩|ある}きました。",
+   "en": "I walked through a bamboo grove in Kyoto.",
+   "es": "Paseé por un bosque de bambú en Kioto."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "土",
+  "kind": "例文",
+  "old": {
+   "ja": "この{国|くに}は、{国土|こくど}の{半分|はんぶん}が{森|もり}です。",
+   "en": "Half of this country's land is forest.",
+   "es": "La mitad del territorio de este país es bosque."
+  },
+  "new": {
+   "ja": "{土曜日|どようび}は、{家|いえ}でゆっくりします。",
+   "en": "I relax at home on Saturdays.",
+   "es": "Los sábados descanso en casa."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "白",
+  "kind": "例文",
+  "old": {
+   "ja": "この{問題|もんだい}の{答|こた}えは{明白|めいはく}です。",
+   "en": "The answer to this question is obvious.",
+   "es": "La respuesta a esta pregunta es obvia."
+  },
+  "new": {
+   "ja": "スーパーで、{白菜|はくさい}を{買|か}いました。",
+   "en": "I bought a Chinese cabbage at the supermarket.",
+   "es": "Compré una col china en el supermercado."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "木",
+  "kind": "例文",
+  "old": {
+   "ja": "{父|ちち}は、{土木|どぼく}の{仕事|しごと}をしています。",
+   "en": "My father works in civil engineering.",
+   "es": "Mi padre trabaja en ingeniería civil."
+  },
+  "new": {
+   "ja": "{木曜日|もくようび}に、{友|とも}だちと{会|あ}います。",
+   "en": "I'm meeting a friend on Thursday.",
+   "es": "El jueves voy a ver a un amigo."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "記",
+  "kind": "例文",
+  "old": {
+   "ja": "{今年|ことし}は、クラブの{書記|しょき}をしています。",
+   "en": "I'm the club secretary this year.",
+   "es": "Este año soy secretario del club."
+  },
+  "new": {
+   "ja": "ねる{前|まえ}に、{日記|にっき}を{書|か}きます。",
+   "en": "I write in my diary before bed.",
+   "es": "Escribo en mi diario antes de dormir."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "原",
+  "kind": "例文",
+  "old": {
+   "ja": "{大学|だいがく}で、{原子力|げんしりょく}を{勉強|べんきょう}しています。",
+   "en": "I'm studying nuclear energy at university.",
+   "es": "Estudio energía nuclear en la universidad."
+  },
+  "new": {
+   "ja": "{火事|かじ}の{原因|げんいん}は、たばこでした。",
+   "en": "The fire was caused by a cigarette.",
+   "es": "La causa del incendio fue un cigarrillo."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "広",
+  "kind": "例文",
+  "old": {
+   "ja": "{北海道|ほっかいどう}で、{広大|こうだい}な{花畑|はなばたけ}を{見|み}ました。",
+   "en": "I saw vast flower fields in Hokkaido.",
+   "es": "Vi enormes campos de flores en Hokkaido."
+  },
+  "new": {
+   "ja": "{駅|えき}に、{大|おお}きい{広告|こうこく}があります。",
+   "en": "There's a big advertisement at the station.",
+   "es": "En la estación hay un anuncio grande."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "考",
+  "kind": "例文",
+  "old": {
+   "ja": "よくねると、{思考|しこう}がはっきりします。",
+   "en": "When I sleep well, I can think clearly.",
+   "es": "Cuando duermo bien, pienso con claridad."
+  },
+  "new": {
+   "ja": "この{本|ほん}を、{参考|さんこう}にしてください。",
+   "en": "Please use this book as a reference.",
+   "es": "Use este libro como referencia, por favor."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "合",
+  "kind": "例文",
+  "old": {
+   "ja": "みんなで{話|はな}して、やっと{合意|ごうい}しました。",
+   "en": "We all talked and finally reached an agreement.",
+   "es": "Hablamos todos y por fin llegamos a un acuerdo."
+  },
+  "new": {
+   "ja": "あしたは、{都合|つごう}が{悪|わる}いです。",
+   "en": "Tomorrow doesn't work for me.",
+   "es": "Mañana no me viene bien."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "細",
+  "kind": "例文",
+  "old": {
+   "ja": "この{箱|はこ}は、{竹|たけ}の{細工|さいく}がきれいです。",
+   "en": "The bamboo work on this box is beautiful.",
+   "es": "El trabajo de bambú de esta caja es precioso."
+  },
+  "new": {
+   "ja": "カードの{明細|めいさい}を、{見|み}てください。",
+   "en": "Please look at the card statement.",
+   "es": "Mire el extracto de la tarjeta, por favor."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "思",
+  "kind": "例文",
+  "old": {
+   "ja": "{本|ほん}を{読|よ}むと、{思考|しこう}{力|りょく}がつきます。",
+   "en": "Reading books builds your thinking skills.",
+   "es": "Leer libros desarrolla la capacidad de pensar."
+  },
+  "new": {
+   "ja": "ゆうべ、{不思議|ふしぎ}なゆめを{見|み}ました。",
+   "en": "I had a strange dream last night.",
+   "es": "Anoche tuve un sueño extraño."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "弱",
+  "kind": "例文",
+  "old": {
+   "ja": "{病弱|びょうじゃく}だった{妹|いもうと}も、{今|いま}は{元気|げんき}です。",
+   "en": "My younger sister used to be sickly, but she's healthy now.",
+   "es": "Mi hermana menor era enfermiza, pero ahora está sana."
+  },
+  "new": {
+   "ja": "わたしの{弱点|じゃくてん}は、{計算|けいさん}です。",
+   "en": "My weak point is doing calculations.",
+   "es": "Mi punto débil es el cálculo."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "心",
+  "kind": "例文",
+  "old": {
+   "ja": "{大学|だいがく}で、{子|こ}どもの{心理|しんり}を{学|まな}びました。",
+   "en": "I studied child psychology at university.",
+   "es": "Estudié psicología infantil en la universidad."
+  },
+  "new": {
+   "ja": "{母|はは}の{体|からだ}が、{心配|しんぱい}です。",
+   "en": "I'm worried about my mother's health.",
+   "es": "Me preocupa la salud de mi madre."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "台",
+  "kind": "例文",
+  "old": {
+   "ja": "この{家|いえ}の{土台|どだい}は、{石|いし}でできています。",
+   "en": "The foundation of this house is made of stone.",
+   "es": "Los cimientos de esta casa son de piedra."
+  },
+  "new": {
+   "ja": "{父|ちち}は、{台所|だいどころ}でりょうりをしています。",
+   "en": "My father is cooking in the kitchen.",
+   "es": "Mi padre está cocinando en la cocina."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "昼",
+  "kind": "例文",
+  "old": {
+   "ja": "この{町|まち}は、{昼夜|ちゅうや}の{気温|きおん}がかなりちがいます。",
+   "en": "Day and night temperatures are quite different in this town.",
+   "es": "En este pueblo la temperatura cambia mucho entre el día y la noche."
+  },
+  "new": {
+   "ja": "{会社|かいしゃ}の{近|ちか}くで、{昼食|ちゅうしょく}を{食|た}べます。",
+   "en": "I eat lunch near my office.",
+   "es": "Almuerzo cerca de la oficina."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "点",
+  "kind": "例文",
+  "old": {
+   "ja": "{今日|きょう}は、{会話|かいわ}に{重点|じゅうてん}をおいて{練習|れんしゅう}します。",
+   "en": "Today we'll practice with a focus on conversation.",
+   "es": "Hoy practicaremos sobre todo la conversación."
+  },
+  "new": {
+   "ja": "このバスの{終点|しゅうてん}は、どこですか。",
+   "en": "Where is the last stop on this bus?",
+   "es": "¿Cuál es la última parada de este autobús?"
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "当",
+  "kind": "例文",
+  "old": {
+   "ja": "{水|みず}の{問題|もんだい}を、{当局|とうきょく}が{調|しら}べています。",
+   "en": "The authorities are looking into the water problem.",
+   "es": "Las autoridades están investigando el problema del agua."
+  },
+  "new": {
+   "ja": "チケットは、{当日|とうじつ}でも{買|か}えます。",
+   "en": "You can also buy tickets on the day.",
+   "es": "Las entradas también se pueden comprar el mismo día."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "答",
+  "kind": "例文",
+  "old": {
+   "ja": "{先生|せんせい}との{問答|もんどう}は、おもしろかったです。",
+   "en": "The questions and answers with the teacher were interesting.",
+   "es": "Las preguntas y respuestas con el profesor fueron interesantes."
+  },
+  "new": {
+   "ja": "メールで、{回答|かいとう}してください。",
+   "en": "Please reply by email.",
+   "es": "Responda por correo electrónico, por favor."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "聞",
+  "kind": "例文",
+  "old": {
+   "ja": "{旅行|りょこう}をして、{見聞|けんぶん}を{広|ひろ}めたいです。",
+   "en": "I want to travel and see more of the world.",
+   "es": "Quiero viajar y conocer más mundo."
+  },
+  "new": {
+   "ja": "{毎朝|まいあさ}、{電車|でんしゃ}で{新聞|しんぶん}を{読|よ}みます。",
+   "en": "I read the newspaper on the train every morning.",
+   "es": "Todas las mañanas leo el periódico en el tren."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "夜",
+  "kind": "例文",
+  "old": {
+   "ja": "{旅行|りょこう}の{前夜|ぜんや}は、なかなかねむれません。",
+   "en": "I can hardly sleep the night before a trip.",
+   "es": "La noche antes de un viaje me cuesta dormir."
+  },
+  "new": {
+   "ja": "{今夜|こんや}は、{外|そと}で{食|た}べましょう。",
+   "en": "Let's eat out tonight.",
+   "es": "Esta noche cenemos fuera."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "理",
+  "kind": "例文",
+  "old": {
+   "ja": "{父|ちち}の{代理|だいり}で{来|き}ました。",
+   "en": "I'm here on behalf of my father.",
+   "es": "Vengo en representación de mi padre."
+  },
+  "new": {
+   "ja": "おくれた{理由|りゆう}を、{話|はな}しました。",
+   "en": "I explained why I was late.",
+   "es": "Expliqué por qué llegué tarde."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "横",
+  "kind": "例文",
+  "old": {
+   "ja": "おもちゃの{車|くるま}が、{横転|おうてん}しました。",
+   "en": "The toy car tipped over onto its side.",
+   "es": "El coche de juguete volcó."
+  },
+  "new": {
+   "ja": "{横断歩道|おうだんほどう}を、わたりましょう。",
+   "en": "Let's use the crosswalk.",
+   "es": "Crucemos por el paso de peatones."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "化",
+  "kind": "例文",
+  "old": {
+   "ja": "チームを{強化|きょうか}するために、{練習|れんしゅう}します。",
+   "en": "We practice to make our team stronger.",
+   "es": "Entrenamos para reforzar el equipo."
+  },
+  "new": {
+   "ja": "{日本|にほん}の{文化|ぶんか}に、きょうみがあります。",
+   "en": "I'm interested in Japanese culture.",
+   "es": "Me interesa la cultura japonesa."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "起",
+  "kind": "例文",
+  "old": {
+   "ja": "この{会|かい}の{発起人|ほっきにん}は、わたしの{父|ちち}です。",
+   "en": "My father is the one who started this group.",
+   "es": "Mi padre es quien fundó este grupo."
+  },
+  "new": {
+   "ja": "パソコンが、{起動|きどう}しません。",
+   "en": "My computer won't start.",
+   "es": "Mi ordenador no arranca."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "宮",
+  "kind": "例文",
+  "old": {
+   "ja": "{昔|むかし}、{宮中|きゅうちゅう}ではどんな{服|ふく}を{着|き}ていましたか。",
+   "en": "What did people wear at the imperial court long ago?",
+   "es": "¿Qué ropa se usaba antiguamente en la corte imperial?"
+  },
+  "new": {
+   "ja": "{海外|かいがい}で、{古|ふる}い{宮殿|きゅうでん}を{見|み}ました。",
+   "en": "I saw an old palace abroad.",
+   "es": "Vi un palacio antiguo en el extranjero."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "局",
+  "kind": "例文",
+  "old": {
+   "ja": "くわしいことは、{当局|とうきょく}に{聞|き}いてください。",
+   "en": "Please ask the authorities for details.",
+   "es": "Para más detalles, pregunte a las autoridades."
+  },
+  "new": {
+   "ja": "{郵便局|ゆうびんきょく}で、{荷物|にもつ}を{送|おく}りました。",
+   "en": "I sent a package from the post office.",
+   "es": "Envié un paquete desde la oficina de correos."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "区",
+  "kind": "例文",
+  "old": {
+   "ja": "この{区画|くかく}には、{車|くるま}を{止|と}められません。",
+   "en": "You can't park in this section.",
+   "es": "No se puede aparcar en esta zona."
+  },
+  "new": {
+   "ja": "この{地区|ちく}は、{夜|よる}もにぎやかです。",
+   "en": "This district is lively even at night.",
+   "es": "Esta zona está animada incluso de noche."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "苦",
+  "kind": "例文",
+  "old": {
+   "ja": "{父|ちち}が{苦心|くしん}して{作|つく}ったいすです。",
+   "en": "This is a chair my father worked hard to make.",
+   "es": "Es una silla que mi padre hizo con mucho esfuerzo."
+  },
+  "new": {
+   "ja": "{父|ちち}が{苦労|くろう}して{作|つく}ったいすです。",
+   "en": "This is a chair my father worked hard to make.",
+   "es": "Es una silla que mi padre hizo con mucho esfuerzo."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "湖",
+  "kind": "例文",
+  "old": {
+   "ja": "この{県|けん}には、{湖沼|こしょう}が{多|おお}いです。",
+   "en": "There are many lakes and marshes in this prefecture.",
+   "es": "En esta prefectura hay muchos lagos y pantanos."
+  },
+  "new": {
+   "ja": "{湖畔|こはん}のホテルに、とまりました。",
+   "en": "I stayed at a hotel by the lake.",
+   "es": "Me alojé en un hotel a la orilla de un lago."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "受",
+  "kind": "例文",
+  "old": {
+   "ja": "きのう、{大|おお}きい{仕事|しごと}を{受注|じゅちゅう}しました。",
+   "en": "We got a big order yesterday.",
+   "es": "Ayer nos encargaron un trabajo grande."
+  },
+  "new": {
+   "ja": "{来年|らいねん}、{大学|だいがく}を{受験|じゅけん}します。",
+   "en": "I'm taking a university entrance exam next year.",
+   "es": "El año que viene haré el examen de ingreso a la universidad."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "終",
+  "kind": "例文",
+  "old": {
+   "ja": "{先生|せんせい}は、{終始|しゅうし}にこにこしていました。",
+   "en": "The teacher was smiling the whole time.",
+   "es": "El profesor estuvo sonriendo de principio a fin."
+  },
+  "new": {
+   "ja": "{終電|しゅうでん}に、{間|ま}に{合|あ}いました。",
+   "en": "I made it in time for the last train.",
+   "es": "Llegué a tiempo al último tren."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "集",
+  "kind": "例文",
+  "old": {
+   "ja": "{月曜日|げつようび}の{朝|あさ}に、{集会|しゅうかい}をします。",
+   "en": "We have a meeting on Monday mornings.",
+   "es": "Los lunes por la mañana tenemos una reunión."
+  },
+  "new": {
+   "ja": "あしたは、{駅前|えきまえ}に{集合|しゅうごう}です。",
+   "en": "Tomorrow we're meeting in front of the station.",
+   "es": "Mañana nos reunimos frente a la estación."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "申",
+  "kind": "例文",
+  "old": {
+   "ja": "{委員会|いいんかい}が、{市|し}に{答申|とうしん}を{出|だ}しました。",
+   "en": "The committee submitted its report to the city.",
+   "es": "El comité presentó su informe a la ciudad."
+  },
+  "new": {
+   "ja": "ビザを{申請|しんせい}しました。",
+   "en": "I applied for a visa.",
+   "es": "Solicité un visado."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "進",
+  "kind": "例文",
+  "old": {
+   "ja": "{日本|にほん}のラーメン{屋|や}が、{海外|かいがい}に{進出|しんしゅつ}しました。",
+   "en": "A Japanese ramen shop expanded overseas.",
+   "es": "Una tienda japonesa de ramen abrió en el extranjero."
+  },
+  "new": {
+   "ja": "むすめは、{大学|だいがく}に{進学|しんがく}しました。",
+   "en": "My daughter went on to university.",
+   "es": "Mi hija entró en la universidad."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "他",
+  "kind": "例文",
+  "old": {
+   "ja": "{一方|いっぽう}は{山|やま}で、{他方|たほう}は{海|うみ}です。",
+   "en": "On one side are mountains, and on the other is the sea.",
+   "es": "A un lado están las montañas y al otro, el mar."
+  },
+  "new": {
+   "ja": "{他人|たにん}の{物|もの}に、さわらないでください。",
+   "en": "Please don't touch other people's things.",
+   "es": "No toque las cosas de otras personas, por favor."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "打",
+  "kind": "例文",
+  "old": {
+   "ja": "{今|いま}の{問題|もんだい}を、{話|はな}し{合|あ}いで{打開|だかい}したいです。",
+   "en": "I want to get past this problem by talking it over.",
+   "es": "Quiero superar este problema hablando."
+  },
+  "new": {
+   "ja": "この{打者|だしゃ}は、{足|あし}も{速|はや}いです。",
+   "en": "This batter is a fast runner, too.",
+   "es": "Este bateador también corre rápido."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "談",
+  "kind": "例文",
+  "old": {
+   "ja": "{二|ふた}つの{会社|かいしゃ}の{社長|しゃちょう}が、{会談|かいだん}しました。",
+   "en": "The presidents of the two companies held talks.",
+   "es": "Los presidentes de las dos empresas se reunieron."
+  },
+  "new": {
+   "ja": "{今|いま}の{話|はなし}は、{冗談|じょうだん}です。",
+   "en": "What I just said was a joke.",
+   "es": "Lo que acabo de decir era una broma."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "着",
+  "kind": "例文",
+  "old": {
+   "ja": "{先着|せんちゃく}{五十|ごじゅう}{人|にん}に、{花|はな}をプレゼントします。",
+   "en": "The first 50 people to arrive will get free flowers.",
+   "es": "Regalamos flores a las primeras 50 personas que lleguen."
+  },
+  "new": {
+   "ja": "{飛行機|ひこうき}は、{三時|さんじ}に{到着|とうちゃく}します。",
+   "en": "The plane arrives at three.",
+   "es": "El avión llega a las tres."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "追",
+  "kind": "例文",
+  "old": {
+   "ja": "{町|まち}から、ごみを{追放|ついほう}しましょう。",
+   "en": "Let's get rid of litter in our town.",
+   "es": "Eliminemos la basura de nuestra ciudad."
+  },
+  "new": {
+   "ja": "{飲|の}み{物|もの}を、{追加|ついか}しました。",
+   "en": "I added a drink to my order.",
+   "es": "Añadí una bebida a mi pedido."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "落",
+  "kind": "例文",
+  "old": {
+   "ja": "{山|やま}の{集落|しゅうらく}で、おいしいそばを{食|た}べました。",
+   "en": "I ate delicious soba in a mountain village.",
+   "es": "Comí unos fideos soba muy ricos en una aldea de montaña."
+  },
+  "new": {
+   "ja": "かべに、{落書|らくが}きがあります。",
+   "en": "There's graffiti on the wall.",
+   "es": "Hay grafitis en la pared."
+  },
+  "why": "例の言葉を変えたので、合わせた"
+ },
+ {
+  "k": "雲",
+  "kind": "例文",
+  "old": {
+   "ja": "{山|やま}の{上|うえ}に、{暗雲|あんうん}が{広|ひろ}がっています。",
+   "en": "Dark clouds are spreading over the mountain.",
+   "es": "Unas nubes oscuras se extienden sobre la montaña."
+  },
+  "new": {
+   "ja": "{今日|きょう}は、{雲|くも}が{一|ひと}つもありません。",
+   "en": "There isn't a single cloud today.",
+   "es": "Hoy no hay ni una nube."
+  },
+  "why": "「暗雲」は「悪いことが起こりそうな様子」の意味で使う言葉で、本当の雲には、ふつう使わない"
+ },
+ {
+  "k": "戸",
+  "kind": "例文",
+  "old": {
+   "ja": "この{大学|だいがく}は、{世界|せかい}に{門戸|もんこ}を{開|ひら}いています。",
+   "en": "This university opens its doors to the whole world.",
+   "es": "Esta universidad abre sus puertas a todo el mundo."
+  },
+  "new": {
+   "ja": "{台風|たいふう}が{来|く}るので、{雨戸|あまど}をしめます。",
+   "en": "A typhoon is coming, so I'm closing the storm shutters.",
+   "es": "Viene un tifón, así que cierro las contraventanas."
+  },
+  "why": "「門戸を開く」は、N5〜N4 の人には難しすぎる"
+ },
+ {
+  "k": "夏",
+  "kind": "例文",
+  "old": {
+   "ja": "{春夏秋冬|しゅんかしゅうとう}の{中|なか}で、{夏|なつ}が{一番|いちばん}すきです。",
+   "en": "Of the four seasons, I like summer best.",
+   "es": "De las cuatro estaciones, la que más me gusta es el verano."
+  },
+  "new": {
+   "ja": "{夏|なつ}は、{海|うみ}で{泳|およ}ぎます。",
+   "en": "In summer, I swim in the sea.",
+   "es": "En verano nado en el mar."
+  },
+  "why": "「春夏秋冬の中で、夏が一番すき」とは言わない(「季節の中で」がふつう)"
+ },
+ {
+  "k": "親",
+  "kind": "例文",
+  "old": {
+   "ja": "となりの{人|ひと}は、{肉親|にくしん}のように{親切|しんせつ}です。",
+   "en": "My neighbor is as kind to me as family.",
+   "es": "Mi vecino es tan amable como alguien de mi familia."
+  },
+  "new": {
+   "ja": "{親|おや}と、いっしょに{住|す}んでいます。",
+   "en": "I live with my parents.",
+   "es": "Vivo con mis padres."
+  },
+  "why": "「肉親のように親切」とは、ふつう言わない(「家族のように」がふつう)"
+ },
+ {
+  "k": "数",
+  "kind": "例文",
+  "old": {
+   "ja": "{今日|きょう}は、{多数|たすう}のお{客|きゃく}さんが{来|き}ました。",
+   "en": "A large number of customers came today.",
+   "es": "Hoy vino una gran cantidad de clientes."
+  },
+  "new": {
+   "ja": "{百|ひゃく}まで、{日本語|にほんご}で{数|かぞ}えることができます。",
+   "en": "I can count to one hundred in Japanese.",
+   "es": "Sé contar hasta cien en japonés."
+  },
+  "why": "「多数のお客さん」は、話し言葉ではかたい"
+ },
+ {
+  "k": "雪",
+  "kind": "例文",
+  "old": {
+   "ja": "{積雪|せきせつ}で、バスがおくれています。",
+   "en": "The buses are running late because of the snow.",
+   "es": "Los autobuses van con retraso por la nieve."
+  },
+  "new": {
+   "ja": "{大雪|おおゆき}で、{電車|でんしゃ}が{止|と}まりました。",
+   "en": "The trains stopped because of the heavy snow.",
+   "es": "Los trenes se pararon por la fuerte nevada."
+  },
+  "why": "「積雪で」は天気予報の言い方。ふだんは「大雪で」「雪で」"
+ },
+ {
+  "k": "父",
+  "kind": "例文",
+  "old": {
+   "ja": "{父母|ふぼ}に、{旅行|りょこう}をプレゼントしました。",
+   "en": "I gave my parents a trip as a present.",
+   "es": "Les regalé un viaje a mis padres."
+  },
+  "new": {
+   "ja": "{父|ちち}は、{毎朝|まいあさ}コーヒーを{飲|の}みます。",
+   "en": "My father drinks coffee every morning.",
+   "es": "Mi padre toma café todas las mañanas."
+  },
+  "why": "「父母」は書類の言葉。話すときは「両親」"
+ },
+ {
+  "k": "母",
+  "kind": "例文",
+  "old": {
+   "ja": "{父母|ふぼ}に、{毎週|まいしゅう}{電話|でんわ}をしています。",
+   "en": "I call my father and mother every week.",
+   "es": "Llamo a mis padres todas las semanas."
+  },
+  "new": {
+   "ja": "{母|はは}は、{花|はな}がとてもすきです。",
+   "en": "My mother loves flowers.",
+   "es": "A mi madre le encantan las flores."
+  },
+  "why": "「父母」は書類の言葉。話すときは「両親」"
+ },
+ {
+  "k": "暗",
+  "kind": "例文",
+  "old": {
+   "ja": "この{絵|え}は、{明暗|めいあん}がとてもきれいです。",
+   "en": "The light and shade in this painting are beautiful.",
+   "es": "Las luces y sombras de este cuadro son muy bonitas."
+  },
+  "new": {
+   "ja": "この{部屋|へや}は、{少|すこ}し{暗|くら}いです。",
+   "en": "This room is a little dark.",
+   "es": "Esta habitación es un poco oscura."
+  },
+  "why": "「明暗がきれい」とは、ふつう言わない"
+ },
+ {
+  "k": "君",
+  "kind": "例文",
+  "old": {
+   "ja": "この{話|はなし}の{君主|くんしゅ}は、{動物|どうぶつ}と{話|はな}せます。",
+   "en": "The monarch in this story can talk to animals.",
+   "es": "El monarca de este cuento puede hablar con los animales."
+  },
+  "new": {
+   "ja": "これは、{君|きみ}のかばんですか。",
+   "en": "Is this your bag?",
+   "es": "¿Es tuyo este bolso?"
+  },
+  "why": "「君主」は N5〜N4 の人には難しく、お話でもふつうは「王様」"
+ },
+ {
+  "k": "里",
+  "kind": "例文",
+  "old": {
+   "ja": "{一|いち}{里|り}は、{四|よん}キロぐらいです。",
+   "en": "One ri is about four kilometers.",
+   "es": "Un ri son unos cuatro kilómetros."
+  },
+  "new": {
+   "ja": "{夏休|なつやす}みに、{里帰|さとがえ}りをします。",
+   "en": "I'm going back to my parents' home for summer vacation.",
+   "es": "En las vacaciones de verano vuelvo a casa de mis padres."
+  },
+  "why": "「一里」は昔の長さの単位で、今は使わない"
+ },
+ {
+  "k": "祭",
+  "kind": "例文",
+  "old": {
+   "ja": "{祭日|さいじつ}は、{病院|びょういん}が{休|やす}みです。",
+   "en": "The hospital is closed on national holidays.",
+   "es": "El hospital cierra los días festivos."
+  },
+  "new": {
+   "ja": "{夏|なつ}の{祭|まつ}りで、{花火|はなび}を{見|み}ました。",
+   "en": "I saw fireworks at a summer festival.",
+   "es": "Vi fuegos artificiales en un festival de verano."
+  },
+  "why": "「祭日」は古い言い方(今は「祝日」)"
+ },
+ {
+  "k": "拾",
+  "kind": "例文",
+  "old": {
+   "ja": "みんなが{話|はな}して、{収拾|しゅうしゅう}がつきません。",
+   "en": "Everyone is talking, and it's out of control.",
+   "es": "Todos hablan a la vez y no hay manera de poner orden."
+  },
+  "new": {
+   "ja": "ごみを{拾|ひろ}うボランティアをしています。",
+   "en": "I volunteer to pick up litter.",
+   "es": "Soy voluntario y recojo basura."
+  },
+  "why": "「収拾がつかない」は、N5〜N4 の人には難しすぎる"
+ },
+ {
+  "k": "暑",
+  "kind": "例文",
+  "old": {
+   "ja": "{夏|なつ}は、{避暑|ひしょ}に{山|やま}へ{行|い}きます。",
+   "en": "In summer, I go to the mountains to escape the heat.",
+   "es": "En verano voy a la montaña para escapar del calor."
+  },
+  "new": {
+   "ja": "{今年|ことし}の{夏|なつ}は、とても{暑|あつ}いです。",
+   "en": "It's very hot this summer.",
+   "es": "Este verano hace mucho calor."
+  },
+  "why": "「避暑」は、ふだんあまり使わない"
+ },
+ {
+  "k": "消",
+  "kind": "例文",
+  "old": {
+   "ja": "{古|ふる}い{友|とも}だちの{消息|しょうそく}を{聞|き}きました。",
+   "en": "I heard news of an old friend.",
+   "es": "Tuve noticias de un viejo amigo."
+  },
+  "new": {
+   "ja": "{電気|でんき}が、{急|きゅう}に{消|き}えることがあります。",
+   "en": "The lights sometimes go out suddenly.",
+   "es": "A veces se apaga la luz de repente."
+  },
+  "why": "「消息」は、N5〜N4 の人には難しい"
+ },
+ {
+  "k": "道",
+  "kind": "例文",
+  "old": {
+   "ja": "{水道|すいどう}の{水|みず}を、そのまま{飲|の}めますか。",
+   "en": "Can you drink the tap water?",
+   "es": "¿Se puede beber el agua del grifo?"
+  },
+  "new": {
+   "ja": "{水道|すいどう}の{水|みず}は、そのまま{飲|の}めますか。",
+   "en": "Can you drink the tap water?",
+   "es": "¿Se puede beber el agua del grifo?"
+  },
+  "why": "聞くときは「水道の水は」がふつう(助詞)"
+ },
+ {
+  "k": "上",
+  "kind": "訳",
+  "old": {
+   "w": "{上下|じょうげ}",
+   "en": "top and bottom; high and low",
+   "es": "Vertical; fluctuación"
+  },
+  "new": {
+   "w": "{上下|じょうげ}",
+   "en": "top and bottom; high and low",
+   "es": "arriba y abajo"
+  },
+  "why": "「Vertical; fluctuación」は「縦・変動」の意味"
+ },
+ {
+  "k": "下",
+  "kind": "訳",
+  "old": {
+   "w": "{上下|じょうげ}",
+   "en": "top and bottom; high and low",
+   "es": "Vertical; fluctuación"
+  },
+  "new": {
+   "w": "{上下|じょうげ}",
+   "en": "top and bottom; high and low",
+   "es": "arriba y abajo"
+  },
+  "why": "「Vertical; fluctuación」は「縦・変動」の意味"
+ },
+ {
+  "k": "花",
+  "kind": "訳",
+  "old": {
+   "w": "{開花|かいか}",
+   "en": "flowering; blooming",
+   "es": "eclosión; antesis"
+  },
+  "new": {
+   "w": "{開花|かいか}",
+   "en": "flowering; blooming",
+   "es": "floración"
+  },
+  "why": "「eclosión; antesis」は植物学の言葉"
+ },
+ {
+  "k": "玉",
+  "kind": "訳",
+  "old": {
+   "w": "お{年玉|としだま}",
+   "en": "New Year's gift",
+   "es": "regalo de Año Nuevo"
+  },
+  "new": {
+   "w": "お{年玉|としだま}",
+   "en": "New Year's money (given to children)",
+   "es": "dinero de Año Nuevo (para los niños)"
+  },
+  "why": "お年玉は、贈り物ではなくお金"
+ },
+ {
+  "k": "金",
+  "kind": "訳",
+  "old": {
+   "w": "{大金|たいきん}",
+   "en": "large amount of money; great cost",
+   "es": "dineral; pastón"
+  },
+  "new": {
+   "w": "{大金|たいきん}",
+   "en": "large amount of money",
+   "es": "mucho dinero; dineral"
+  },
+  "why": "「pastón」はくだけすぎた言葉"
+ },
+ {
+  "k": "犬",
+  "kind": "訳",
+  "old": {
+   "w": "{愛犬|あいけん}",
+   "en": "pet dog; beloved dog",
+   "es": "perro favorito"
+  },
+  "new": {
+   "w": "{愛犬|あいけん}",
+   "en": "pet dog; beloved dog",
+   "es": "perro de la familia; perro querido"
+  },
+  "why": "「perro favorito」は「一番すきな犬」の意味"
+ },
+ {
+  "k": "見",
+  "kind": "訳",
+  "old": {
+   "w": "{見学|けんがく}",
+   "en": "inspection; study by observation",
+   "es": "inspección; estudio por observación"
+  },
+  "new": {
+   "w": "{見学|けんがく}",
+   "en": "visit (to a factory, school, etc.); tour",
+   "es": "visita (a una fábrica, escuela, etc.)"
+  },
+  "why": "「inspection」は「検査」の意味"
+ },
+ {
+  "k": "七",
+  "kind": "訳",
+  "old": {
+   "w": "{七月|しちがつ}",
+   "en": "July",
+   "es": "Julio"
+  },
+  "new": {
+   "w": "{七月|しちがつ}",
+   "en": "July",
+   "es": "julio"
+  },
+  "why": "スペイン語の月の名前は、小文字で書く"
+ },
+ {
+  "k": "十",
+  "kind": "訳",
+  "old": {
+   "w": "{何十|なんじゅう}",
+   "en": "(several) tens; dozens",
+   "es": "cientos"
+  },
+  "new": {
+   "w": "{何十|なんじゅう}",
+   "en": "(several) tens; dozens",
+   "es": "decenas"
+  },
+  "why": "「cientos」は「何百」の意味"
+ },
+ {
+  "k": "石",
+  "kind": "訳",
+  "old": {
+   "w": "{化石|かせき}",
+   "en": "fossil",
+   "es": "fósiles"
+  },
+  "new": {
+   "w": "{化石|かせき}",
+   "en": "fossil",
+   "es": "fósil"
+  },
+  "why": "1つのものなので、単数の形"
+ },
+ {
+  "k": "目",
+  "kind": "訳",
+  "old": {
+   "w": "{注目|ちゅうもく}",
+   "en": "notice; attention",
+   "es": "prestar atención; poner interés"
+  },
+  "new": {
+   "w": "{注目|ちゅうもく}",
+   "en": "notice; attention",
+   "es": "atención; interés"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "夏",
+  "kind": "訳",
+  "old": {
+   "w": "{春夏秋冬|しゅんかしゅうとう}",
+   "en": "spring, summer, autumn (fall) and winter",
+   "es": "primavera-verano-otoño-invierno"
+  },
+  "new": {
+   "w": "{春夏秋冬|しゅんかしゅうとう}",
+   "en": "spring, summer, autumn (fall) and winter",
+   "es": "primavera, verano, otoño e invierno"
+  },
+  "why": "ハイフンでつなぐのは不自然"
+ },
+ {
+  "k": "秋",
+  "kind": "訳",
+  "old": {
+   "w": "{春夏秋冬|しゅんかしゅうとう}",
+   "en": "spring, summer, autumn (fall) and winter",
+   "es": "primavera-verano-otoño-invierno"
+  },
+  "new": {
+   "w": "{春夏秋冬|しゅんかしゅうとう}",
+   "en": "spring, summer, autumn (fall) and winter",
+   "es": "primavera, verano, otoño e invierno"
+  },
+  "why": "ハイフンでつなぐのは不自然"
+ },
+ {
+  "k": "冬",
+  "kind": "訳",
+  "old": {
+   "w": "{春夏秋冬|しゅんかしゅうとう}",
+   "en": "spring, summer, autumn (fall) and winter",
+   "es": "primavera-verano-otoño-invierno"
+  },
+  "new": {
+   "w": "{春夏秋冬|しゅんかしゅうとう}",
+   "en": "spring, summer, autumn (fall) and winter",
+   "es": "primavera, verano, otoño e invierno"
+  },
+  "why": "ハイフンでつなぐのは不自然"
+ },
+ {
+  "k": "元",
+  "kind": "訳",
+  "old": {
+   "w": "{元気|げんき}",
+   "en": "lively; full of spirit",
+   "es": "salud; saludable"
+  },
+  "new": {
+   "w": "{元気|げんき}",
+   "en": "lively; full of spirit",
+   "es": "animado; con buena salud"
+  },
+  "why": "例文の意味(いつも元気)と合わせる"
+ },
+ {
+  "k": "語",
+  "kind": "訳",
+  "old": {
+   "w": "{国語|こくご}",
+   "en": "national language",
+   "es": "idioma nacional"
+  },
+  "new": {
+   "w": "{国語|こくご}",
+   "en": "Japanese (as a school subject); national language",
+   "es": "lengua japonesa (asignatura); idioma nacional"
+  },
+  "why": "例文では、学校の科目の意味"
+ },
+ {
+  "k": "交",
+  "kind": "訳",
+  "old": {
+   "w": "{交流|こうりゅう}",
+   "en": "exchange (e.g. cultural); interchange",
+   "es": "intercambiar; hacer intercambio"
+  },
+  "new": {
+   "w": "{交流|こうりゅう}",
+   "en": "exchange (e.g. cultural); interchange",
+   "es": "intercambio"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "流",
+  "kind": "訳",
+  "old": {
+   "w": "{交流|こうりゅう}",
+   "en": "exchange (e.g. cultural); interchange",
+   "es": "intercambiar; hacer intercambio"
+  },
+  "new": {
+   "w": "{交流|こうりゅう}",
+   "en": "exchange (e.g. cultural); interchange",
+   "es": "intercambio"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "高",
+  "kind": "訳",
+  "old": {
+   "w": "{高校|こうこう}",
+   "en": "senior high school; high school",
+   "es": "instituto; (am) (escuela) preparatoria"
+  },
+  "new": {
+   "w": "{高校|こうこう}",
+   "en": "senior high school; high school",
+   "es": "instituto; preparatoria"
+  },
+  "why": "「(am)」という辞書の記号が残っている"
+ },
+ {
+  "k": "止",
+  "kind": "訳",
+  "old": {
+   "w": "{中止|ちゅうし}",
+   "en": "interruption; discontinuance",
+   "es": "descontinuación; anulación"
+  },
+  "new": {
+   "w": "{中止|ちゅうし}",
+   "en": "cancellation; stopping",
+   "es": "cancelación; suspensión"
+  },
+  "why": "「descontinuación」は、花火やコンサートの中止には使わない"
+ },
+ {
+  "k": "走",
+  "kind": "訳",
+  "old": {
+   "w": "{走行|そうこう}",
+   "en": "running (of a car, bus, etc.); traveling",
+   "es": ""
+  },
+  "new": {
+   "w": "{走行|そうこう}",
+   "en": "running (of a car, bus, etc.); traveling",
+   "es": "marcha; circulación (de un vehículo)"
+  },
+  "why": "スペイン語の訳が空だった"
+ },
+ {
+  "k": "知",
+  "kind": "訳",
+  "old": {
+   "w": "{通知|つうち}",
+   "en": "notice; notification",
+   "es": "noticia; notificación"
+  },
+  "new": {
+   "w": "{通知|つうち}",
+   "en": "notice; notification",
+   "es": "aviso; notificación"
+  },
+  "why": "「noticia」は「ニュース」の意味"
+ },
+ {
+  "k": "通",
+  "kind": "訳",
+  "old": {
+   "w": "{通知|つうち}",
+   "en": "notice; notification",
+   "es": "noticia; notificación"
+  },
+  "new": {
+   "w": "{通知|つうち}",
+   "en": "notice; notification",
+   "es": "aviso; notificación"
+  },
+  "why": "「noticia」は「ニュース」の意味"
+ },
+ {
+  "k": "里",
+  "kind": "訳",
+  "old": {
+   "w": "{里|り}",
+   "en": "Japanese league; ri",
+   "es": ""
+  },
+  "new": {
+   "w": "{里|り}",
+   "en": "ri (old unit of distance, about 4 km)",
+   "es": "ri (antigua medida, unos 4 km)"
+  },
+  "why": "「Japanese league」では分からない。スペイン語の訳が空だった"
+ },
+ {
+  "k": "里",
+  "kind": "訳",
+  "old": {
+   "w": "{里帰|さとがえ}り",
+   "en": "returning home to one's parents",
+   "es": ""
+  },
+  "new": {
+   "w": "{里帰|さとがえ}り",
+   "en": "returning home to one's parents",
+   "es": "visita a la casa de los padres"
+  },
+  "why": "スペイン語の訳が空だった"
+ },
+ {
+  "k": "悪",
+  "kind": "訳",
+  "old": {
+   "w": "{悪用|あくよう}",
+   "en": "abuse; misuse",
+   "es": "abuso; maltrato"
+  },
+  "new": {
+   "w": "{悪用|あくよう}",
+   "en": "abuse; misuse",
+   "es": "mal uso; uso indebido"
+  },
+  "why": "「maltrato」は「虐待」の意味"
+ },
+ {
+  "k": "育",
+  "kind": "訳",
+  "old": {
+   "w": "{教育|きょういく}",
+   "en": "education; schooling",
+   "es": "entrenamiento; educación"
+  },
+  "new": {
+   "w": "{教育|きょういく}",
+   "en": "education; schooling",
+   "es": "educación; enseñanza"
+  },
+  "why": "「entrenamiento」は「訓練」の意味"
+ },
+ {
+  "k": "階",
+  "kind": "訳",
+  "old": {
+   "w": "{二階|にかい}",
+   "en": "second floor; upstairs",
+   "es": "piso segundo"
+  },
+  "new": {
+   "w": "{二階|にかい}",
+   "en": "second floor; upstairs",
+   "es": "segundo piso; planta de arriba"
+  },
+  "why": "「piso segundo」は、語順が不自然"
+ },
+ {
+  "k": "係",
+  "kind": "訳",
+  "old": {
+   "w": "{関係|かんけい}",
+   "en": "relation; relationship",
+   "es": "estar relacionado con; tener que ver con"
+  },
+  "new": {
+   "w": "{関係|かんけい}",
+   "en": "relation; relationship",
+   "es": "relación"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "決",
+  "kind": "訳",
+  "old": {
+   "w": "{決定|けってい}",
+   "en": "decision; determination",
+   "es": "dictaminar; fijar"
+  },
+  "new": {
+   "w": "{決定|けってい}",
+   "en": "decision; determination",
+   "es": "decisión"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "者",
+  "kind": "訳",
+  "old": {
+   "w": "{業者|ぎょうしゃ}",
+   "en": "trader; dealer",
+   "es": "comercios; empresas"
+  },
+  "new": {
+   "w": "{業者|ぎょうしゃ}",
+   "en": "contractor; service company",
+   "es": "empresa (de servicios); contratista"
+  },
+  "why": "複数の形になっていた"
+ },
+ {
+  "k": "勝",
+  "kind": "訳",
+  "old": {
+   "w": "{決勝|けっしょう}",
+   "en": "decision of a contest",
+   "es": "final de una competencia"
+  },
+  "new": {
+   "w": "{決勝|けっしょう}",
+   "en": "final; finals (of a competition)",
+   "es": "final (de una competición)"
+  },
+  "why": "「decision of a contest」では「決勝戦」と分からない"
+ },
+ {
+  "k": "取",
+  "kind": "訳",
+  "old": {
+   "w": "{取材|しゅざい}",
+   "en": "gathering material",
+   "es": "cobertura; reporte"
+  },
+  "new": {
+   "w": "{取材|しゅざい}",
+   "en": "news coverage; interviewing (for an article)",
+   "es": "reportaje; cobertura (periodística)"
+  },
+  "why": "「gathering material」では分からない"
+ },
+ {
+  "k": "対",
+  "kind": "訳",
+  "old": {
+   "w": "{反対|はんたい}",
+   "en": "opposition; resistance",
+   "es": "opuesto; contrario"
+  },
+  "new": {
+   "w": "{反対|はんたい}",
+   "en": "opposition; being against; the opposite",
+   "es": "oposición; estar en contra; lo contrario"
+  },
+  "why": "例文の意味(反対です)と合わせる"
+ },
+ {
+  "k": "反",
+  "kind": "訳",
+  "old": {
+   "w": "{反対|はんたい}",
+   "en": "opposition; resistance",
+   "es": "opuesto; contrario"
+  },
+  "new": {
+   "w": "{反対|はんたい}",
+   "en": "opposition; being against; the opposite",
+   "es": "oposición; estar en contra; lo contrario"
+  },
+  "why": "例文の意味(反対しました)と合わせる"
+ },
+ {
+  "k": "待",
+  "kind": "訳",
+  "old": {
+   "w": "{期待|きたい}",
+   "en": "expectation; anticipation",
+   "es": "esperar que; tener la esperanza de"
+  },
+  "new": {
+   "w": "{期待|きたい}",
+   "en": "expectation; anticipation",
+   "es": "expectativa; esperanza"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "丁",
+  "kind": "訳",
+  "old": {
+   "w": "{丁目|ちょうめ}",
+   "en": "nth district of a town; nth city block",
+   "es": ""
+  },
+  "new": {
+   "w": "{丁目|ちょうめ}",
+   "en": "nth district of a town; nth city block",
+   "es": "chome (zona numerada de un barrio, en direcciones)"
+  },
+  "why": "スペイン語の訳が空だった"
+ },
+ {
+  "k": "転",
+  "kind": "訳",
+  "old": {
+   "w": "{運転|うんてん}",
+   "en": "operation (of a machine); running",
+   "es": "operación; movimiento"
+  },
+  "new": {
+   "w": "{運転|うんてん}",
+   "en": "driving; operation (of a machine)",
+   "es": "conducción; manejo (de un vehículo)"
+  },
+  "why": "例文の意味(車の運転)が入っていない"
+ },
+ {
+  "k": "登",
+  "kind": "訳",
+  "old": {
+   "w": "{登場|とうじょう}",
+   "en": "entrance (on the stage)",
+   "es": "entrada en escena; aparición"
+  },
+  "new": {
+   "w": "{登場|とうじょう}",
+   "en": "appearance (on stage, TV, etc.)",
+   "es": "aparición; entrada en escena"
+  },
+  "why": "例文の意味(テレビに登場)と合わせる"
+ },
+ {
+  "k": "童",
+  "kind": "訳",
+  "old": {
+   "w": "{学童|がくどう}",
+   "en": "schoolchild; pupil",
+   "es": ""
+  },
+  "new": {
+   "w": "{学童|がくどう}",
+   "en": "schoolchild; pupil",
+   "es": "escolar; alumno de primaria"
+  },
+  "why": "スペイン語の訳が空だった"
+ },
+ {
+  "k": "表",
+  "kind": "訳",
+  "old": {
+   "w": "{代表|だいひょう}",
+   "en": "representation; representative",
+   "es": "representar"
+  },
+  "new": {
+   "w": "{代表|だいひょう}",
+   "en": "representation; representative",
+   "es": "representante; representación"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "負",
+  "kind": "訳",
+  "old": {
+   "w": "{勝負|しょうぶ}",
+   "en": "victory or defeat",
+   "es": "enfrentarse; competir"
+  },
+  "new": {
+   "w": "{勝負|しょうぶ}",
+   "en": "match; contest",
+   "es": "competición; duelo"
+  },
+  "why": "「victory or defeat」では、例文の「勝負しましょう」と合わない"
+ },
+ {
+  "k": "物",
+  "kind": "訳",
+  "old": {
+   "w": "{人物|じんぶつ}",
+   "en": "person; character",
+   "es": "carácter; personalidad"
+  },
+  "new": {
+   "w": "{人物|じんぶつ}",
+   "en": "person; character",
+   "es": "persona; personaje"
+  },
+  "why": "「carácter; personalidad」は「性格」の意味"
+ },
+ {
+  "k": "放",
+  "kind": "訳",
+  "old": {
+   "w": "{放送|ほうそう}",
+   "en": "broadcasting; broadcast",
+   "es": "emitir; transmitir"
+  },
+  "new": {
+   "w": "{放送|ほうそう}",
+   "en": "broadcast; announcement",
+   "es": "emisión; anuncio (por megafonía)"
+  },
+  "why": "例文の意味(駅の放送)が入っていない"
+ },
+ {
+  "k": "旅",
+  "kind": "訳",
+  "old": {
+   "w": "{旅行|りょこう}",
+   "en": "travel; trip",
+   "es": "viajar; viaje"
+  },
+  "new": {
+   "w": "{旅行|りょこう}",
+   "en": "travel; trip",
+   "es": "viaje"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "練",
+  "kind": "訳",
+  "old": {
+   "w": "{練習|れんしゅう}",
+   "en": "practice; training",
+   "es": "ejercitar; practicar"
+  },
+  "new": {
+   "w": "{練習|れんしゅう}",
+   "en": "practice; training",
+   "es": "práctica; ejercicio"
+  },
+  "why": "動詞ではなく、名詞の訳にする"
+ },
+ {
+  "k": "荷",
+  "kind": "訳",
+  "old": {
+   "w": "{出荷|しゅっか}",
+   "en": "shipping; shipment",
+   "es": "flete; envío"
+  },
+  "new": {
+   "w": "{出荷|しゅっか}",
+   "en": "shipping; shipment",
+   "es": "envío; despacho (de mercancías)"
+  },
+  "why": "「flete」は「運賃」の意味"
+ },
+ {
+  "k": "引",
+  "kind": "訳",
+  "old": {
+   "w": "{強引|ごういん}",
+   "en": "overbearing; coercive",
+   "es": "a la fuerza; por la fuerza"
+  },
+  "new": {
+   "w": "{強引|ごういん}",
+   "en": "pushy; forceful",
+   "es": "insistente; avasallador"
+  },
+  "why": "例文の意味(店員が強引)と合わせる"
+ },
+ {
+  "k": "一",
+  "kind": "字の意味",
+  "old": {
+   "en": "one; one radical (no.1)",
+   "es": "uno; 1"
+  },
+  "new": {
+   "en": "one",
+   "es": "uno; 1"
+  },
+  "why": "「one radical (no.1)」は、辞書の中の番号で、学ぶ人には意味がない"
+ },
+ {
+  "k": "二",
+  "kind": "字の意味",
+  "old": {
+   "en": "two; two radical (no. 7)",
+   "es": "dos; 2"
+  },
+  "new": {
+   "en": "two",
+   "es": "dos; 2"
+  },
+  "why": "「two radical (no. 7)」は、辞書の中の番号で、学ぶ人には意味がない"
+ },
+ {
+  "k": "八",
+  "kind": "字の意味",
+  "old": {
+   "en": "eight; eight radical (no. 12)",
+   "es": "ocho; 8"
+  },
+  "new": {
+   "en": "eight",
+   "es": "ocho; 8"
+  },
+  "why": "「eight radical (no. 12)」は、辞書の中の番号で、学ぶ人には意味がない"
+ },
+ {
+  "k": "川",
+  "kind": "字の意味",
+  "old": {
+   "en": "stream; river; river or three-stroke river radical (no. 47)",
+   "es": "arroyo; río"
+  },
+  "new": {
+   "en": "river; stream",
+   "es": "río; arroyo"
+  },
+  "why": "「river or three-stroke river radical (no. 47)」は、辞書の中の番号"
+ },
+ {
+  "k": "戸",
+  "kind": "字の意味",
+  "old": {
+   "en": "door; counter for houses; door radical (no. 63)",
+   "es": "puerta; casa; puerta corrediza"
+  },
+  "new": {
+   "en": "door; counter for houses",
+   "es": "puerta; casa; puerta corrediza"
+  },
+  "why": "「door radical (no. 63)」は、辞書の中の番号"
+ },
+ {
+  "k": "工",
+  "kind": "字の意味",
+  "old": {
+   "en": "craft; construction; katakana e radical (no. 48)",
+   "es": "construcción; fabricación; obrero"
+  },
+  "new": {
+   "en": "craft; construction",
+   "es": "construcción; fabricación; obrero"
+  },
+  "why": "「katakana e radical (no. 48)」は、辞書の中の番号"
+ },
+ {
+  "k": "京",
+  "kind": "字の意味",
+  "old": {
+   "en": "capital; 10**16",
+   "es": "capital"
+  },
+  "new": {
+   "en": "capital",
+   "es": "capital"
+  },
+  "why": "「10**16」は、ふつう読めない"
+ },
+ {
+  "k": "豆",
+  "kind": "字の意味",
+  "old": {
+   "en": "beans; pea; midget",
+   "es": "legumbres; habichuelas; prefijo diminutivo"
+  },
+  "new": {
+   "en": "beans; pea",
+   "es": "legumbres; habichuelas"
+  },
+  "why": "「midget」は、小さい人をばかにする言葉"
+ },
+ {
+  "k": "根",
+  "kind": "字の意味",
+  "old": {
+   "en": "root; radical; head (pimple)",
+   "es": "raíz matemática; perseverancia; raíz"
+  },
+  "new": {
+   "en": "root",
+   "es": "raíz; perseverancia"
+  },
+  "why": "「head (pimple)」「raíz matemática」は、学ぶ人には変"
+ },
+ {
+  "k": "守",
+  "kind": "字の意味",
+  "old": {
+   "en": "guard; protect; defend",
+   "es": "guardar proteger; defender; guardar"
+  },
+  "new": {
+   "en": "guard; protect; defend",
+   "es": "guardar; proteger; defender"
+  },
+  "why": "「guardar proteger」と、区切りが抜けていた"
+ },
+ {
+  "k": "荷",
+  "kind": "字の意味",
+  "old": {
+   "en": "baggage; shoulder-pole load; bear (a burden)",
+   "es": "bulto; carga; llevar una cargar"
+  },
+  "new": {
+   "en": "baggage; shoulder-pole load; bear (a burden)",
+   "es": "bulto; carga; llevar una carga"
+  },
+  "why": "「llevar una cargar」は、文法のまちがい"
+ },
+ {
+  "k": "土",
+  "kind": "字の意味",
+  "old": {
+   "en": "soil; earth; ground",
+   "es": "suelo; tierra; Turquía"
+  },
+  "new": {
+   "en": "soil; earth; ground",
+   "es": "suelo; tierra"
+  },
+  "why": "「Turquía」(トルコ)は、国の名前の略で、学ぶ人には変"
+ },
+ {
+  "k": "波",
+  "kind": "字の意味",
+  "old": {
+   "en": "waves; billows; Poland",
+   "es": "onda; ola; Polonia"
+  },
+  "new": {
+   "en": "waves; billows",
+   "es": "onda; ola"
+  },
+  "why": "「Poland / Polonia」は、国の名前の略で、学ぶ人には変"
+ },
+ {
+  "k": "村",
+  "kind": "字の意味",
+  "old": {
+   "en": "village; town",
+   "es": "ciudad; pueblo"
+  },
+  "new": {
+   "en": "village",
+   "es": "pueblo; aldea"
+  },
+  "why": "「ciudad」は「市・大きい町」の意味"
+ },
+ {
+  "k": "負",
+  "kind": "字の意味",
+  "old": {
+   "en": "defeat; negative; -",
+   "es": "llevar; tomar a su cargo; deber"
+  },
+  "new": {
+   "en": "defeat; negative",
+   "es": "perder; derrota; negativo"
+  },
+  "why": "最後に「-」だけが残っていた"
+ },
+ {
+  "k": "着",
+  "kind": "訳",
+  "old": {
+   "w": "{着物|きもの}",
+   "en": "kimono",
+   "es": "ropa",
+   "audio": "7740f"
+  },
+  "new": {
+   "w": "{着物|きもの}",
+   "en": "kimono",
+   "es": "kimono",
+   "audio": "7740f"
+  },
+  "why": "「ropa」は「服」の意味",
+  "decided": true
+ },
+ {
+  "k": "度",
+  "kind": "訳",
+  "old": {
+   "w": "{今度|こんど}",
+   "en": "this time; now",
+   "es": "ahora; esta vez",
+   "audio": "5ea6b"
+  },
+  "new": {
+   "w": "{今度|こんど}",
+   "en": "next time; this time",
+   "es": "la próxima vez; esta vez",
+   "audio": "5ea6b"
+  },
+  "why": "「また今度」のように、「次」の意味でよく使う。「now / ahora(今)」の意味はない",
+  "decided": true
+ },
+ {
+  "k": "葉",
+  "kind": "訳",
+  "old": {
+   "w": "{言葉|ことば}",
+   "en": "language; dialect",
+   "es": "palabra; idioma",
+   "audio": "8449h"
+  },
+  "new": {
+   "w": "{言葉|ことば}",
+   "en": "word; language",
+   "es": "palabra; idioma",
+   "audio": "8449h"
+  },
+  "why": "ふつうは「word」の意味。「dialect(方言)」ではない",
+  "decided": true
+ },
+ {
+  "k": "急",
+  "kind": "訳",
+  "old": {
+   "w": "{急行|きゅうこう}",
+   "en": "hurrying (to somewhere); rushing",
+   "es": "ir rápidamente; personarse enseguida",
+   "audio": "6025b"
+  },
+  "new": {
+   "w": "{急行|きゅうこう}",
+   "en": "express (train)",
+   "es": "(tren) expreso",
+   "audio": "6025b"
+  },
+  "why": "ふつうは「急行電車」の意味。例文も電車の話",
+  "decided": true
+ },
+ {
+  "k": "調",
+  "kind": "訳",
+  "old": {
+   "w": "{調子|ちょうし}",
+   "en": "tune; tone",
+   "es": "tono",
+   "audio": "8abfa"
+  },
+  "new": {
+   "w": "{調子|ちょうし}",
+   "en": "condition",
+   "es": "estado; condición",
+   "audio": "8abfa"
+  },
+  "why": "ふつうは「体や機械のぐあい」の意味。例文もパソコンの話",
+  "decided": true
+ },
+ {
+  "k": "上",
+  "kind": "訳",
+  "old": {
+   "w": "{年上|としうえ}",
+   "en": "older; senior",
+   "es": "viejo; anciano",
+   "audio": "5e74h"
+  },
+  "new": {
+   "w": "{年上|としうえ}",
+   "en": "older; senior",
+   "es": "mayor (que otra persona)",
+   "audio": "5e74h"
+  },
+  "why": "「viejo; anciano」は「老人」の意味",
+  "decided": true
+ },
+ {
+  "k": "七",
+  "kind": "訳",
+  "old": {
+   "w": "{七日|なのか}",
+   "en": "7th day of the month",
+   "es": "séptimo día del año",
+   "audio": "4e03g"
+  },
+  "new": {
+   "w": "{七日|なのか}",
+   "en": "7th day of the month",
+   "es": "séptimo día del mes",
+   "audio": "4e03g"
+  },
+  "why": "「1年の7日目」になっていた",
+  "decided": true
+ },
+ {
+  "k": "多",
+  "kind": "訳",
+  "old": {
+   "w": "{多少|たしょう}",
+   "en": "a little; some",
+   "es": "cantidad; hasta cierto grado",
+   "audio": "591ac"
+  },
+  "new": {
+   "w": "{多少|たしょう}",
+   "en": "a little; some",
+   "es": "un poco; más o menos",
+   "audio": "591ac"
+  },
+  "why": "「cantidad」は「量」の意味",
+  "decided": true
+ },
+ {
+  "k": "待",
+  "kind": "訳",
+  "old": {
+   "w": "{待|ま}つ",
+   "en": "to wait",
+   "es": "esperar de; tener la esperanza puesta en",
+   "audio": "5f85d"
+  },
+  "new": {
+   "w": "{待|ま}つ",
+   "en": "to wait",
+   "es": "esperar",
+   "audio": "5f85d"
+  },
+  "why": "「人に期待する」の意味になっていた",
+  "decided": true
+ },
+ {
+  "k": "太",
+  "kind": "訳",
+  "old": {
+   "w": "{太|ふと}い",
+   "en": "fat; thick",
+   "es": "gordo; obeso",
+   "audio": "592ag"
+  },
+  "new": {
+   "w": "{太|ふと}い",
+   "en": "thick",
+   "es": "grueso",
+   "audio": "592ag"
+  },
+  "why": "「太い」は、線・木・足などに使う。人の体が「太っている」とは違う",
+  "decided": true
+ },
+ {
+  "k": "切",
+  "kind": "訳",
+  "old": {
+   "w": "{切|き}る",
+   "en": "to cut; to cut through",
+   "es": "cortar; caer",
+   "audio": "5207f"
+  },
+  "new": {
+   "w": "{切|き}る",
+   "en": "to cut; to cut through",
+   "es": "cortar",
+   "audio": "5207f"
+  },
+  "why": "「caer」は「落ちる」の意味",
+  "decided": true
+ },
+ {
+  "k": "県",
+  "kind": "訳",
+  "old": {
+   "w": "{県立|けんりつ}",
+   "en": "prefectural",
+   "es": "estatal",
+   "audio": "770cd"
+  },
+  "new": {
+   "w": "{県立|けんりつ}",
+   "en": "prefectural",
+   "es": "de la prefectura",
+   "audio": "770cd"
+  },
+  "why": "「estatal」は「国の・州の」の意味",
+  "decided": true
+ },
+ {
+  "k": "拾",
+  "kind": "訳",
+  "old": {
+   "w": "{拾|ひろ}う",
+   "en": "to pick up; to gather",
+   "es": "reunir; juntar",
+   "audio": "62fed"
+  },
+  "new": {
+   "w": "{拾|ひろ}う",
+   "en": "to pick up; to gather",
+   "es": "recoger",
+   "audio": "62fed"
+  },
+  "why": "「reunir; juntar」は「集める」の意味",
+  "decided": true
+ },
+ {
+  "k": "菜",
+  "kind": "訳",
+  "old": {
+   "w": "{菜|な}の{花|はな}",
+   "en": "rape blossoms",
+   "es": "flores de colza",
+   "audio": "83dch"
+  },
+  "new": {
+   "w": "{菜|な}の{花|はな}",
+   "en": "rapeseed flowers (canola)",
+   "es": "flores de colza",
+   "audio": "83dch"
+  },
+  "why": "「rape」には「性的暴行」の意味もある",
+  "decided": true
+ },
+ {
+  "k": "出",
+  "kind": "例文",
+  "old": {
+   "ja": "{受付|うけつけ}で{保険証|ほけんしょう}を{出|だ}します。",
+   "en": "I hand in my health insurance card at the reception desk.",
+   "es": "Entrego mi tarjeta del seguro médico en la recepción."
+  },
+  "new": {
+   "ja": "{雨|あめ}なので、かばんから{傘|かさ}を{出|だ}します。",
+   "en": "It's raining, so I take my umbrella out of my bag.",
+   "es": "Como llueve, saco el paraguas del bolso."
+  },
+  "why": "今までの保険証は、2025年12月1日で期限が終わった。毎日の生活で使う、別の文にした",
+  "decided": true
+ },
+ {
+  "k": "読",
+  "kind": "例文",
+  "old": {
+   "ja": "{駅|えき}で{地図|ちず}を{読|よ}みます。",
+   "en": "I read the map at the station.",
+   "es": "Leo el mapa en la estación."
+  },
+  "new": {
+   "ja": "{電車|でんしゃ}で{本|ほん}を{読|よ}みます。",
+   "en": "I read a book on the train.",
+   "es": "Leo un libro en el tren."
+  },
+  "why": "駅で地図を確かめるときは、ふつう「見ます」と言う。「読」の例文なので、「読みます」を使う別の文にした",
+  "decided": true
+ },
+ {
+  "k": "上",
+  "kind": "例文",
+  "old": {
+   "ja": "{箱|はこ}の{上下|じょうげ}に{気|き}をつけてください。",
+   "en": "Please keep the box right side up.",
+   "es": "Por favor, no ponga la caja al revés."
+  },
+  "new": {
+   "ja": "{箱|はこ}の{上下|じょうげ}をまちがえないでください。",
+   "en": "Please don't put the box upside down.",
+   "es": "Por favor, no ponga la caja al revés."
+  },
+  "why": "「逆さまにしないで」という意味が、伝わりにくかった",
+  "decided": true
+ },
+ {
+  "k": "京",
+  "kind": "言葉",
+  "old": {
+   "w": "{上京|じょうきょう}",
+   "en": "going (up) to the capital",
+   "es": "ir a la capital; ir a Tokio"
+  },
+  "new": {
+   "w": "{京都|きょうと}",
+   "en": "Kyoto",
+   "es": "Kioto"
+  },
+  "why": "「上京」は、N5〜N4 の人には難しい",
+  "decided": true
+ },
+ {
+  "k": "京",
+  "kind": "例文",
+  "old": {
+   "ja": "{姉|あね}は、{大学|だいがく}に{入|はい}る{時|とき}に{上京|じょうきょう}しました。",
+   "en": "My older sister moved to Tokyo when she started university.",
+   "es": "Mi hermana mayor se mudó a Tokio al entrar en la universidad."
+  },
+  "new": {
+   "ja": "{来月|らいげつ}、{家族|かぞく}と{京都|きょうと}へ{行|い}きます。",
+   "en": "I'm going to Kyoto with my family next month.",
+   "es": "El mes que viene voy a Kioto con mi familia."
+  },
+  "why": "言葉を変えたので",
+  "decided": true
+ },
+ {
+  "k": "注",
+  "kind": "言葉",
+  "old": {
+   "w": "{注目|ちゅうもく}",
+   "en": "notice; attention",
+   "es": "prestar atención; poner interés"
+  },
+  "new": {
+   "w": "{注意|ちゅうい}",
+   "en": "attention; caution",
+   "es": "atención; cuidado"
+  },
+  "why": "「注意」のほうが、ずっとよく使う",
+  "decided": true
+ },
+ {
+  "k": "注",
+  "kind": "例文",
+  "old": {
+   "ja": "みなさん、{黒板|こくばん}に{注目|ちゅうもく}してください。",
+   "en": "Everyone, please look at the blackboard.",
+   "es": "Todos, miren la pizarra, por favor."
+  },
+  "new": {
+   "ja": "{道|みち}を{渡|わた}る{時|とき}は、{車|くるま}に{注意|ちゅうい}してください。",
+   "en": "Please watch out for cars when you cross the street.",
+   "es": "Al cruzar la calle, tenga cuidado con los coches, por favor."
+  },
+  "why": "言葉を変えたので",
+  "decided": true
+ }
+]
