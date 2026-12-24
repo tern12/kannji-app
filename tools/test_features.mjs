@@ -527,13 +527,13 @@ for (const name of names) {
     R.ok("ログアウト: 確認が出る", await shown(page, "confirm-popup"));
     await page.evaluate(function () { window.__fakeAuth.fail = "x"; });
     await page.click("#confirm-yes");
-    await page.waitForTimeout(50);
+    await page.waitForTimeout(300);
     R.ok("ログアウト: できないときは、エラーが出る", await shown(page, "confirm-error"));
     await page.evaluate(function () { window.__fakeAuth.fail = ""; });
     await page.click("#confirm-yes");
-    await page.waitForTimeout(80);
+    await page.waitForTimeout(300);
     R.ok("ログアウト: できると、「ログイン」に戻る", await shown(page, "login-btn") && !(await shown(page, "confirm-popup")));
-    R.ok("ログイン・ログアウトしても、「書けた」は消えない", await store(page, "written") === '["水"]');
+    R.ok("ログアウトすると、端末の「書けた」は消える(クラウドに残る。くわしくは test_cloud.mjs)", await store(page, "written") === "[]");
   });
   await scene("オフライン", {}, async function (page) {
     await page.waitForFunction(function () { return authStatus === "failed"; });

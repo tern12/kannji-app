@@ -65,7 +65,9 @@ await Promise.all(WIDTHS.map(async function ([width, height]) {
     const go = async function (h) { await page.evaluate(function (h) { location.hash = h && encodeURIComponent(h); }, h); await page.waitForTimeout(80); };
     await see("01一覧");
     await page.click("#login-btn"); await see("02ログイン中");
-    await page.click("#account-btn"); await see("03ログインのメニュー"); await page.goBack();
+    await page.click("#account-btn"); await see("03ログインのメニュー");
+    await page.click("#logout-btn"); await page.evaluate(function () { showError("confirm-error", "logoutUnsent"); }); await see("03ログアウトの確認"); await page.click("#confirm-no"); await page.waitForTimeout(60);
+    await page.evaluate(function () { localStorage.removeItem("cloud"); cloudFailed = true; renderAccount(); openLayer("account"); showAccountMenu(true); }); await see("03送れていないメニュー"); await page.goBack();
     await page.click('#folder-tabs [data-id="1"]'); await see("04フォルダ");
     await page.click("#folder-edit"); await see("05フォルダのメニュー");
     await page.click('#folder-menu [data-action="delete"]'); await see("06消す確認"); await page.click("#confirm-no"); await page.waitForTimeout(60);

@@ -86,11 +86,12 @@
   /* ログイン中: 丸い人のアイコンだけ(押せる範囲は44px、枠と背景なし)。メニューが開いている間も押せるように手前に */
   #account-btn { position: relative; z-index: 11; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #555; }
   #account-btn svg { display: block; }
-  /* アイコンのメニュー: 「ログイン中」、メールアドレス(長いときは「…」)、「ログアウト」 */
+  /* アイコンのメニュー: 「ログイン中」、メールアドレス(長いときは「…」)、クラウドに保存できているか、「ログアウト」 */
   #account-menu { left: 0; right: auto; max-width: min(300px, calc(100vw - 32px)); }
   .account-info { padding: 10px 16px; border-bottom: 1px solid #eee; }
   .account-label { display: block; font-size: 12px; color: #777; }
   .account-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .account-cloud { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; color: #777; }
   #login-error { margin: -4px 0 10px; }
 
   /* ===== 画面1: 一覧 ===== */
@@ -136,9 +137,11 @@
   .card h2 { margin: 0 0 12px; padding: 0; border: 0; font-size: 18px; }
   .card input[type="text"] { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; }
   .card p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+  #confirm-text { white-space: pre-line; }                            /* 文の中の改行(\n)を、そのまま改行にする */
   .card .error { margin-top: 6px; }                                   /* 入力欄のすぐ下 */
   .card-buttons { display: flex; gap: 8px; margin-top: 16px; }
   .card-buttons button { flex: 1; padding: 10px 14px; border: 1px solid #999; background: none; border-radius: 8px; }
+  .card-buttons .primary:disabled { opacity: 0.6; cursor: default; }  /* クラウドに送っている間 */
   .card-buttons .primary { background: #333; border-color: #333; color: #fff; } /* 「保存」「はい」「フォルダを消す」は濃いベタ */
   /* 漢字の画面の「フォルダに追加」: 同じカード。見出しと「✓」の行と「＋」は固定、一覧の中だけがスクロール(カード全体は画面の6割まで) */
   .folders-card { display: flex; flex-direction: column; max-height: 60vh; padding: 0; overflow: hidden; }
@@ -346,6 +349,7 @@
         <div class="account-info">
           <span class="account-label" id="account-label"></span>
           <span class="account-email" id="account-email"></span>
+          <span class="account-cloud" id="account-cloud" role="status"></span>
         </div>
         <button type="button" id="logout-btn"></button>
       </div>
@@ -8302,7 +8306,11 @@ const UI = {
     pickConfirm: "選んだ{n}字をこのフォルダから消しますか?(字そのものは消えません)",
     errEmpty: "名前を入れてください", errSame: "同じ名前のフォルダがあります", errLong: "名前は{n}文字までです",
     errLimit: "フォルダは{n}個までです", errSave: "保存できませんでした",
-    login: "ログイン", loggedIn: "ログイン中", account: "ログイン中のメニュー", logout: "ログアウト", logoutConfirm: "ログアウトしますか?",
+    login: "ログイン", loggedIn: "ログイン中", account: "ログイン中のメニュー", logout: "ログアウト", logoutConfirm: "ログアウトしますか?\n記録はアカウントに保存されています。ログインすると戻ります。",
+    logoutSending: "送っています…",
+    logoutUnsent: "記録をクラウドに送れなかったので、ログアウトしませんでした。記録はこの端末に残っています。インターネットにつながっているときに、もう一度押してください。",
+    cloudSaved: "記録はクラウドに保存されています", cloudSending: "記録をクラウドに送っています…",
+    cloudWaiting: "クラウドに送れていない記録があります。あとで、もう一度送ります。",
     loginError: "ログインできませんでした。シークレットモード(プライベートブラウズ)では、ログインできないことがあります。シークレットモードをやめて、もう一度開いてください。",
     loginErrorHome: "ホーム画面から開くと、ログインできないことがあります。ブラウザで開いて、ログインしてください。",
     logoutError: "ログアウトできませんでした",
@@ -8345,7 +8353,11 @@ const UI = {
     pickConfirm: "Remove {n} kanji from this folder? (The kanji themselves are not deleted.)",
     errEmpty: "Enter a name.", errSame: "A folder with this name already exists.", errLong: "Names can be up to {n} characters.",
     errLimit: "You can make up to {n} folders.", errSave: "Could not save.",
-    login: "Log in", loggedIn: "Logged in", account: "Account menu", logout: "Log out", logoutConfirm: "Log out?",
+    login: "Log in", loggedIn: "Logged in", account: "Account menu", logout: "Log out", logoutConfirm: "Log out?\nYour data is saved in your account. It will come back when you log in.",
+    logoutSending: "Sending…",
+    logoutUnsent: "Your data couldn't be sent to the cloud, so you are still logged in. It is still on this device. Please try again when you are online.",
+    cloudSaved: "Your data is saved in the cloud.", cloudSending: "Sending your data to the cloud…",
+    cloudWaiting: "Some data has not been sent to the cloud yet. The app will try again later.",
     loginError: "Couldn't log in. Login may not work in private/incognito mode. Please turn it off and open the page again.",
     loginErrorHome: "Login may not work when you open the app from the Home Screen. Please open it in your browser and log in there.",
     logoutError: "Couldn't log out",
@@ -8388,7 +8400,11 @@ const UI = {
     pickConfirm: "¿Quitar {n} kanji de esta carpeta? (Los kanji no se borran.)",
     errEmpty: "Escribe un nombre.", errSame: "Ya existe una carpeta con ese nombre.", errLong: "El nombre puede tener hasta {n} caracteres.",
     errLimit: "Puedes crear hasta {n} carpetas.", errSave: "No se pudo guardar.",
-    login: "Entrar", loggedIn: "Sesión iniciada", account: "Menú de la cuenta", logout: "Cerrar sesión", logoutConfirm: "¿Cerrar sesión?",
+    login: "Entrar", loggedIn: "Sesión iniciada", account: "Menú de la cuenta", logout: "Cerrar sesión", logoutConfirm: "¿Cerrar sesión?\nTus datos están guardados en tu cuenta. Volverán cuando entres de nuevo.",
+    logoutSending: "Enviando…",
+    logoutUnsent: "No se pudieron enviar tus datos a la nube, así que no se ha cerrado la sesión. Siguen en este dispositivo. Inténtalo de nuevo cuando tengas conexión.",
+    cloudSaved: "Tus datos están guardados en la nube.", cloudSending: "Enviando tus datos a la nube…",
+    cloudWaiting: "Hay datos que aún no se han enviado a la nube. La aplicación lo intentará más tarde.",
     loginError: "No se pudo iniciar sesión. Es posible que no funcione en modo incógnito o privado. Desactívalo y vuelve a abrir la página.",
     loginErrorHome: "Es posible que no puedas iniciar sesión si abres la aplicación desde la pantalla de inicio. Ábrela en el navegador e inicia sesión allí.",
     logoutError: "No se pudo cerrar sesión",
@@ -8665,6 +8681,29 @@ function renderItems() {
 // 記録を変える前には、いつも syncRecords() で、最後に保存されたものを読み直す
 const lastText = {};  // 記録の名前 → このタブが最後に読んだか保存した文字
 
+// ログインしているときに、クラウドにも保存する記録。中身の形を確かめて、正しいところだけを取り出す(端末から読むときも、クラウドから読むときも使う)
+const CLOUD_RECORDS = {
+  folders: function (saved) {
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(function (f) {
+      return f && typeof f.id === "number" && typeof f.name === "string" && Array.isArray(f.kanji);
+    }).map(function (f) { return { id: f.id, name: f.name, kanji: f.kanji }; });
+  },
+  written: cleanKanji,
+  streak: function (saved) {
+    const ok = saved && typeof saved.day === "string" && Number.isInteger(saved.count) && saved.count > 0;
+    return ok ? { day: saved.day, count: saved.count } : null;
+  },
+  quizMissed: cleanKanji,
+};
+
+function cleanKanji(saved) {
+  return Array.isArray(saved) ? saved.filter(function (k) { return typeof k === "string"; }) : [];
+}
+
+const CLOUD_LIMIT = 10000;  // クラウドの返事を待つ時間(ミリ秒)。すぎたら、送れなかったことにする
+repairRecords();            // 記録を読む前に(くわしくは「クラウドへの保存」)
+
 function readRecord(name) {
   lastText[name] = localStorage.getItem(name);
   return JSON.parse(lastText[name]);
@@ -8674,6 +8713,7 @@ function saveRecord(name, value) {
   const text = JSON.stringify(value);
   localStorage.setItem(name, text);
   lastText[name] = text;
+  if (name in CLOUD_RECORDS) syncSoon(1500);  // ログインしていれば、クラウドにも送る(続けて押したときは、まとめて1回)
 }
 
 // ほかのタブが保存したか。読めないときと、何も保存されていないときは、今覚えている記録をそのまま使う
@@ -8768,10 +8808,8 @@ let streak = loadStreak();  // { day: "2026-01-31", count: 3 }。まだなけれ
 
 function loadStreak() {
   try {
-    const saved = readRecord("streak");
-    if (saved && typeof saved.day === "string" && Number.isInteger(saved.count) && saved.count > 0) return saved;
-  } catch (e) { /* 読めないときは、はじめから数える */ }
-  return null;
+    return CLOUD_RECORDS.streak(readRecord("streak"));
+  } catch (e) { return null; }  // 読めないときは、はじめから数える
 }
 
 // 今日を「やった日」にする。昨日もやっていれば1日のばし、あいていれば1日目から。
@@ -8815,7 +8853,7 @@ function searchTargets(item) {
 
 
 // ---------- フォルダ ----------
-// 自分で作る字の組。このブラウザの localStorage に保存する(ログインやサーバーは使わない)
+// 自分で作る字の組。このブラウザの localStorage に保存する(ログインしていれば、クラウドにも)
 const MAX_FOLDERS = 70;
 const MAX_FOLDER_NAME = 20;
 let folders = loadFolders();  // [{ id: 1, name: "病院", kanji: ["病", "院"] }, …]
@@ -8827,14 +8865,8 @@ let confirmYes = null;        // 確認のポップアップで「はい」を�
 
 function loadFolders() {
   try {
-    const saved = readRecord("folders");
-    if (Array.isArray(saved)) {
-      return saved.filter(function (f) {
-        return f && typeof f.id === "number" && typeof f.name === "string" && Array.isArray(f.kanji);
-      });
-    }
-  } catch (e) { /* 読めないときは、フォルダなしで始める */ }
-  return [];
+    return CLOUD_RECORDS.folders(readRecord("folders"));
+  } catch (e) { return []; }  // 読めないときは、フォルダなしで始める
 }
 
 // フォルダを書き換えて保存する。保存できなければ、元に戻して false(呼ぶ前に、syncRecords で読み直しておく)
@@ -8852,6 +8884,11 @@ function changeFolders(change) {
 
 function findFolder(id) {
   return folders.find(function (f) { return f.id === id; });
+}
+
+// 新しい id は今の時刻から。消したフォルダの id をもう一度使うと、ほかのタブが別のフォルダと間違えるため
+function newFolderId(list) {
+  return list.reduce(function (max, f) { return Math.max(max, f.id + 1); }, Date.now());
 }
 
 function selectedFolder() {
@@ -8967,6 +9004,7 @@ function openConfirm(text, yesLabel, onYes) {
   confirmYes = onYes;
   $("confirm-text").textContent = text;
   $("confirm-yes").textContent = yesLabel;
+  $("confirm-yes").disabled = false;
   $("confirm-no").textContent = UI[lang].no;
   showError("confirm-error", "");
   $("confirm-no").focus();  // Enter で、うっかり「はい」にならないように
@@ -9008,8 +9046,7 @@ function saveFolderName(e) {
   const name = $("folder-name").value.trim();
   const renaming = formMode === "rename";
   const fromKanji = formPlace === "kanji";
-  // 新しい id は今の時刻から。消したフォルダの id をもう一度使うと、ほかのタブが別のフォルダと間違えるため
-  const id = renaming ? folderId : folders.reduce(function (max, f) { return Math.max(max, f.id + 1); }, Date.now());
+  const id = renaming ? folderId : newFolderId(folders);
 
   formError = nameError(name);
   if (!formError) {
@@ -9116,6 +9153,7 @@ function renderAccount() {
   $("account-btn").setAttribute("aria-label", t.account);
   $("account-label").textContent = t.loggedIn;
   $("account-email").textContent = authUser ? (authUser.email || authUser.displayName || "") : "";
+  $("account-cloud").textContent = authUser ? t[!hasUnsent() ? "cloudSaved" : cloudFailed ? "cloudWaiting" : "cloudSending"] : "";
   $("logout-btn").textContent = t.logout;
   showError("login-error", loginError);
 }
@@ -9126,6 +9164,12 @@ function onAuthChange(user) {
   authUser = user || null;
   if (authUser) loginError = "";
   if (!authUser && topLayer() === "account") closeLayer();  // ほかのタブでログアウトしたときなど
+  if (authUser) {
+    startCloud();
+  } else {
+    joining = false;
+    finishLogout();
+  }
   renderAccount();
 }
 
@@ -9164,14 +9208,355 @@ function showAccountMenu(open) {
   $("account-btn").setAttribute("aria-expanded", String(open));
 }
 
-// 「ログアウト」の確認で「はい」
-function logOut() {
-  window.kanjiAuth.signOut().then(function () {
-    if (confirmYes === logOut) closeLayer();  // まだ確認が出ていれば閉じる
-  }, function () {
-    showError("confirm-error", "logoutError");
-  });
+function openLogout() {
+  const yes = function () { logOut(function () { return confirmYes === yes; }); };
+  openConfirm(UI[lang].logoutConfirm, UI[lang].yes, yes);  // openLayer がメニューと入れ替える
 }
+
+// 「ログアウト」の確認で「はい」: クラウドに送り終わってから、ログアウトして、端末の記録を消す。
+// 送れなかったら、ログアウトせず、何も消さずに知らせる。待っている間に確認を閉じたら(isOpen が false)、やめる
+async function logOut(isOpen) {
+  showError("confirm-error", "");
+  $("confirm-yes").disabled = true;
+  $("confirm-yes").textContent = UI[lang].logoutSending;
+  const sent = await syncCloud();
+  if (!isOpen()) return;
+  $("confirm-yes").disabled = false;
+  $("confirm-yes").textContent = UI[lang].yes;
+  if (authUser) {  // 待っている間に、ほかのタブでログアウトしていたら、閉じるだけ
+    syncRecords();
+    if (!sent || hasUnsent()) {
+      showError("confirm-error", "logoutUnsent");
+      return;
+    }
+    try {
+      setLeaving(true);
+      await window.kanjiAuth.signOut();
+    } catch (e) {
+      setLeaving(false);
+      if (isOpen()) showError("confirm-error", "logoutError");
+      return;
+    }
+    finishLogout();
+  }
+  if (isOpen()) closeLayer();
+}
+
+
+// ---------- クラウドへの保存(ログインしている人だけ) ----------
+// 保存先は Firestore の users/(ログインした人のID)の1つのドキュメントだけ。通信そのものは ④ の kanjiCloud がする。
+// 記録は、いつも先に端末(localStorage)に保存して、あとからクラウドに送る。だから、ログインしていなくても、オフラインでも、同じように使える。
+//
+// 端末の "cloud" に、最後にクラウドと同じになったときの記録(base)を覚えておく。
+//   base と端末の記録の違い = この端末で変えて、まだ送っていないこと
+// 記録を丸ごと送らず、この違いだけを、クラウドの今の記録に足す(addChanges)。そして、その結果を、端末の記録にする。
+// だから、ほかの端末で消したフォルダ(base にあって、クラウドにない)を、この端末がもう一度作ることはない。
+//
+// ログインしたとき(joining):
+//   その端末で初めての人   … 端末の記録を全部「新しく足したこと」にして、クラウドと合わせる
+//   2回目からの人          … クラウドの記録を、そのまま端末の記録にする
+//   どちらも、先に端末の記録の控え("cloudBackup")を取る。控えは、ログアウトするまで残す
+const NO_RECORDS = { folders: [], written: [], streak: null, quizMissed: [] };
+let joining = false;                // ログインしたけれど、まだクラウドの記録と合わせていない
+let cloudFailed = false;            // 最後に送ろうとしたとき、送れなかった
+let cloudTimer = 0;
+let cloudWork = Promise.resolve();  // クラウドとのやりとりは、1つずつ順番に
+
+function sameData(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function copyData(a) { return JSON.parse(JSON.stringify(a)); }
+
+function cleanRecords(data) {
+  const records = {};
+  for (const name in CLOUD_RECORDS) records[name] = CLOUD_RECORDS[name](data[name]);
+  return records;
+}
+
+// 今、このタブが覚えている記録(あとから変わらないように、写したもの)
+function allRecords() {
+  return copyData({ folders: folders, written: Array.from(written), streak: streak, quizMissed: Array.from(quizMissed) });
+}
+
+// 端末の "cloud": { uid: だれの記録か, base: 最後にクラウドと同じだった記録, leaving: ログアウトの途中か }。まだなければ null
+function loadCloud() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("cloud"));
+    if (saved && typeof saved.uid === "string" && saved.base) return { uid: saved.uid, base: cleanRecords(saved.base), leaving: !!saved.leaving };
+  } catch (e) { /* 読めないときは、まだ合わせていないことにする */ }
+  return null;
+}
+
+// まだクラウドに送っていない記録があるか
+function hasUnsent() {
+  const saved = loadCloud();
+  return !(saved && authUser && saved.uid === authUser.uid && sameData(allRecords(), saved.base));
+}
+
+// ----- 記録を合わせる -----
+
+// 字の集まり: base から mine で変えたこと(足した字・外した字)を、cloud に足す
+function addKanjiChanges(base, mine, cloud) {
+  const kept = cloud.filter(function (k) { return mine.includes(k) || !base.includes(k); });
+  return kept.concat(mine.filter(function (k) { return !base.includes(k) && !kept.includes(k); }));
+}
+
+// 連続記録: 2つの期間が重なるか、つながっていれば、1つの期間にする。はなれていれば、新しいほう
+function joinStreaks(a, b) {
+  if (!a || !b) return a || b;
+  const newer = a.day >= b.day ? a : b, older = newer === a ? b : a;
+  const last = Date.parse(newer.day) / 86400000, olderLast = Date.parse(older.day) / 86400000;
+  const before = last - newer.count;  // 新しいほうが始まる、前の日
+  if (!(olderLast >= before)) return newer;
+  return { day: newer.day, count: last - Math.min(before, olderLast - older.count) };
+}
+
+// base から mine で変えたことを、cloud に足した記録を返す。
+// フォルダの id が変わったときは、moved に「前の id → 新しい id」を入れる
+function addChanges(base, mine, cloud, moved) {
+  const next = copyData(cloud);
+  next.written = addKanjiChanges(base.written, mine.written, cloud.written);
+  next.quizMissed = addKanjiChanges(base.quizMissed, mine.quizMissed, cloud.quizMissed);
+  if (!sameData(base.streak, mine.streak)) next.streak = joinStreaks(mine.streak, cloud.streak);
+
+  const find = function (list, id) { return list.find(function (f) { return f.id === id; }); };
+  // この端末で消したフォルダは、クラウドからも消す
+  next.folders = next.folders.filter(function (f) { return !find(base.folders, f.id) || find(mine.folders, f.id); });
+  // 前からあるフォルダは、変えた字と名前だけ。クラウドにないものは、ほかの端末で消したので、足さない
+  const renamed = new Map();  // 名前を変えたフォルダ → クラウドでの名前
+  for (const f of mine.folders) {
+    const before = find(base.folders, f.id), now = find(next.folders, f.id);
+    if (!before || !now) continue;
+    now.kanji = addKanjiChanges(before.kanji, f.kanji, now.kanji);
+    if (f.name === before.name) continue;
+    renamed.set(now, now.name);
+    now.name = f.name;
+  }
+  // 変えた名前が、ほかの端末で付けた名前と同じになったら、クラウドでの名前に戻す(同じ名前のフォルダを2つ作らない)
+  const clash = function (f) { return renamed.has(f) && next.folders.some(function (g) { return g !== f && g.name === f.name; }); };
+  for (let f = next.folders.find(clash); f; f = next.folders.find(clash)) {
+    f.name = renamed.get(f);
+    renamed.delete(f);
+  }
+  // この端末で新しく作ったフォルダ。同じ名前があれば、1つにまとめて、字を合わせる
+  for (const f of mine.folders) {
+    if (find(base.folders, f.id)) continue;
+    let to = next.folders.find(function (g) { return g.name === f.name; });
+    if (to) {
+      to.kanji = addKanjiChanges([], f.kanji, to.kanji);
+    } else {
+      to = { id: find(next.folders, f.id) ? newFolderId(next.folders.concat(mine.folders)) : f.id, name: f.name, kanji: f.kanji };
+      next.folders.push(to);
+    }
+    if (to.id !== f.id) moved.set(f.id, to.id);
+  }
+  return copyData(next);
+}
+
+// ----- 端末の記録の入れ替え・控え -----
+
+// 端末に保存してあるものを、まとめて入れ替える(null は消す)。途中で失敗したら、全部、元に戻してからエラーにする
+function replaceSaved(texts) {
+  const put = function (name, text) {
+    if (text === null) localStorage.removeItem(name);
+    else localStorage.setItem(name, text);
+  };
+  const before = {};
+  for (const name in texts) before[name] = localStorage.getItem(name);
+  try {
+    for (const name in texts) put(name, texts[name]);
+  } catch (e) {
+    // 変わったものだけを戻す。先に消して場所をあければ、前と同じ大きさなので、かならず入る
+    const changed = Object.keys(before).filter(function (name) { return localStorage.getItem(name) !== before[name]; });
+    for (const name of changed) localStorage.removeItem(name);
+    for (const name of changed) put(name, before[name]);
+    throw e;
+  }
+}
+
+// 端末の記録の控えを取る。writing は、クラウドの記録を入れ始めた時刻(入れていないときは 0)
+function takeBackup(writing) {
+  const records = {};
+  for (const name in CLOUD_RECORDS) records[name] = localStorage.getItem(name);
+  localStorage.setItem("cloudBackup", JSON.stringify({ writing: writing, records: records }));
+}
+
+function finishBackup() {
+  try {
+    const backup = JSON.parse(localStorage.getItem("cloudBackup"));
+    localStorage.setItem("cloudBackup", JSON.stringify({ writing: 0, records: backup.records }));
+  } catch (e) { localStorage.removeItem("cloudBackup"); }
+}
+
+// アプリを開いたときと、クラウドと合わせる前に、端末の記録がこわれていないかを見る
+function repairRecords() {
+  try {
+    // 初めて合わせた記録を入れている途中で、ブラウザが止まっていた: 控えから元に戻す(あとで、もう一度合わせる)
+    const backup = JSON.parse(localStorage.getItem("cloudBackup"));
+    if (backup && backup.writing && Date.now() - backup.writing > CLOUD_LIMIT) {
+      replaceSaved(Object.assign({}, backup.records, { cloud: null, cloudBackup: null }));
+    }
+  } catch (e) { /* 戻せないときは、そのまま */ }
+
+  // 記録がなくなったり、こわれたりしている: base に戻す。
+  // そのままだと、この端末で全部消したように見えて、クラウドの記録まで消してしまう
+  const saved = loadCloud();
+  if (!saved) return;
+  for (const name of ["folders", "written", "quizMissed"]) {
+    let list = null;
+    try { list = JSON.parse(localStorage.getItem(name)); } catch (e) { /* こわれている */ }
+    if (Array.isArray(list) && CLOUD_RECORDS[name](list).length === list.length) continue;
+    try {
+      localStorage.setItem(name, JSON.stringify(saved.base[name]));
+    } catch (e) {
+      try { localStorage.removeItem("cloud"); } catch (e2) { /* 何もできない */ }  // 戻せないなら、違いを送らない
+      return;
+    }
+  }
+}
+
+// ----- クラウドとのやりとり -----
+
+// ms ミリ秒あとに、クラウドと合わせる。続けて呼んだときは、最後の1回だけ
+function syncSoon(ms) {
+  if (!authUser) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(syncCloud, ms);
+}
+
+// クラウドと合わせる。うまくいったら true。だめなときは、30秒後にもう一度(つながったときと、アプリに戻ってきたときにも)
+function syncCloud() {
+  clearTimeout(cloudTimer);
+  cloudTimer = 0;
+  cloudWork = cloudWork.then(async function () {
+    if (!authUser) return false;
+    try {
+      await syncOnce(authUser.uid);
+      cloudFailed = false;
+    } catch (e) {
+      console.warn("クラウドと合わせられませんでした", e);
+      cloudFailed = true;
+    }
+    renderAccount();
+    if (!cloudTimer && cloudFailed) syncSoon(30000);
+    else if (!cloudTimer && hasUnsent()) syncSoon(1500);  // やりとりの間に変えた記録
+    return !cloudFailed;
+  });
+  return cloudWork;
+}
+
+async function syncOnce(uid) {
+  checkLogin(uid);
+  if (!hasJoined(uid)) takeBackup(0);  // 控えが取れなければ、ここでエラーになって、何も変えない
+  let plan = null;
+  const decide = function (data) {
+    plan = planSync(uid, data);
+    return plan.send ? plan.next : null;
+  };
+  // 送るものがなければ、読むだけ。読んでいる間に記録を変えたときは、送るほうへ
+  let send = true;
+  if (!hasUnsent()) {
+    const data = await inTime(window.kanjiCloud.load(uid));
+    send = !data || decide(data) !== null;
+  }
+  if (send) await inTime(window.kanjiCloud.change(uid, decide));
+  storePlan(uid, plan);
+}
+
+function inTime(promise) {
+  return Promise.race([promise, wait(CLOUD_LIMIT).then(function () { throw new Error("時間切れ"); })]);
+}
+
+function hasJoined(uid) {
+  const saved = loadCloud();
+  return !!saved && saved.uid === uid;
+}
+
+// ログアウトした(ほかのタブで、も含む)あとに、記録を端末に戻してしまわないように、いつも先に確かめる
+function checkLogin(uid) {
+  const ok = authUser && authUser.uid === uid && (hasJoined(uid) ? !loadCloud().leaving : joining);
+  if (!ok) throw new Error("ログアウトしています");
+}
+
+// クラウドの今の記録(data。まだなければ null)と、端末の記録から、新しい記録(next)を決める
+function planSync(uid, data) {
+  checkLogin(uid);
+  repairRecords();
+  syncRecords();
+  const saved = loadCloud();
+  const mine = allRecords(), cloud = cleanRecords(data || {}), moved = new Map();
+  let next;
+  if (saved && saved.uid !== uid) next = cloud;                           // 端末に残っていたのは、ほかの人の記録
+  else if (saved) next = data ? addChanges(saved.base, mine, cloud, moved) : mine;
+  else if (data && usersBefore().includes(uid)) next = cloud;             // 2回目からのログイン
+  else next = addChanges(NO_RECORDS, mine, cloud, moved);                 // 初めてのログイン
+  return { mine: mine, next: next, moved: moved, send: !data || !sameData(next, cloud) };
+}
+
+// この端末で、前にログインしたことのある人の ID
+function usersBefore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("cloudUsers"));
+    if (Array.isArray(saved)) return saved;
+  } catch (e) { /* 読めないときは、だれもいないことにする */ }
+  return [];
+}
+
+// 決まった記録を、端末に入れて、画面にも出す
+function storePlan(uid, plan) {
+  checkLogin(uid);
+  syncRecords();
+  const first = !hasJoined(uid);
+  const moved = plan.moved;
+  const moveId = function (id) { return moved.has(id) ? moved.get(id) : id; };
+  const renumber = function (records) {
+    return Object.assign({}, records, { folders: records.folders.map(function (f) { return { id: moveId(f.id), name: f.name, kanji: f.kanji }; }) });
+  };
+  // やりとりの間に、この端末で変えたことがあれば、それも足す(次に送る)
+  const next = addChanges(renumber(plan.mine), renumber(allRecords()), plan.next, moved);
+
+  const texts = {};
+  for (const name in CLOUD_RECORDS) texts[name] = JSON.stringify(next[name]);
+  if (first) texts.cloudUsers = JSON.stringify(Array.from(new Set(usersBefore().concat(uid))));
+  texts.cloud = JSON.stringify({ uid: uid, base: plan.next });  // かならず最後(途中を読んだほかのタブが、まちがった違いを送らないように)
+  if (first) takeBackup(Date.now());
+  try {
+    replaceSaved(texts);
+  } finally {
+    if (first) finishBackup();
+  }
+  joining = false;
+
+  // 使っているフォルダの id が変わったら、付けかえる
+  folderId = moveId(folderId);
+  if (pick) pick.id = moveId(pick.id);
+  if (draft) draft = new Map(Array.from(draft).map(function (x) { return [moveId(x[0]), x[1]]; }));
+  syncRecords();  // ほかのタブが保存したときと同じように、読み直して、画面に出す
+}
+
+// ログインしたとき(開き直しても続いているときも)
+function startCloud() {
+  cloudFailed = false;
+  joining = !hasJoined(authUser.uid);
+  try { setLeaving(false); } catch (e) { /* 次のやりとりで、エラーになる */ }  // ログアウトの途中で閉じていたら、なかったことにする
+  syncCloud();
+}
+
+// ログアウトの途中の印。ログアウトできてから、端末の記録を消し終わるまでの間に閉じても、次に開いたときに消せるように
+function setLeaving(on) {
+  const saved = loadCloud();
+  if (saved && saved.leaving !== on) localStorage.setItem("cloud", JSON.stringify({ uid: saved.uid, base: saved.base, leaving: on }));
+}
+
+// ログアウトできたあと: 端末の記録を消す(ほかのタブの画面からも消えるように、キーは残して、空にする)
+function finishLogout() {
+  const saved = loadCloud();
+  if (!saved || !saved.leaving) return;
+  const texts = { cloudBackup: null };
+  for (const name in CLOUD_RECORDS) texts[name] = JSON.stringify(NO_RECORDS[name]);
+  texts.cloud = null;  // かならず最後
+  replaceSaved(texts);
+  syncRecords();
+}
+
 
 function onFolderMenu(e) {
   const button = e.target.closest("button");
@@ -9368,15 +9753,13 @@ function renderLevels() {
 
 
 // ---------- 書けた(書けるようになった字の記録) ----------
-// フォルダと同じく、このブラウザの localStorage に保存する(フォルダはログインしてもクラウドに保存しないので、これも同じ)
+// フォルダと同じく、このブラウザの localStorage に保存する(ログインしていれば、クラウドにも)
 let written = loadWritten();  // 「書けた」にした字の集まり
 
 function loadWritten() {
   try {
-    const saved = readRecord("written");
-    if (Array.isArray(saved)) return new Set(saved.filter(function (k) { return typeof k === "string"; }));
-  } catch (e) { /* 読めないときは、何も書けていない状態で始める */ }
-  return new Set();
+    return new Set(CLOUD_RECORDS.written(readRecord("written")));
+  } catch (e) { return new Set(); }  // 読めないときは、何も書けていない状態で始める
 }
 
 // 「書けた」を付ける・外す。保存できなければ元に戻して false
@@ -10061,10 +10444,8 @@ let quizMissed = loadMissed();  // 前に間違えて、まだ正解していな
 
 function loadMissed() {
   try {
-    const saved = readRecord("quizMissed");
-    if (Array.isArray(saved)) return new Set(saved.filter(function (k) { return typeof k === "string"; }));
-  } catch (e) { /* 読めないときは、間違えた字なしで始める */ }
-  return new Set();
+    return new Set(CLOUD_RECORDS.quizMissed(readRecord("quizMissed")));
+  } catch (e) { return new Set(); }  // 読めないときは、間違えた字なしで始める
 }
 
 function shuffle(list) {
@@ -10266,11 +10647,17 @@ function start() {
     location.hash = encodeURIComponent($("today-btn").dataset.k);
   });
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) return;
+    if (document.hidden) {
+      if (authUser && hasUnsent()) syncCloud();  // 閉じるかもしれないので、待たずに送る
+      return;
+    }
     syncRecords();
     if (langChosen) renderToday();
+    syncSoon(0);
   });
   window.addEventListener("storage", syncRecords);  // ほかのタブが保存したとき
+  // クラウド: アプリに戻ってきたときと、インターネットにつながったときに、送って、ほかの端末の記録を受け取る
+  for (const type of ["focus", "online"]) window.addEventListener(type, function () { syncSoon(0); });
   // クイズ: 一覧の「クイズ」で開き(#quiz)、選ぶ → 正解を見る → 次へ → 結果
   $("quiz-btn").addEventListener("click", function () {
     cameFromList = true;
@@ -10296,13 +10683,12 @@ function start() {
     if (topLayer() === "account") {
       closeLayer();
     } else {
+      renderAccount();  // クラウドに保存できているかを、今の様子に
       openLayer("account");
       showAccountMenu(true);
     }
   });
-  $("logout-btn").addEventListener("click", function () {
-    openConfirm(UI[lang].logoutConfirm, UI[lang].yes, logOut);  // openLayer がメニューと入れ替える
-  });
+  $("logout-btn").addEventListener("click", openLogout);
   // 検索欄: 入力のたびに絞り込む(日本語入力の変換中も input は起きる)
   $("search-input").addEventListener("input", renderItems);
   $("learning-only").addEventListener("change", renderItems);  // 「練習中の字だけ」
@@ -10896,9 +11282,10 @@ const STROKES = {
 
 <script type="module">
 // =====================================================
-// ④ ログイン(Firebase Authentication で、Google でログインする)
+// ④ ログイン(Firebase Authentication で、Google でログインする)と、クラウドとの通信(Firestore)
 //   Firebase 公式の CDN から、モジュール版の SDK を読み込む(npm やビルドは使わない)
 //   読み込めないとき(オフラインなど)は onAuthFailed を呼ぶだけで、ほかの機能はそのまま使える
+//   いつ送るか、記録をどう合わせるかは ② の「クラウドへの保存」
 //   firebaseConfig は、ブラウザに出してよい値(パスワードや秘密の鍵ではない)
 // =====================================================
 const firebaseConfig = {
@@ -10911,21 +11298,45 @@ const firebaseConfig = {
 };
 const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
 
-(async function () {
+async function loadFirebase() {
   try {
-    const loaded = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js")]);
-    const app = loaded[0], fa = loaded[1];
-    const auth = fa.getAuth(app.initializeApp(firebaseConfig));  // ログインの状態は、このブラウザに残る(開き直しても続く)
+    // Firestore は、小さい lite 版。オフラインのときのことは ② がするので、これで足りる
+    const loaded = await Promise.all(["app", "auth", "firestore-lite"].map(function (name) { return import(SDK + "firebase-" + name + ".js"); }));
+    const fa = loaded[1], fs = loaded[2];
+    const app = loaded[0].initializeApp(firebaseConfig);
+    const auth = fa.getAuth(app);  // ログインの状態は、このブラウザに残る(開き直しても続く)
     const provider = new fa.GoogleAuthProvider();
+    const db = fs.getFirestore(app);
     window.kanjiAuth = {
       signIn: function () { return fa.signInWithPopup(auth, provider); },  // signInWithRedirect は使わない
       signOut: function () { return fa.signOut(auth); },
+    };
+    // 保存先は users/(ログインした人のID)の1つのドキュメントだけ
+    window.kanjiCloud = {
+      // 今の記録を読む。まだなければ null
+      load: async function (uid) {
+        const found = await fs.getDoc(fs.doc(db, "users", uid));
+        return found.exists() ? found.data() : null;
+      },
+      // 今の記録を decide に渡して、返ってきたものを書く(null なら書かない)。
+      // 読んでから書くまでに、ほかの端末が書いていたら、読むところからやり直す
+      change: function (uid, decide) {
+        const ref = fs.doc(db, "users", uid);
+        return fs.runTransaction(db, async function (t) {
+          const found = await t.get(ref);
+          const next = decide(found.exists() ? found.data() : null);
+          if (next) t.set(ref, next, { merge: true });
+        });
+      },
     };
     fa.onAuthStateChanged(auth, onAuthChange);
   } catch (e) {
     onAuthFailed();
   }
-})();
+}
+loadFirebase();
+// オフラインで開いたときは、つながったら、もう一度読み込む
+window.addEventListener("online", function () { if (authStatus === "failed") loadFirebase(); });
 </script>
 
 </body>
