@@ -63,18 +63,26 @@ await Promise.all(WIDTHS.map(async function ([width, height]) {
       if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await page.screenshot({ path: path.join(process.env.SHOTS, name + "_" + width + "_" + lang + ".png") }); }
     };
     const go = async function (h) { await page.evaluate(function (h) { location.hash = h && encodeURIComponent(h); }, h); await page.waitForTimeout(80); };
-    await see("01一覧");
+    await see("01最初の画面");
+    await page.click("#progress-btn"); await see("01学ぶレベル"); await page.click("#level-close"); await page.waitForTimeout(60);
+    await page.click("#home-link"); await see("09ホーム画面の説明"); await page.click("#home-close"); await page.waitForTimeout(60);
     await page.click("#login-btn"); await see("02ログイン中");
     await page.click("#account-btn"); await see("03ログインのメニュー");
     await page.click("#logout-btn"); await page.evaluate(function () { showError("confirm-error", "logoutUnsent"); }); await see("03ログアウトの確認"); await page.click("#confirm-no"); await page.waitForTimeout(60);
-    await page.evaluate(function () { localStorage.removeItem("cloud"); cloudFailed = true; renderAccount(); openLayer("account"); showAccountMenu(true); }); await see("03送れていないメニュー"); await page.goBack();
+    await page.evaluate(function () { localStorage.removeItem("cloud"); cloudFailed = true; renderAccount(); openLayer("account"); showAccountMenu(true); }); await see("03送れていないメニュー"); await page.goBack(); await page.waitForTimeout(60);
+    // 今日の5字: 復習(「行」「食」)と新しい字。復習の日は、今日にしておく
+    await page.evaluate(function () { for (const k of written) reviews.set(k, { next: dayKey(0), step: 0, last: null }); saveRecord("review", reviewList()); today5 = null; }); await go("today");
+    const write = async function (lit) { await page.evaluate(function (lit) { if (lit) showHint(); while (strokeCount < STROKES[current.k].length) nextStroke(); }, lit); };
+    await see("20復習"); await write(false); await see("20復習できた"); await page.click("#lesson-next"); await write(true); await see("20復習もう一度"); await page.click("#lesson-next"); await write(false); await page.click("#lesson-next");
+    await see("21新しい字");
+    for (let i = 0; i < 6; i++) { await write(false); await page.click("#lesson-next"); }
+    await see("22今日はここまで"); await go(""); await see("23終わったあとの最初の画面"); await go("list"); await see("04一覧");
     await page.click('#folder-tabs [data-id="1"]'); await see("04フォルダ");
     await page.click("#folder-edit"); await see("05フォルダのメニュー");
     await page.click('#folder-menu [data-action="delete"]'); await see("06消す確認"); await page.click("#confirm-no"); await page.waitForTimeout(60);
     await page.click("#folder-edit"); await page.click('#folder-menu [data-action="add"]'); await page.check("#pick-list input"); await see("07字を選ぶ"); await page.click("#pick-close"); await page.waitForTimeout(60);
     await page.click("#folder-add"); await page.fill("#folder-name", "あ".repeat(21)); await see("08名前の入力"); await page.click("#folder-cancel"); await page.waitForTimeout(60);
     await page.click('#folder-tabs [data-id=""]');
-    await page.click("#home-link"); await see("09ホーム画面の説明"); await page.click("#home-close"); await page.waitForTimeout(60);
     await page.evaluate(function () { window.scrollTo(0, 5000); }); await see("10一覧の下のほう");
     for (const k of ["行", "生", "上", "議", "重"]) { if (await page.evaluate(function (k) { return KANJI.some(function (x) { return x.k === k; }); }, k)) { await go(k); await see("11字_" + k); } }
     await page.click("#folder-btn"); await see("12フォルダに追加"); await page.keyboard.press("Escape"); await page.waitForTimeout(60);

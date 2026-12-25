@@ -122,8 +122,8 @@ export const FAKE_AUTH = {
 
 // 新しいブラウザの入れもの(保存しているものは空)を作って、ページを1つ開く用意をする。
 //   lang: はじめから選んである言語("" なら、言語を聞く画面から)、store: はじめから入れておく localStorage、
-//   fakeAuth: にせもののログインを使うか。errors に、画面で起きたエラーがたまる
-export async function openPage(browser, url, { width = 375, height = 667, lang = "ja", store = {}, fakeAuth = false, touch = width < 768, context: options = {} } = {}) {
+//   fakeAuth: にせもののログインを使うか、at: はじめに開く画面("" は最初の画面、"list" は「漢字を探す」)。errors に、画面で起きたエラーがたまる
+export async function openPage(browser, url, { width = 375, height = 667, lang = "ja", store = {}, fakeAuth = false, at = "", touch = width < 768, context: options = {} } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch && browser.browserType().name() !== "firefox", ...options });
   const blocked = [];
   await context.route(function (u) { return u.origin !== new URL(url).origin; }, function (route) {
@@ -147,7 +147,7 @@ export async function openPage(browser, url, { width = 375, height = 667, lang =
     if (/Failed to load resource/.test(m.text()) && (m.location().url || "").includes("/__cloud?")) return;  // わざと断った・オフラインにした、にせもののクラウド
     errors.push("コンソール: " + m.text() + " " + (m.location().url || ""));
   });
-  await page.goto(url);
+  await page.goto(url + (at ? "#" + at : ""));
   return { context, page, errors, blocked };
 }
 

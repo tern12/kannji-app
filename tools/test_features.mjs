@@ -3,8 +3,9 @@
 //   node tools/test_features.mjs              Chromium と WebKit(iPhone の Safari に近いもの)の両方で動かす
 //   node tools/test_features.mjs chromium     片方だけ
 //
-// 言語、自動翻訳を止める設定、検索、レベル、フォルダ、「書けた」、今日の1字、連続記録、クイズ、音声、お手本、書く、次はこれ、出典、
+// 言語、自動翻訳を止める設定、検索、レベル、フォルダ、「書けた」、連続記録、クイズ、音声、お手本、書く、次はこれ、出典、
 // ホーム画面の説明、ログイン(にせもの)、保存できないとき・こわれた記録のとき、押せる大きさ を確かめる。
+// 最初の画面と、今日の5字・復習は、tools/test_today.mjs で確かめる。
 // 「開き直す」は、本当にページを再読み込みして確かめる。結果は tools/reports/test_features.md
 import fs from "node:fs";
 import path from "node:path";
@@ -69,19 +70,22 @@ for (const name of names) {
   // ---------- 言語 ----------
   for (const lang of LANGS) {
     await scene("言語", { lang: "" }, async function (page) {
-      R.ok("はじめて開くと、言語を聞く画面だけが出る(" + lang + ")", await shown(page, "lang-screen") && !(await shown(page, "list-screen")));
+      R.ok("はじめて開くと、言語を聞く画面だけが出る(" + lang + ")", await shown(page, "lang-screen") && !(await shown(page, "home-screen")));
       await page.click('#lang-choices [data-lang="' + lang + '"]');
-      const want = await page.evaluate(function (l) { return UI[l].quiz + "/" + UI[l].searchHint; }, lang);
-      R.ok("言語を選ぶと、その言語の一覧になる(" + lang + ")", await text(page, "quiz-btn") + "/" + await page.getAttribute("#search-input", "placeholder") === want);
+      const want = await page.evaluate(function (l) { return UI[l].quiz + "/" + UI[l].todayFive; }, lang);
+      R.ok("言語を選ぶと、その言語の最初の画面になる(" + lang + ")", await text(page, "quiz-link") + "/" + await text(page, "five-title") === want);
       await page.reload();
-      R.ok("開き直しても、言語を聞かず、同じ言語のまま(" + lang + ")", await shown(page, "list-screen") && await store(page, "lang") === lang && await text(page, "quiz-btn") === want.split("/")[0]);
+      R.ok("開き直しても、言語を聞かず、同じ言語のまま(" + lang + ")", await shown(page, "home-screen") && await store(page, "lang") === lang && await text(page, "quiz-link") === want.split("/")[0]);
     });
   }
   await scene("言語の切り替え", {}, async function (page) {
     for (const lang of ["en", "es", "ja"]) {
       await page.click('#lang-switch [data-lang="' + lang + '"]');
-      const ok = await page.evaluate(function (l) { return $("credits-link").textContent === UI[l].credits && document.querySelector("#lang-switch .active").dataset.lang === l && Array.from(document.querySelectorAll("#kanji-list .n")).every(function (n) { const count = parseInt(n.textContent, 10); return n.textContent === count + (count === 1 ? UI[l].stroke : UI[l].strokes); }) && UI[l].stroke !== undefined; }, lang);
-      R.ok("一覧の右上で、言語を切り替えられる(" + lang + ")", ok);
+      const home = await page.evaluate(function (l) { return $("credits-link").textContent === UI[l].credits && $("begin-btn").textContent === UI[l].begin && document.querySelector("#lang-switch .active").dataset.lang === l; }, lang);
+      await go(page, "list");
+      const ok = home && await page.evaluate(function (l) { return $("search-input").placeholder === UI[l].searchHint && Array.from(document.querySelectorAll("#kanji-list .n")).every(function (n) { const count = parseInt(n.textContent, 10); return n.textContent === count + (count === 1 ? UI[l].stroke : UI[l].strokes); }) && UI[l].stroke !== undefined; }, lang);
+      R.ok("最初の画面の右上で、言語を切り替えられる。一覧も変わる(" + lang + ")", ok);
+      await go(page, "");
     }
     const missing = await page.evaluate(function () {
       const out = [];
@@ -96,20 +100,15 @@ for (const name of names) {
   await scene("自動翻訳", {}, async function (page) {
     R.ok("自動翻訳: 止める設定が入っている", await page.evaluate(function () { return document.documentElement.getAttribute("translate") === "no" && !!document.querySelector('head > meta[name="google"][content="notranslate"]'); }));
     const open = [];
-    for (const hash of ["", "水", "quiz", "credits"]) {
+    for (const hash of ["", "list", "水", "today", "quiz", "credits"]) {
       await go(page, hash);
       open.push(...await page.evaluate(function () { return Array.from(document.body.querySelectorAll("*")).filter(function (el) { return el instanceof HTMLElement && el.translate !== false; }).map(function (el) { return el.id || el.className || el.tagName; }); }));
     }
     R.ok("自動翻訳: どの画面にも、翻訳される文字がない", open.length === 0, open.slice(0, 5).join(" "));
-    await go(page, "");
-    const k = await text(page, "today-kanji");
-    await page.evaluate(function () { $("today-kanji").textContent = "water"; });
-    await tap(page, "#today-btn");
-    R.ok("自動翻訳: もし「今日の1字」の文字が変わっても、押すとその字が開く", await shown(page, "kanji-screen") && await page.evaluate(function () { return current.k; }) === k);
   });
 
   // ---------- 検索 ----------
-  await scene("検索", {}, async function (page) {
+  await scene("検索", { at: "list" }, async function (page) {
     const all = (await listed(page)).length;
     R.ok("一覧に、全部の字が出る", all === await page.evaluate(function () { return KANJI.length; }), all);
     R.ok("一覧は、画数の少ない順", await page.evaluate(function () { const n = Array.from(document.querySelectorAll("#kanji-list .n")).map(function (x) { return parseInt(x.textContent, 10); }); return n.every(function (x, i) { return !i || n[i - 1] <= x; }); }));
@@ -134,7 +133,7 @@ for (const name of names) {
   });
 
   // ---------- レベル・練習中だけ・書けた ----------
-  await scene("レベル", {}, async function (page) {
+  await scene("レベル", { at: "list" }, async function (page) {
     const counts = await page.evaluate(function () { const c = {}; for (const x of KANJI) c[x.jlpt] = (c[x.jlpt] || 0) + 1; return c; });
     for (const n of [5, 4, 3, 2, 1]) {
       const tab = page.locator('#level-tabs [data-level="' + n + '"]');
@@ -154,7 +153,7 @@ for (const name of names) {
   await scene("書けた", {}, async function (page) {
     for (const k of ["水", "木"]) { await go(page, k); await page.click("#done-btn"); }
     R.ok("「書けた」: 押すと✓が付く", (await text(page, "done-btn")).startsWith("✓") && await page.getAttribute("#done-btn", "aria-pressed") === "true");
-    await go(page, "");
+    await go(page, "list");
     const marks = function () { return page.evaluate(function () { return Array.from(document.querySelectorAll(".done-mark")).map(function (m) { return m.closest("button").dataset.k; }).sort().join(""); }); };
     R.ok("「書けた」: 一覧に印が付く", await marks() === ["木", "水"].sort().join(""));
     await page.reload();
@@ -170,7 +169,7 @@ for (const name of names) {
   });
 
   // ---------- フォルダ ----------
-  await scene("フォルダ", {}, async function (page) {
+  await scene("フォルダ", { at: "list" }, async function (page) {
     await page.click("#folder-add");
     R.ok("フォルダ: 「＋」で、名前の入力が出る", await shown(page, "name-popup"));
     await page.click("#folder-save");
@@ -242,7 +241,7 @@ for (const name of names) {
     await page.waitForTimeout(50);
     R.ok("ポップアップ: 暗い背景を押すと閉じる", !(await shown(page, "folders-popup")));
     // 消す
-    await go(page, "");
+    await go(page, "list");
     await page.click('#folder-tabs button:has-text("ふたつめ")');
     await page.click("#folder-edit");
     await page.click('#folder-menu [data-action="delete"]');
@@ -252,7 +251,7 @@ for (const name of names) {
     await page.reload();
     R.ok("フォルダを消すと、開き直しても出ない。ほかのフォルダは残る", JSON.parse(await store(page, "folders")).map(function (f) { return f.name; }).join() === "くすり" && (await listed(page)).length === await page.evaluate(function () { return KANJI.length; }));
   });
-  await scene("フォルダ70個", { store: { folders: JSON.stringify(Array.from({ length: 70 }, function (_, i) { return { id: i + 1, name: "フォルダ" + (i + 1), kanji: [] }; })) } }, async function (page) {
+  await scene("フォルダ70個", { at: "list", store: { folders: JSON.stringify(Array.from({ length: 70 }, function (_, i) { return { id: i + 1, name: "フォルダ" + (i + 1), kanji: [] }; })) } }, async function (page) {
     await page.click("#folder-add");
     R.ok("フォルダ: 71個目は作れず、エラーが出る", (await text(page, "folder-error")).includes("70"));
     await page.fill("#folder-name", "あ");
@@ -264,30 +263,22 @@ for (const name of names) {
     R.ok("フォルダ: 空のフォルダは「字がありません」", await shown(page, "no-result"));
   });
 
-  // ---------- 今日の1字・連続記録(時計を動かす) ----------
-  await scene("今日の1字", { lang: "" }, async function (page) {
+  // ---------- 連続記録(時計を動かす) ----------
+  await scene("連続記録", { lang: "" }, async function (page) {
     await page.clock.install({ time: new Date(2026, 0, 30, 22, 0) });
     await page.evaluate(function () { localStorage.setItem("lang", "ja"); });
     await page.reload();
-    const first = await text(page, "today-kanji");
-    await page.reload();
-    R.ok("今日の1字: 同じ日は、開き直しても同じ字", first && await text(page, "today-kanji") === first);
-    R.ok("今日の1字: いちばんやさしいレベルの字", await page.evaluate(function (k) { return KANJI.find(function (x) { return x.k === k; }).jlpt; }, first) === 5);
-    await tap(page, "#today-btn");
-    R.ok("今日の1字: 押すと、その字の画面が開く", await page.evaluate(function () { return current.k; }) === first);
+    await go(page, "水");
     await drawAll(page);
     R.ok("連続記録: 1字書くと、1日目になる(まだ出ない)", JSON.parse(await store(page, "streak")).count === 1);
-    const days = [first];
     for (let i = 0; i < 3; i++) {
       await page.clock.setFixedTime(new Date(2026, 0, 31 + i, 9, 0));
       await page.evaluate(function () { location.hash = ""; });
       await page.reload();
-      days.push(await text(page, "today-kanji"));
       if (i === 0) R.ok("連続記録: 次の日、まだやっていなくても途切れない", JSON.parse(await store(page, "streak")).count === 1);
       await page.evaluate(function () { markDay(); });
       await page.reload();
     }
-    R.ok("今日の1字: 日が変わると、前の日と違う字", days.every(function (k, i) { return !i || k !== days[i - 1]; }), days.join(""));
     R.ok("連続記録: 月をまたいで4日続けると「4日連続」", (await text(page, "streak")).includes("4"), await text(page, "streak"));
     await page.clock.setFixedTime(new Date(2026, 1, 6, 9, 0));
     await page.reload();
@@ -295,21 +286,20 @@ for (const name of names) {
     await page.evaluate(function () { markDay(); });
     R.ok("連続記録: 日があくと、1日目から数え直す", JSON.parse(await store(page, "streak")).count === 1);
   });
-  await scene("今日の1字: 全部書けた", { store: { written: "[]" } }, async function (page) {
-    await page.evaluate(function () { localStorage.setItem("written", JSON.stringify(KANJI.map(function (x) { return x.k; }))); localStorage.removeItem("todayKanji"); });
+  await scene("全部書けた", { at: "list" }, async function (page) {
+    await page.evaluate(function () { localStorage.setItem("written", JSON.stringify(KANJI.map(function (x) { return x.k; }))); });
     await page.reload();
-    R.ok("今日の1字: 全部「書けた」なら、出さない", !(await shown(page, "today-btn")) && await shown(page, "quiz-btn"));
     await page.click("#learning-only");
     R.ok("「練習中の字だけ」: 全部「書けた」なら、0字の画面になる", await shown(page, "no-result"));
     await page.click("#learning-only");
-    await tap(page, "#quiz-btn");
+    await go(page, "quiz");
     R.ok("クイズ: 全部「書けた」でも、5問出る", await page.evaluate(function () { return quiz.questions.length; }) === 5);
   });
 
   // ---------- クイズ ----------
   for (const lang of LANGS) {
     await scene("クイズ " + lang, { lang }, async function (page) {
-      await tap(page, "#quiz-btn");
+      await tap(page, "#quiz-link");
       let asked = [];
       for (let i = 0; i < 5; i++) {
         const q = await page.evaluate(function () { const q = quiz.questions[quiz.at]; return { k: q.item.k, askKanji: q.askKanji, n: document.querySelectorAll("#quiz-choices button").length, all: Array.from(document.querySelectorAll("#quiz-choices button")).map(function (b) { return b.textContent; }) }; });
@@ -332,7 +322,7 @@ for (const name of names) {
       await page.click("#quiz-again");
       R.ok("クイズ(" + lang + "): 「もう一度」で、間違えた字がまた出る", await shown(page, "quiz-question") && await page.evaluate(function (k) { return quiz.questions.some(function (q) { return q.item.k === k; }); }, missed));
       await tap(page, "#quiz-back");
-      R.ok("クイズ(" + lang + "): 「一覧」で戻れる", await shown(page, "list-screen"));
+      R.ok("クイズ(" + lang + "): 「ホーム」で戻れる", await shown(page, "home-screen"));
       // 答えが2つに見える問題がないか: たくさん作って、読み・意味が同じものが並ばないかを見る
       const bad = await page.evaluate(function () {
         const out = new Set();
@@ -452,7 +442,7 @@ for (const name of names) {
   });
 
   // ---------- 戻る・URL ----------
-  await scene("戻る", {}, async function (page) {
+  await scene("戻る", { at: "list" }, async function (page) {
     await page.evaluate(function () { window.scrollTo(0, 3000); });
     await page.waitForTimeout(80);
     R.ok("「↑ TOP」: 下へ動かすと出る", await shown(page, "top-btn"));
@@ -467,10 +457,12 @@ for (const name of names) {
     await page.click("#top-btn");
     await page.waitForFunction(function () { return scrollY === 0; });
     R.ok("「↑ TOP」: 一番上に戻り、ボタンは消える", !(await shown(page, "top-btn")));
+    await tap(page, "#list-back");
+    R.ok("漢字を探す: 「ホーム」で、最初の画面へ", await shown(page, "home-screen"));
     await tap(page, "#credits-link");
     R.ok("出典: 開く。文が全部入っている", await shown(page, "credits-screen") && await page.evaluate(function () { return Array.from(document.querySelectorAll("#credits-screen p, #credits-screen h3")).every(function (p) { return p.textContent.trim(); }); }));
     await tap(page, "#credits-back");
-    R.ok("出典: 「一覧」で戻る", await shown(page, "list-screen"));
+    R.ok("出典: 「ホーム」で戻る", await shown(page, "home-screen"));
     await page.click("#home-link");
     R.ok("ホーム画面の説明: 出る", await shown(page, "home-popup"));
     await page.click("#home-close");
@@ -478,7 +470,8 @@ for (const name of names) {
     R.ok("ホーム画面の説明: 閉じる", !(await shown(page, "home-popup")));
     await page.click("#home-link");
     await page.reload();
-    R.ok("ポップアップを開いたまま再読み込みしても、ふつうに使える", await shown(page, "list-screen") && !(await shown(page, "home-popup")));
+    R.ok("ポップアップを開いたまま再読み込みしても、ふつうに使える", await shown(page, "home-screen") && !(await shown(page, "home-popup")));
+    await tap(page, "#browse-link");
     await page.click("#folder-add");
     await page.click("#folder-cancel");
     await page.waitForTimeout(50);
@@ -497,7 +490,7 @@ for (const name of names) {
     await scene("変なURL " + what, {}, async function (page) {
       await page.goto("about:blank");
       await page.goto(url + hash);
-      R.ok("変な URL(" + what + ")でも、一覧が出て使える", await shown(page, "list-screen") && (await listed(page)).length > 0, "一覧が空のまま");
+      R.ok("変な URL(" + what + ")でも、最初の画面が出て使える", await shown(page, "home-screen") && await page.locator("#five-list > span").count() === 5 && await shown(page, "begin-btn"), "最初の画面が空のまま");
     });
   }
 
@@ -537,7 +530,7 @@ for (const name of names) {
   });
   await scene("オフライン", {}, async function (page) {
     await page.waitForFunction(function () { return authStatus === "failed"; });
-    R.ok("Firebase が読み込めないとき: ほかの機能は使える", (await listed(page)).length > 0 && await shown(page, "login-btn"));
+    R.ok("Firebase が読み込めないとき: ほかの機能は使える", await page.locator("#five-list > span").count() === 5 && await shown(page, "login-btn"));
     await page.click("#login-btn");
     R.ok("Firebase が読み込めないとき: 「ログイン」を押すと、赤い文字", await shown(page, "login-error"));
   });
@@ -561,7 +554,9 @@ for (const name of names) {
   });
   const broken = { "こわれた文字": "{{{", "null": "null", "数字": "7", "ちがう形": '{"a":1}', "ちがう配列": '[null,1,{"id":"x"},{"id":1,"name":"a"}]', "空": "" };
   for (const what in broken) {
-    await scene("こわれた記録 " + what, { store: Object.fromEntries(["folders", "written", "streak", "todayKanji", "quizMissed", "jlpt", "hideGuide", "startDot"].map(function (k) { return [k, broken[what]]; })) }, async function (page) {
+    await scene("こわれた記録 " + what, { store: Object.fromEntries(["folders", "written", "streak", "today5", "review", "studyLevel", "quizMissed", "jlpt", "hideGuide", "startDot"].map(function (k) { return [k, broken[what]]; })) }, async function (page) {
+      R.ok("記録がこわれていても(" + what + ")、今日の5字が出る", await shown(page, "home-screen") && await page.locator("#five-list > span").count() === 5);
+      await go(page, "list");
       R.ok("記録がこわれていても(" + what + ")、一覧が出る", await shown(page, "list-screen") && (await listed(page)).length > 400);
       await go(page, "水");
       await page.click("#done-btn");
@@ -584,11 +579,15 @@ for (const name of names) {
       };
       const found = [];
       await page.waitForTimeout(100);
+      found.push(...await small());
+      await page.click("#progress-btn"); found.push(...await small()); await page.click("#level-close"); await page.waitForTimeout(50);
+      await page.click("#home-link"); found.push(...await small()); await page.click("#home-close"); await page.waitForTimeout(50);
+      await go(page, "today"); await drawAll(page); found.push(...await small());
+      await go(page, "list");
       await page.click('#folder-tabs [data-id="1"]');
       found.push(...await small());
       await page.click("#folder-edit"); found.push(...await small()); await page.goBack(); await page.waitForTimeout(80);
       await page.click("#folder-add"); found.push(...await small()); await page.click("#folder-cancel"); await page.waitForTimeout(50);
-      await page.click("#home-link"); found.push(...await small()); await page.click("#home-close"); await page.waitForTimeout(50);
       await go(page, "行"); found.push(...await small());
       await page.click("#folder-btn"); found.push(...await small()); await page.click("#kanji-folder-done"); await page.waitForTimeout(50);
       await page.click("#tab-see"); found.push(...await small()); await page.click("#tab-write");

@@ -76,7 +76,7 @@ let data = null;
 
 await Promise.all(LANGS.flatMap(function (lang) {
   return WIDTHS.map(async function ([width, height]) {
-    const { context, page, errors } = await openPage(browser, url, { width, height, lang });
+    const { context, page, errors } = await openPage(browser, url, { width, height, lang, at: "list" });
     const all = await page.evaluate(function () {
       return KANJI.map(function (x) { return { k: x.k, count: STROKES[x.k].length, d: STROKES[x.k] }; });
     });

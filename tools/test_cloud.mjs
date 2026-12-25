@@ -15,7 +15,7 @@ const DAY = function (offset) { const n = new Date(), d = new Date(n.getFullYear
 const J = JSON.stringify;
 const show = function (folders) { return folders.map(function (f) { return f.name + ":" + f.kanji.join(""); }).join(" "); };
 const sorted = function (list) { return list.slice().sort().join(""); };
-const KEYS = ["folders", "written", "streak", "quizMissed"];
+const KEYS = ["folders", "written", "streak", "quizMissed", "review"];
 
 for (const name of names) {
   const browser = await playwright[name].launch();
@@ -41,6 +41,7 @@ for (const name of names) {
           return Object.assign(page, {
             get: function (key) { return page.evaluate(function (key) { return JSON.parse(localStorage.getItem(key)); }, key); },
             login: async function (uid = "user-1") {
+              await page.go("");
               await page.evaluate(function (uid) { window.__fakeAuth.uid = uid; }, uid);
               await page.click("#login-btn");
               await page.waitForFunction(function () { return !!authUser; });
@@ -49,8 +50,8 @@ for (const name of names) {
             settle: function () { return page.waitForFunction(function () { return !hasUnsent() && !cloudTimer; }); },
             go: async function (k) { await page.evaluate(function (k) { location.hash = k && encodeURIComponent(k); }, k); await page.waitForTimeout(80); },
             write: async function (k) { await page.go(k); await page.click("#done-btn"); },
-            addFolder: async function (folder) { await page.go(""); await page.click("#folder-add"); await page.fill("#folder-name", folder); await page.click("#folder-save"); await page.waitForTimeout(80); await page.click("#pick-close"); await page.waitForTimeout(80); },
-            dropFolder: async function (folder) { await page.go(""); await page.click('#folder-tabs button:text-is("' + folder + '")'); await page.click("#folder-edit"); await page.click('#folder-menu [data-action="delete"]'); await page.click("#confirm-yes"); await page.waitForTimeout(80); },
+            addFolder: async function (folder) { await page.go("list"); await page.click("#folder-add"); await page.fill("#folder-name", folder); await page.click("#folder-save"); await page.waitForTimeout(80); await page.click("#pick-close"); await page.waitForTimeout(80); },
+            dropFolder: async function (folder) { await page.go("list"); await page.click('#folder-tabs button:text-is("' + folder + '")'); await page.click("#folder-edit"); await page.click('#folder-menu [data-action="delete"]'); await page.click("#confirm-yes"); await page.waitForTimeout(80); },
             check: async function (k, folder) { await page.go(k); await page.click("#folder-btn"); await page.click('#kanji-folder-checks label:has(span:text-is("' + folder + '"))'); await page.click("#kanji-folder-done"); await page.waitForTimeout(80); },
             openLogout: async function () { await page.go(""); await page.click("#account-btn"); await page.click("#logout-btn"); },
             logout: async function () { await page.openLogout(); await page.click("#confirm-yes"); await page.waitForFunction(function () { return !authUser && layers.length === 0; }); },
@@ -82,9 +83,10 @@ for (const name of names) {
     const store = { folders: J([{ id: 1, name: "病院", kanji: ["病", "院"] }]), written: '["水","木"]', streak: J({ day: DAY(-1), count: 4 }), quizMissed: '["火"]', jlpt: "5", hideGuide: "1" };
     const a = await T.device(store);
     await a.login(); await a.settle();
-    T.ok("端末の記録が、そのままクラウドに入る", KEYS.every(function (k) { return J(T.doc()[k]) === store[k]; }), J(T.doc()));
-    T.ok("クラウドには、4つの記録だけ(言語などの設定は入れない)", Object.keys(T.doc()).sort().join() === KEYS.slice().sort().join(), Object.keys(T.doc()).join());
-    T.ok("端末の記録は変わらない", KEYS.concat("jlpt", "hideGuide").every(async function (k) { return J(await a.get(k)) === store[k]; }));
+    T.ok("端末の記録が、そのままクラウドに入る", KEYS.every(function (k) { return k === "review" || J(T.doc()[k]) === store[k]; }), J(T.doc()));
+    T.ok("前から「書けた」の字に、復習の日が付いて、それもクラウドに入る", J(T.doc().review) === J([{ k: "水", next: DAY(1), step: 0, last: null }, { k: "木", next: DAY(1), step: 0, last: null }]), J(T.doc().review));
+    T.ok("クラウドには、5つの記録だけ(言語などの設定は入れない)", Object.keys(T.doc()).sort().join() === KEYS.slice().sort().join(), Object.keys(T.doc()).join());
+    T.ok("端末の記録は変わらない", await a.evaluate(function (store) { return Object.keys(store).every(function (k) { return localStorage.getItem(k) === store[k]; }); }, store));
     await a.click("#account-btn");
     T.ok("メニューに「保存されています」と出る", (await a.innerText("#account-cloud")) === "記録はクラウドに保存されています", await a.innerText("#account-cloud"));
     const before = T.cloud.reads + T.cloud.writes;
@@ -94,7 +96,7 @@ for (const name of names) {
   scene("初めてのログイン(両方にある)", async function (T) {
     T.cloud.docs["user-1"] = { version: 3, data: { folders: [{ id: 1, name: "旅行", kanji: ["駅"] }, { id: 7, name: "病院", kanji: ["病", "薬"] }], written: ["水", "山"], streak: { day: DAY(-1), count: 3 }, quizMissed: ["口"] } };
     const a = await T.device({ folders: J([{ id: 1, name: "病院", kanji: ["病", "院"] }, { id: 2, name: "学校", kanji: ["学"] }, { id: 7, name: "家", kanji: ["家"] }]), written: '["水","木"]', streak: J({ day: DAY(0), count: 1 }), quizMissed: '["火"]' });
-    await a.click('#folder-tabs [data-id="1"]');  // 「病院」を選んでおく
+    await a.go("list"); await a.click('#folder-tabs [data-id="1"]');  // 「病院」を選んでおく
     await a.login(); await a.settle();
     const f = await a.get("folders");
     T.ok("同じ名前のフォルダは1つになり、字が合わさる。ほかのフォルダも全部残る", show(f) === "旅行:駅 病院:病薬院 学校:学 家:家", show(f));
@@ -102,7 +104,8 @@ for (const name of names) {
     T.ok("「書けた」・クイズで間違えた字も合わさる", sorted(await a.get("written")) === sorted(["水", "木", "山"]) && sorted(await a.get("quizMissed")) === sorted(["火", "口"]));
     T.ok("連続記録は、つながっている日を合わせる(昨日まで3日 + 今日 = 4日)", J(await a.get("streak")) === J({ day: DAY(0), count: 4 }), J(await a.get("streak")));
     T.ok("クラウドも、端末と同じになる", (await Promise.all(KEYS.map(async function (k) { return J(await a.get(k)) === J(T.doc()[k]); }))).every(Boolean));
-    T.ok("画面にもすぐ出て、選んでいた「病院」が選ばれたまま", await a.innerText("#folder-info-name") === "病院" && await a.innerText("#folder-info-count") === "3字" && await a.locator("#folder-tabs button").count() === 5, await a.innerText("#folder-tabs"));
+    await a.go("list");
+    T.ok("画面にも出て、選んでいた「病院」が選ばれたまま", await a.innerText("#folder-info-name") === "病院" && await a.innerText("#folder-info-count") === "3字" && await a.locator("#folder-tabs button").count() === 5, await a.innerText("#folder-tabs"));
     const backup = await a.get("cloudBackup");
     T.ok("合わせる前の記録の控えが残っている", J(JSON.parse(backup.records.written)) === '["水","木"]' && show(JSON.parse(backup.records.folders)) === "病院:病院 学校:学 家:家" && backup.writing === 0, J(backup));
   });
@@ -136,17 +139,18 @@ for (const name of names) {
     await a.dropFolder("病院"); await a.write("水"); await a.settle();
     await b.check("院", "病院"); await b.write("火"); await b.addFolder("学校"); await b.waitForTimeout(1800);
     T.ok("オフラインでも、端末に保存して使える", show(await b.get("folders")) === "病院:病院 旅行:駅旅 学校:" && (await b.get("written")).includes("火"));
-    await b.click("#account-btn");
+    await b.go(""); await b.click("#account-btn");
     T.ok("オフラインのとき、メニューに「送れていない」と出る", (await b.innerText("#account-cloud")).includes("送れていない"), await b.innerText("#account-cloud"));
     await b.goBack();
     await b.offline(false);
     await b.waitForFunction(function () { return !hasUnsent(); });  // 何も押さなくても送る
     T.ok("つながると、自分で送る。オフラインの間に変えたことがクラウドに入る", show(T.doc().folders) === "旅行:駅旅 学校:" && T.doc().written.includes("火"), J(T.doc()));
+    await b.go("list");
     T.ok("1台目で消したフォルダは、2台目から復活しない(2台目からも消える)", !show(await b.get("folders")).includes("病院") && !(await b.innerText("#folder-tabs")).includes("病院"));
     T.ok("1台目で外した「書けた」も、復活しない", sorted(T.doc().written) === sorted(["木", "火"]) && sorted(await b.get("written")) === sorted(["木", "火"]));
     await a.evaluate(function () { window.dispatchEvent(new Event("focus")); });
     await a.waitForFunction(function () { return written.has("火"); });
-    await a.go("");
+    await a.go("list");
     T.ok("1台目に戻ってくると、2台目で変えたことが画面に出る", (await a.innerText("#folder-tabs")).includes("学校") && show(await a.get("folders")) === "旅行:駅旅 学校:");
   });
   scene("オフラインで消したフォルダ", async function (T) {
@@ -160,7 +164,7 @@ for (const name of names) {
   scene("使っているフォルダが、ほかの端末で消された", async function (T) {
     const a = await T.device({ folders: J([{ id: 1, name: "病院", kanji: ["病"] }]) }), b = await T.device();
     await a.login(); await a.settle(); await b.login(); await b.settle();
-    await b.click("#folder-tabs button >> nth=1"); await b.click("#folder-edit"); await b.click('#folder-menu [data-action="add"]');
+    await b.go("list"); await b.click("#folder-tabs button >> nth=1"); await b.click("#folder-edit"); await b.click('#folder-menu [data-action="add"]');
     await a.dropFolder("病院"); await a.settle();
     await b.sync(); await b.waitForTimeout(150);
     T.ok("開いていた画面が閉じて、一覧がふつうに使える", await b.visible("list-screen") && await b.evaluate(function () { return layers.length + "/" + ((history.state && history.state.depth) || 0); }) === "0/0");
@@ -204,9 +208,11 @@ for (const name of names) {
     await a.click("#confirm-yes");
     await a.waitForFunction(function () { return !authUser && layers.length === 0; });
     T.ok("直前に変えた記録も、クラウドに送り終わっている", sorted(T.doc().written) === sorted(["水", "木"]));
-    const left = await a.evaluate(function () { return JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(function (x) { return !["lang", "todayKanji", "cloudUsers"].includes(x[0]); }))); });
-    T.ok("端末の記録が消えて、控えも残らない", left === J({ folders: "[]", written: "[]", quizMissed: "[]", streak: "null" }) || sorted(Object.keys(JSON.parse(left))) === sorted(KEYS) && KEYS.every(function (k) { return ["[]", "null"].includes(JSON.parse(left)[k]); }), left);
-    T.ok("画面からも消えて、「ログイン」に戻る", await a.visible("login-btn") && await a.locator("#folder-tabs button").count() === 1 && await a.locator(".done-mark").count() === 0 && !(await a.visible("streak")));
+    const left = await a.evaluate(function () { return JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(function (x) { return !["lang", "today5", "cloudUsers"].includes(x[0]); }))); });
+    T.ok("端末の記録が消えて、控えも残らない", sorted(Object.keys(JSON.parse(left))) === sorted(KEYS) && KEYS.every(function (k) { return ["[]", "null"].includes(JSON.parse(left)[k]); }), left);
+    const home = await a.visible("login-btn") && !(await a.visible("streak")) && await a.locator("#five-list .done-mark").count() === 0 && (await a.innerText("#progress")).includes(" 0/");
+    await a.go("list");
+    T.ok("画面からも消えて、「ログイン」に戻る", home && await a.locator("#folder-tabs button").count() === 1 && await a.locator("#kanji-list .done-mark").count() === 0);
     T.ok("クラウドの記録は消えない", show(T.doc().folders) === "病院:病" && T.doc().streak.count === 5);
     await a.login(); await a.settle();
     T.ok("もう一度ログインすると、全部戻る", show(await a.get("folders")) === "病院:病" && sorted(await a.get("written")) === sorted(["水", "木"]) && (await a.get("streak")).count === 5 && J(await a.get("quizMissed")) === '["火"]');
@@ -281,12 +287,66 @@ for (const name of names) {
     const a = await T.device({ folders: J([{ id: 9, name: "旅行", kanji: [] }]), written: '["水"]', quizMissed: '["火"]', cloudBackup: J({ writing: Date.now() - 60000, records }) });
     T.ok("次に開いたとき、控えから元に戻る", show(await a.get("folders")) === "病院:病" && await a.get("streak") === null && await a.get("cloudBackup") === null && await a.evaluate(function () { return folders[0].name; }) === "病院");
   });
+  // ---------- 復習の日・今日の5字 ----------
+  // 今日の5字の、次の1字を、最後まで書く。lit なら、見本を光らせる
+  const study = async function (page, lit = false) {
+    await page.go("today");
+    return page.evaluate(function (lit) {
+      const k = lesson.k;
+      for (let i = 0; i < 3 && !isDone(k); i++) {
+        if (lit && !lesson.guide) showHint();
+        while (strokeCount < STROKES[current.k].length) nextStroke();
+        $("lesson-next").click();
+      }
+      return k;
+    }, lit);
+  };
+  const reviewOf = async function (page, k) { return (await page.get("review")).find(function (r) { return r.k === k; }); };
+  scene("復習の日", async function (T) {
+    const store = { written: '["水","木"]', review: J([{ k: "水", next: DAY(0), step: 1, last: DAY(-3) }, { k: "木", next: DAY(-2), step: 0, last: null }]) };
+    const a = await T.device(store), b = await T.device();
+    await a.login(); await a.settle(); await b.login(); await b.settle();
+    T.ok("2台目でも、同じ「今日の5字」になる(復習の2字と、新しい3字)", J((await a.get("today5")).kanji) === J((await b.get("today5")).kanji) && await b.innerText("#five-list") === await a.innerText("#five-list") && (await b.innerText("#five-list")).startsWith("?"), J([await a.get("today5"), await b.get("today5")]));
+    const done = [await study(a), await study(a), await study(a)]; await a.settle();
+    T.ok("書いた字の復習の日が、クラウドに入る", done.join("") === "木水一" && J(T.doc().review) === J([{ k: "水", next: DAY(7), step: 2, last: DAY(0) }, { k: "木", next: DAY(3), step: 1, last: DAY(0) }, { k: "一", next: DAY(1), step: 0, last: DAY(0) }]), J(T.doc().review));
+    await b.sync(); await b.go("");
+    T.ok("ほかの端末で今日書いた字は、書き終わった字になる(同じ日に2回復習しない)", await b.locator("#five-list .done-mark").count() === 3, await b.innerText("#five-list"));
+    const c = await T.device(); await c.login(); await c.settle();
+    T.ok("あとから増えた3台目でも、続き(4つ目)から", await c.locator("#five-list .done-mark").count() === 3 && await study(c) === (await a.get("today5")).kanji[3], J(await c.get("today5")));
+    await c.settle(); await c.write("水"); await c.settle(); await a.sync();
+    T.ok("1台で「書けた」を外すと、ほかの端末でも復習に出なくなる", !(await reviewOf(a, "水")) && !T.doc().review.some(function (r) { return r.k === "水"; }), J(T.doc().review));
+  });
+  scene("復習の日(両方がオフライン)", async function (T) {
+    const list = [{ k: "水", next: DAY(0), step: 0, last: DAY(-1) }, { k: "木", next: DAY(0), step: 0, last: DAY(-1) }];
+    const a = await T.device({ written: '["水","木"]', review: J(list) }), b = await T.device();
+    await a.login(); await a.settle(); await b.login(); await b.settle();
+    await a.offline(true); await b.offline(true);
+    await study(a); await study(a); await study(b, true);
+    await a.offline(false); await a.settle(); await b.offline(false); await b.settle(); await a.sync();
+    T.ok("同じ日に「できた」と「もう一度」に分かれたら、早く復習するほうになる。片方だけで書いた字は、そのまま", (await reviewOf(a, "水")).next === DAY(1) && (await reviewOf(a, "木")).next === DAY(3) && J(await a.get("review")) === J(T.doc().review) && J(await b.get("review")) === J(T.doc().review), J(T.doc().review));
+  });
+  scene("新しくなる前からログインしていた人", async function (T) {
+    // 前のアプリが保存したもの: review がない
+    const old = { folders: [{ id: 1, name: "病院", kanji: ["病"] }], written: ["水", "木", "火", "山", "川"], streak: { day: DAY(-1), count: 9 }, quizMissed: ["口"] };
+    T.cloud.docs["user-1"] = { version: 1, data: JSON.parse(J(old)) };
+    const a = await T.device({ folders: J(old.folders), written: J(old.written), streak: J(old.streak), quizMissed: J(old.quizMissed), cloud: J({ uid: "user-1", base: old }), cloudUsers: '["user-1"]', __fakeUser: J({ uid: "user-1", email: "a@example.com" }) });
+    await a.settle();
+    T.ok("フォルダ・「書けた」・連続記録・間違えた字は、端末でもクラウドでもそのまま", (await Promise.all(Object.keys(old).map(async function (k) { return J(await a.get(k)) === J(old[k]) && J(T.doc()[k]) === J(old[k]); }))).every(Boolean), J(T.doc()));
+    T.ok("復習の日が、1日2字ずつ付く", J(T.doc().review.map(function (r) { return r.k + r.next; })) === J(["水" + DAY(1), "木" + DAY(1), "火" + DAY(2), "山" + DAY(2), "川" + DAY(3)]), J(T.doc().review));
+  });
+  scene("別の人の「今日の5字」", async function (T) {
+    const a = await T.device({ written: '["水"]', review: J([{ k: "水", next: DAY(0), step: 0, last: DAY(-1) }]) });
+    await a.login("user-1"); await a.settle(); await study(a); await study(a); await a.settle(); await a.logout();
+    T.ok("ログアウトすると、書き終わった印も、復習の「?」も残らない", await a.locator("#five-list .done-mark, #five-list .unknown").count() === 0 && (await a.innerText("#five-list")).length > 0, await a.innerText("#five-list"));
+    await a.login("user-1"); await a.settle();
+    T.ok("もう一度ログインすると、今日の続きから", await a.locator("#five-list .done-mark").count() === 2 && J((await a.get("review")).map(function (r) { return r.next; })) === J([DAY(3), DAY(1)]), J([await a.get("today5"), await a.get("review")]));
+  });
   scene("こわれた記録", async function (T) {
-    const a = await T.device({ folders: J([{ id: 1, name: "病院", kanji: ["病"] }]), written: '["水"]', quizMissed: '["火"]' });
+    const a = await T.device({ folders: J([{ id: 1, name: "病院", kanji: ["病"] }]), written: '["水"]', quizMissed: '["火"]', review: J([{ k: "水", next: DAY(20), step: 3, last: DAY(-10) }]) });
     await a.login(); await a.settle();
-    await a.evaluate(function () { localStorage.setItem("folders", "{{{"); localStorage.removeItem("written"); localStorage.setItem("quizMissed", "[null]"); });
+    await a.evaluate(function () { localStorage.setItem("folders", "{{{"); localStorage.removeItem("written"); localStorage.setItem("quizMissed", "[null]"); localStorage.setItem("review", '[{"k":"水"}]'); });
     await a.reload(); await a.waitForFunction(function () { return authStatus === "ready"; }); await a.settle();
-    T.ok("端末の記録がこわれても、クラウドの記録を消さない。端末も元に戻る", show(T.doc().folders) === "病院:病" && J(T.doc().written) === '["水"]' && J(T.doc().quizMissed) === '["火"]' && show(await a.get("folders")) === "病院:病" && J(await a.get("written")) === '["水"]', J(T.doc()));
+    T.ok("端末の記録がこわれても、クラウドの記録を消さない。端末も元に戻る", show(T.doc().folders) === "病院:病" && J(T.doc().written) === '["水"]' && J(T.doc().quizMissed) === '["火"]' && show(await a.get("folders")) === "病院:病" && J(await a.get("written")) === '["水"]' && T.doc().review[0].next === DAY(20) && (await a.get("review"))[0].next === DAY(20), J(T.doc()));
   });
   scene("クラウドが使えない", async function (T) {
     T.cloud.fail = true;
@@ -368,6 +428,7 @@ for (const name of names) {
           if (new Set(next.folders.map(function (f) { return f.name; })).size !== next.folders.length) return "同じ名前のフォルダが2つ";
           if (new Set(next.folders.map(function (f) { return f.id; })).size !== next.folders.length) return "同じ番号のフォルダが2つ";
           if (next.folders.some(function (f) { return dropped.has(f.id); })) return "消したフォルダが復活した";
+          if (next.review.map(function (r) { return r.k; }).join() !== next.written.join()) return "「書けた」と復習の日が合わない";
           checks++;
           return "";
         };
@@ -380,7 +441,11 @@ for (const name of names) {
           else if (dice === 1 && f) { d.mine.folders = d.mine.folders.filter(function (g) { return g !== f; }); if (d.base.folders.some(function (g) { return g.id === f.id; })) dropped.add(f.id); }
           else if (dice === 2 && f && free) f.name = n;
           else if (dice === 3 && f) f.kanji = flip(f.kanji);
-          else if (dice === 4) d.mine.written = flip(d.mine.written);
+          else if (dice === 4) {  // 「書けた」と復習の日は、いつも一緒に変わる。付いている字は、半分は復習しただけ
+            const had = d.mine.written.includes(k), again = had && random(2), r = { k: k, next: "2026-03-1" + random(9), step: random(4), last: random(2) ? "2026-03-0" + (1 + random(8)) : null };
+            if (!again) d.mine.written = flip(d.mine.written);
+            d.mine.review = d.mine.review.filter(function (x) { return x.k !== k; }).concat(had && !again ? [] : r);
+          }
           else if (dice === 5) d.mine.quizMissed = flip(d.mine.quizMissed);
           else if (dice > 5) {
             // ほかの端末がまだ消したことを知らせていない間は、クラウドに残っていてよい
@@ -396,7 +461,7 @@ for (const name of names) {
         if (!devices.every(function (d) { return sameData(d.mine, cloud); })) return round + ": 最後に全部の端末が同じにならない";
         // 1台だけで変えたことは、かならずそのとおりになる
         const d = devices[0];
-        d.mine.written = ["山"]; d.mine.folders = [{ id: ++id, name: "新", kanji: ["川"] }]; d.mine.quizMissed = [];
+        d.mine.written = ["山"]; d.mine.review = [{ k: "山", next: "2026-03-20", step: 0, last: "2026-03-19" }]; d.mine.folders = [{ id: ++id, name: "新", kanji: ["川"] }]; d.mine.quizMissed = [];
         const want = copyData(d.mine);
         sync(d);
         if (!sameData(cloud, want)) return round + ": 1台で変えたことが、そのとおりにならない";
