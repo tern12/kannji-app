@@ -151,6 +151,20 @@ export async function openPage(browser, url, { width = 375, height = 667, lang =
   return { context, page, errors, blocked };
 }
 
+// 画面の中で動かす(page.evaluate(studyOne, lit)): 「今日の5字」の今の字を最後まで書いて、説明の画面から、次の字へ進む。
+// lit なら、見本なしの回で見本を光らせる(「もう一度」になる)。書いた字を返す
+export async function studyOne(lit) {
+  const k = lesson.k;
+  for (let i = 0; i < 3 && !isDone(k); i++) {
+    if (lit && !lesson.guide) showHint();
+    while (strokeCount < STROKES[current.k].length) nextStroke();
+    if (!isDone(k)) $("lesson-next").click();
+  }
+  for (let i = 0; i < 200 && !isShown("lesson-about"); i++) await new Promise(function (resolve) { setTimeout(resolve, 20); });
+  $("about-next").click();
+  return k;
+}
+
 // 結果をためて、最後に出す
 export function makeResults() {
   const list = [];

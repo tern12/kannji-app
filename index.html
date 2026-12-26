@@ -103,7 +103,8 @@
   .five .unknown { color: #aaa; }                        /* 復習の字は「?」 */
   .five .done-mark { position: absolute; top: 5px; right: 6px; padding: 0; font-size: 12px; line-height: 1; }
   .five-none { margin: 0; line-height: 1.6; color: #555; text-align: center; }
-  #begin-btn { display: block; width: 100%; min-height: 52px; margin: 16px 0 20px; border: 1px solid #333; border-radius: 8px; background: #333; color: #fff; font-size: 18px; } /* 濃いベタは、この画面でこれだけ */
+  #begin-btn, #about-next { display: block; width: 100%; min-height: 52px; border: 1px solid #333; border-radius: 8px; background: #333; color: #fff; font-size: 18px; } /* 濃いベタは、その画面でこれだけ */
+  #begin-btn { margin: 16px 0 20px; }
   /* 連続記録と進み具合(「3日連続」「N5 23/79字」): 押すと、学ぶレベルを選ぶ */
   #progress-btn { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; width: 100%; font-size: 14px; }
   #progress::after { content: " ▾"; color: #777; }
@@ -245,8 +246,16 @@
   .lesson-note { min-height: 24px; margin: 4px 0 8px; line-height: 1.5; text-align: center; font-size: 15px; color: #555; }
   .lesson-note.good { font-size: 18px; line-height: 24px; font-weight: bold; color: #2e7d32; }  /* 「できた!」 */
   #lesson-write .controls { min-height: 44px; margin: 10px 0 0; }  /* ボタンが出たときに、ずれないように */
-  #lesson-write .error { margin-top: 8px; text-align: center; }
+  #lesson-error { margin-top: 8px; text-align: center; }
   #lesson-screen #frame { max-width: min(340px, max(220px, 44vh)); max-width: min(340px, max(220px, 44svh)); } /* 上の読みや言葉と、下のボタンが、1つの画面に入るように */
+  /* 1字を書き終わったあとの、説明の画面: 上に漢字と結果、下に漢字の画面と同じ説明。「次の字へ」は、いつも画面の下に固定する */
+  .about-top { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 0 12px; }
+  .about-kanji { font-size: 72px; line-height: 1.2; }
+  .about-result { font-size: 18px; font-weight: bold; color: #555; }
+  .about-result.good { color: #2e7d32; }                  /* 「できた!」 */
+  .about-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 5; padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); background: #fafafa; border-top: 1px solid #ddd; } /* iPhone のホームバーの分は空ける */
+  #about-next { max-width: 448px; margin: 0 auto; }       /* 上の説明と同じ幅 */
+  #lesson-about { padding-bottom: 52px; }                 /* 例文の最後が、固定したボタン(高さ73px)に隠れないように。.screen の下の余白40pxと合わせて92px */
   .lesson-finish { margin: 24px 0 16px; padding: 0; border: 0; font-size: 22px; text-align: center; }
   .lesson-tomorrow { margin: 20px 0; text-align: center; }
 
@@ -530,7 +539,7 @@
   </div>
 </div>
 
-<!-- ===== 画面6: 今日の5字を書く(1字ずつ書く画面と、終わりの画面。中身は ② が作る) ===== -->
+<!-- ===== 画面6: 今日の5字を書く(1字ずつ書く画面、その字の説明の画面、終わりの画面。中身は ② が作る) ===== -->
 <div id="lesson-screen" class="screen hidden">
   <div class="kanji-top">
     <button class="back" id="lesson-back"></button>
@@ -544,7 +553,16 @@
     <p class="lesson-note" id="lesson-note" aria-live="polite"></p>
     <div id="lesson-frame"></div>  <!-- 書く欄(#frame)は1つだけ。この画面を出すときに、漢字の画面からここへ移す -->
     <div class="controls"><button type="button" id="lesson-next"></button></div>
-    <p class="error hidden" id="lesson-error"></p>
+  </div>
+  <p class="error hidden" id="lesson-error"></p>  <!-- 保存できないとき。書いた字の下か、説明の画面の上に出る -->
+  <!-- 1字を書き終わったら出る、その字の説明 -->
+  <div id="lesson-about" class="hidden">
+    <div class="about-top">
+      <span class="about-kanji" id="about-kanji"></span>
+      <span class="about-result" id="about-result"></span>  <!-- 「できた!」か「もう一度」 -->
+    </div>
+    <div id="about-info"></div>  <!-- 説明の部品(#kanji-info と #kanji-readings)は1つだけ。この画面を出すときに、漢字の画面からここへ移す -->
+    <div class="about-bar"><button type="button" id="about-next"></button></div>
   </div>
   <div id="lesson-end" class="hidden">
     <h2 class="lesson-finish" id="lesson-finish"></h2>
@@ -562,7 +580,8 @@
   </div>
 
   <div class="head">
-    <div class="head-text">
+    <!-- 説明の部品の1つ目: レベル・意味・読み(「今日の5字」の説明の画面でも使う) -->
+    <div class="head-text" id="kanji-info">
       <span class="level-badge hidden" id="level-badge"></span>  <!-- JLPT のレベル(ない字では出さない) -->
       <div class="meaning" id="meaning"></div>
       <div class="reading" id="reading"></div>
@@ -610,14 +629,17 @@
     <div class="related-list" id="related-list"></div>
   </div>
 
-  <h2 id="on-title"></h2>
-  <div id="on-list"></div>
+  <!-- 説明の部品の2つ目: 音読み・訓読み・例文(「今日の5字」の説明の画面でも使う) -->
+  <div id="kanji-readings">
+    <h2 id="on-title"></h2>
+    <div id="on-list"></div>
 
-  <h2 id="kun-title"></h2>
-  <div id="kun-list"></div>
+    <h2 id="kun-title"></h2>
+    <div id="kun-list"></div>
 
-  <h2 id="ex-title"></h2>
-  <div id="ex-list"></div>
+    <h2 id="ex-title"></h2>
+    <div id="ex-list"></div>
+  </div>
 </div>
 
 <!-- ===== フォルダの字を選ぶ画面(「字を追加」と「字を消す」で同じ部品。中身は ② が作る) ===== -->
@@ -8394,7 +8416,7 @@ const UI = {
     streak: "{n}日連続", progress: "{level} {n}/{total}字", levelTitle: "学ぶレベル", browse: "漢字を探す",
     lessonGuide: "見本を見ながら、書きましょう", lessonHide: "見本なしで、書きましょう", lessonReview: "おもいだして、かきましょう",
     lessonGood: "できた!", lessonAgain: "見本を見ながら、もう1回書きましょう",
-    lessonFinish: "今日はここまで!", tomorrow: "明日の復習: {n}字", more: "もう5字やる",
+    lessonFinish: "今日はここまで!", tomorrow: "明日の復習: {n}字", more: "もう5字やる", nextKanji: "次の字へ", finish: "終わる",
     quiz: "クイズ", quizAskChoice: "この漢字の読みは?", quizAskKanji: "この読みの漢字は?",
     quizRight: "正解です", quizWrong: "正解はこれです", quizResult: "結果を見る",
     quizScore: "{total}問中 {n}問 正解", quizMissed: "間違えた字",
@@ -8445,7 +8467,7 @@ const UI = {
     streak: "{n}-day streak", progress: "{level} {n}/{total} kanji", levelTitle: "Level to learn", browse: "Browse kanji",
     lessonGuide: "Write it with the guide", lessonHide: "Now write it without the guide", lessonReview: "Write it from memory",
     lessonGood: "You did it!", lessonAgain: "Write it once more with the guide",
-    lessonFinish: "That's all for today!", tomorrow: "Reviews tomorrow: {n} kanji", more: "Do 5 more",
+    lessonFinish: "That's all for today!", tomorrow: "Reviews tomorrow: {n} kanji", more: "Do 5 more", nextKanji: "Next kanji", finish: "Finish",
     quiz: "Quiz", quizAskChoice: "What does this kanji mean?", quizAskKanji: "Which kanji has this reading?",
     quizRight: "Correct!", quizWrong: "The answer is:", quizResult: "See results",
     quizScore: "{n} out of {total} correct", quizMissed: "Kanji you missed",
@@ -8496,7 +8518,7 @@ const UI = {
     streak: "{n} días seguidos", progress: "{level} {n}/{total} kanji", levelTitle: "Nivel para estudiar", browse: "Buscar kanji",
     lessonGuide: "Escríbelo con la guía", lessonHide: "Ahora escríbelo sin la guía", lessonReview: "Escríbelo de memoria",
     lessonGood: "¡Lo lograste!", lessonAgain: "Escríbelo una vez más con la guía",
-    lessonFinish: "¡Eso es todo por hoy!", tomorrow: "Repaso de mañana: {n} kanji", more: "Hacer 5 más",
+    lessonFinish: "¡Eso es todo por hoy!", tomorrow: "Repaso de mañana: {n} kanji", more: "Hacer 5 más", nextKanji: "Siguiente kanji", finish: "Terminar",
     quiz: "Quiz", quizAskChoice: "¿Qué significa este kanji?", quizAskKanji: "¿Qué kanji se lee así?",
     quizRight: "¡Correcto!", quizWrong: "La respuesta es:", quizResult: "Ver resultado",
     quizScore: "Aciertos: {n} de {total}", quizMissed: "Kanji que fallaste",
@@ -10086,29 +10108,39 @@ function showKanji(item) {
   if (isShown("kanji-screen") && current === item) return;
   current = item;
   showScreen("kanji-screen");
-  $("see-controls").before($("frame"));  // 書く欄は1つだけ。「今日の5字」の画面にあれば、ここに戻す
+  // 書く欄と、説明の部品は1つだけ。「今日の5字」の画面にあれば、ここに戻す
+  $("see-controls").before($("frame"));
+  $("done-btn").before($("kanji-info"));
+  $("kanji-screen").append($("kanji-readings"));
 
   const t = UI[lang];
   $("back-btn").textContent = t.back;
   $("folder-btn").textContent = t.folder;
-  // 1行目(意味)は日本語のときと、意味がないときは出さない。どちらも前に小さい見出しを付ける
-  const meaning = meaningOf(item);
-  $("meaning").classList.toggle("hidden", lang === "ja" || !meaning);
-  $("meaning").innerHTML = '<span class="tag">' + escapeHtml(t.meaning) + '</span>' + escapeHtml(meaning);
-  $("reading").innerHTML = '<span class="tag">' + escapeHtml(t.reading) + '</span>' + escapeHtml(item.yomi);
   renderDone();
   showError("done-error", "");
-  $("level-badge").textContent = item.jlpt ? "N" + item.jlpt : "";
-  $("level-badge").classList.toggle("hidden", !item.jlpt);
   $("tab-see").textContent = t.see;
   $("tab-write").textContent = t.write;
   $("next-btn").textContent = t.next;
   $("clear-btn").textContent = t.clear;
 
-  renderReadings(item);
-  addMeaningSwap(item);
+  renderKanjiInfo(item);
   startWriting();
   setMode("write");  // すぐ書き始められるように
+}
+
+// その字の説明(レベル・意味・読み、音読み・訓読みと例の言葉、例文)を、説明の部品(#kanji-info と #kanji-readings)に入れる。
+// 漢字の画面と、「今日の5字」の説明の画面で、同じものを使う
+function renderKanjiInfo(item) {
+  const t = UI[lang];
+  $("level-badge").textContent = item.jlpt ? "N" + item.jlpt : "";
+  $("level-badge").classList.toggle("hidden", !item.jlpt);
+  // 意味は、日本語のときと、意味がないときは出さない。意味も読みも、前に小さい見出しを付ける
+  const meaning = meaningOf(item);
+  $("meaning").classList.toggle("hidden", lang === "ja" || !meaning);
+  $("meaning").innerHTML = '<span class="tag">' + escapeHtml(t.meaning) + '</span>' + escapeHtml(meaning);
+  $("reading").innerHTML = '<span class="tag">' + escapeHtml(t.reading) + '</span>' + escapeHtml(item.yomi);
+  renderReadings(item);
+  addMeaningSwap(item);
 }
 
 // 書く欄を、今の字(current)の1画目からにする。見本は、全部の画を薄いグレーで並べる(書き順のデータは ③ から)
@@ -10603,7 +10635,9 @@ function showRelated() {
 // 1字ずつ、書く欄を使って書く。
 //   新しい字 … 見本ありで1回 → 見本なしで1回。書き終わったら「書けた」にして、1日後に復習
 //   復習の字 … 見本なしで1回。「できた」なら、次の復習を先へのばす
-//   見本なしの回で、見本が光ったら(同じ画を3回間違えたら)「もう一度」: 見本ありで1回書いて、次の字へ。復習は1日後に戻す
+//   見本なしの回で、見本が光ったら(同じ画を3回間違えたら)「もう一度」: 見本ありで1回書いて、終わり。復習は1日後に戻す
+// 1字が終わったら、その字の説明の画面を出して、「次の字へ」で次の字に進む(5字目は「終わる」で、終わりの画面へ)
+const ABOUT_WAIT = 700;  // 書き終わってから、説明の画面を出すまでの時間(ミリ秒)。書けた字を、少しだけ見せる
 let lesson = null;  // いま書いている1回: { k: 字, review: 復習か, step: 今日の5字の step, guide: 見本ありか, lit: 見本が光ったか }。この画面でなければ null
 
 function showLesson() {
@@ -10621,8 +10655,10 @@ function renderLesson() {
   if (!today5) todayFive();
   const k = nextKanji();
   $("lesson-write").classList.toggle("hidden", !k);
+  $("lesson-about").classList.add("hidden");
   $("lesson-end").classList.toggle("hidden", !!k);
   $("lesson-count").textContent = k ? (today5.kanji.indexOf(k) + 1) + "/" + today5.kanji.length : "";
+  showError("lesson-error", "");
   window.scrollTo(0, 0);
   if (!k) {
     lesson = null;
@@ -10634,7 +10670,6 @@ function renderLesson() {
   lesson = { k: k, review: review, step: step, guide: step === "again" || (step === "" && !review), lit: false };
   renderLessonInfo(review && step === "");
   showLessonNote(lesson.guide ? (step === "again" ? t.lessonAgain : t.lessonGuide) : review ? t.lessonReview : t.lessonHide, "");
-  showError("lesson-error", "");
 
   current = findKanji(k);
   mode = "write";
@@ -10675,7 +10710,8 @@ function finishLesson() {
   if (!today5) todayFive();
   renderLessonInfo(false);  // 書き終わったので、答えを見せる
   if (isDone(k)) {          // ほかのタブで、もう書き終わっていた
-    showLessonNote("", t.next);
+    showLessonNote("", "");
+    showAboutSoon();
     return;
   }
 
@@ -10691,9 +10727,31 @@ function finishLesson() {
     if (!lesson.guide) saved = recordReview(k, true);
     today5.done.push(k);
     setStep("", "");
-    showLessonNote(lesson.guide ? "" : t.lessonGood, t.next, true);
+    showLessonNote(lesson.guide ? "" : t.lessonGood, "", true);
+    showAboutSoon();
   }
   showError("lesson-error", saved ? "" : "errSave");
+}
+
+// 書けた字を少しだけ見せてから、説明の画面を出す。記録はもう保存してあるので、その前や、説明の画面で閉じても、次は次の字から
+function showAboutSoon() {
+  const now = lesson;
+  setTimeout(function () { if (lesson === now) showAbout(); }, ABOUT_WAIT);  // 待っている間に、ほかの画面へ行ったら出さない
+}
+
+// 説明の画面: 書いた字と結果の下に、漢字の画面と同じ説明を出す。ほかの字へのリンクと、書く欄は出さない
+function showAbout() {
+  const t = UI[lang], good = !lesson.lit && lesson.step !== "again";
+  if (!today5) todayFive();
+  $("lesson-write").classList.add("hidden");
+  $("lesson-about").classList.remove("hidden");
+  $("about-kanji").textContent = lesson.k;
+  $("about-result").textContent = good ? t.lessonGood : t.again;
+  $("about-result").classList.toggle("good", good);
+  $("about-info").append($("kanji-info"), $("kanji-readings"));  // 説明の部品を、この画面に移す
+  renderKanjiInfo(findKanji(lesson.k));
+  $("about-next").textContent = nextKanji() ? t.nextKanji : t.finish;
+  window.scrollTo(0, 0);
 }
 
 function setStep(k, step) {
@@ -11051,9 +11109,14 @@ function start() {
   // 「← ホーム」と「← 一覧」。スマホの「戻る」と同じ
   for (const id of ["list-back", "lesson-back", "quiz-back", "credits-back"]) $(id).addEventListener("click", function () { goBack(""); });
   $("back-btn").addEventListener("click", function () { goBack("list"); });
-  // 今日の5字: 「はじめる」で書く画面へ(#today)。「次へ」「もう一度」で次の1回、終わりの画面の「もう5字やる」で新しい5字
+  // 今日の5字: 「はじめる」で書く画面へ(#today)。「次へ」「もう一度」で次の1回、説明の画面の「次の字へ」「終わる」で次の字か終わりの画面、
+  // 終わりの画面の「もう5字やる」で新しい5字
   $("begin-btn").addEventListener("click", function () { location.hash = "today"; });
   $("lesson-next").addEventListener("click", renderLesson);
+  $("about-next").addEventListener("click", function () {
+    stopAudio();  // 例の言葉の音声が流れていれば、止める
+    renderLesson();
+  });
   $("lesson-more").addEventListener("click", startMore);
   // 学ぶレベル: 連続記録と進み具合を押すとポップアップ。選んだら閉じる
   $("progress-btn").addEventListener("click", openLevels);
