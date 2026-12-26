@@ -6,7 +6,7 @@
 // 時計を進めて、1・3・7・30日後に復習が出るか、前からある記録が消えないか、復習の字の答えが見えないか、
 // 「戻る」で正しい画面に行くか、幅375pxで「はじめる」まで見えるか、オフラインで動くか などを確かめる。
 // ほかの端末・クラウドとのことは test_cloud.mjs、2つのタブのことは test_two_tabs.mjs。結果は tools/reports/test_today.md
-import { playwright, startServer, openPage, makeResults, today, cell, writeReport } from "./test_lib.mjs";
+import { playwright, startServer, openPage, makeResults, studyOne, today, cell, writeReport } from "./test_lib.mjs";
 
 const { server, url } = await startServer();
 const wanted = process.argv.slice(2);
@@ -47,17 +47,9 @@ for (const name of names) {
         // 今の1回を、最後まで書く(線は画面の中で入れる)。lit なら、見本を光らせる
         write: function (lit = false) { return page.evaluate(function (lit) { if (lit) showHint(); while (strokeCount < STROKES[current.k].length) nextStroke(); }, lit); },
         // 今の字を、最後まで終わらせて、次の字へ。lit なら、見本なしの回で光らせる
-        study: function (lit = false) {
-          return page.evaluate(function (lit) {
-            const k = lesson.k;
-            for (let i = 0; i < 3 && !isDone(k); i++) {
-              if (lit && !lesson.guide) showHint();
-              while (strokeCount < STROKES[current.k].length) nextStroke();
-              $("lesson-next").click();
-            }
-            return k;
-          }, lit);
-        },
+        study: function (lit = false) { return page.evaluate(studyOne, lit); },
+        // 1字を書き終わったあと、説明の画面が出るのを待つ
+        about: function () { return page.waitForSelector("#lesson-about:not(.hidden)"); },
         // 今日の字を全部。lit は、「もう一度」にする字
         studyAll: async function (lit = "") {
           await T.go("today");
@@ -236,7 +228,7 @@ for (const name of names) {
     T.ok("途中でやめて開き直しても、続き(2回目)から", !(await T.shown("model")) && await T.text("lesson-count") === "1/5");
     await T.drawAll();
     T.ok("光らずに書けたら「できた!」。自動で「書けた」になる", await T.text("lesson-note") === "できた!" && (await T.get("written")).join("") === "一");
-    await T.page.click("#lesson-next");
+    await T.about(); await T.page.click("#about-next");
     T.ok("次の字は「2/5」", await T.text("lesson-count") === "2/5" && await T.shown("model"));
     await T.back();
     T.ok("「戻る」で最初の画面。書き終わった字に✓", await T.screen() === "home-screen" && await T.five() === "一✓入九七十", await T.five());
@@ -247,8 +239,8 @@ for (const name of names) {
     T.ok("光ったら「もう一度」", await T.text("lesson-next") === "もう一度" && await T.text("lesson-note") !== "できた!");
     await T.day(0); await T.tap("#begin-btn");
     T.ok("「もう一度」の前にやめても、見本ありの1回から始まる", await T.text("lesson-count") === "2/5" && await T.shown("model"));
-    await T.drawAll(); await T.page.click("#lesson-next");
-    T.ok("見本ありで1回書いたら、次の字へ進む", await T.text("lesson-count") === "3/5");
+    await T.drawAll(); await T.about(); await T.page.click("#about-next");
+    T.ok("見本ありで1回書いたら、説明の画面から、次の字へ進む", await T.text("lesson-count") === "3/5");
     T.ok("「見本を隠す」と「始まりの点」の設定は、変わらない", await T.page.evaluate(function () { return localStorage.getItem("hideGuide") + localStorage.getItem("startDot"); }) === "01");
     await T.go("水");
     T.ok("ふつうの字の画面では、見本も点も、設定どおりに出る", await T.shown("model") && await T.shown("start-dot") && await T.shown("write-controls"));
@@ -286,6 +278,132 @@ for (const name of names) {
       T.ok("442字ぜんぶ、書く前に答えが出ない。横にはみ出さない", bad.length === 0, bad.join(" "));
     });
   }
+  // ---------- 1字を書き終わったあとの、説明の画面 ----------
+  const WANT_ABOUT = {
+    ja: { good: "できた!", again: "もう一度", next: "次の字へ", finish: "終わる" },
+    en: { good: "You did it!", again: "Again", next: "Next kanji", finish: "Finish" },
+    es: { good: "¡Lo lograste!", again: "Otra vez", next: "Siguiente kanji", finish: "Terminar" },
+  };
+  // 復習で「できた」(校)・復習で「もう一度」(食)・新しい字(1つは「もう一度」)を、5字目の終わりまで、マウスで書いて通す
+  const PLAN = [["校", "review", false], ["食", "review", true], ["一", "new", false], ["入", "new", true], ["九", "new", false]];
+  for (const lang of ["ja", "en", "es"]) for (const [width, height] of [[375, 553], [1280, 800]]) {
+    scene("説明の画面(" + lang + "・" + width + "px)", { lang, width, height, records: { written: ["校", "食"], review: [R1("校", DAY(-1), 1, DAY(-4)), R1("食", DAY(0), 1, DAY(-3))] } }, async function (T) {
+      const want = WANT_ABOUT[lang], abouts = [];
+      await T.tap("#begin-btn");
+      for (let i = 0; i < PLAN.length; i++) {
+        const [k, kind, lit] = PLAN[i], what = (i + 1) + "字目「" + k + "」(" + (kind === "review" ? "復習" : "新しい字") + "・" + (lit ? "もう一度" : "できた") + ")";
+        T.ok(what + ": 書く画面は「" + (i + 1) + "/5」で、説明は出ていない" + (kind === "review" ? "。答えも、見本も出ない" : ""), await T.page.evaluate(function (a) {
+          return lesson.k === a.k && $("lesson-count").textContent === a.count && !isShown("lesson-about") && isShown("lesson-write") && (a.kind !== "review" || (!document.body.innerText.includes(a.k) && !$("model").getClientRects().length && !$("start-dot").getClientRects().length));
+        }, { k, kind, count: (i + 1) + "/5" }));
+        if (kind === "new") {
+          await T.drawAll(); await T.page.waitForTimeout(900);
+          T.ok(what + ": 1回目(見本あり)のあとは、まだ説明の画面にならない", !(await T.shown("lesson-about")) && await T.shown("lesson-next"));
+          await T.page.click("#lesson-next");
+        }
+        if (lit) {
+          for (let n = 0; n < 3; n++) await T.draw(0, true);  // 逆向きに3回 → 光る
+          await T.drawAll(); await T.page.waitForTimeout(900);
+          T.ok(what + ": 光ったあとは、まだ説明の画面にならない(見本ありで、もう1回書いてから)", !(await T.shown("lesson-about")) && await T.text("lesson-next") === want.again);
+          await T.page.click("#lesson-next");
+        }
+        await T.page.evaluate(function () { document.body.style.minHeight = "3000px"; window.scrollTo(0, 60); });  // 書く画面を、下にスクロールしていたとき
+        await T.drawAll();
+        T.ok(what + ": 記録は、説明の画面が出る前に、もう保存してある", !(await T.shown("lesson-about")) && (await T.get("today5")).done.join("") === PLAN.slice(0, i + 1).map(function (x) { return x[0]; }).join("") && (await reviews(T))[k].last === DAY(0) && (await reviews(T))[k].next === (kind === "review" && !lit ? DAY(7) : DAY(1)), J([await T.get("today5"), (await reviews(T))[k]]));
+        await T.about();
+        const see = await T.page.evaluate(function () {
+          document.body.style.minHeight = "";
+          const seen = function (el) { return el.getClientRects().length > 0; };
+          const top = function (id) { return $(id).getBoundingClientRect().top; };
+          const button = $("about-next").getBoundingClientRect();
+          const out = {
+            y: scrollY, k: $("about-kanji").textContent, result: $("about-result").textContent, next: $("about-next").textContent, count: $("lesson-count").textContent,
+            order: [top("about-kanji"), top("kanji-info"), top("on-title"), top("kun-title"), top("ex-title")],
+            meaning: seen($("meaning")), level: $("level-badge").textContent, sentences: document.querySelectorAll("#ex-list .sentence").length,
+            speak: document.querySelectorAll("#kanji-readings .speak").length, audio: current.on.concat(current.kun).flatMap(function (r) { return r.words || []; }).filter(function (w) { return w.audio; }).length, html: $("kanji-info").innerHTML + $("kanji-readings").innerHTML,
+            others: ["frame", "related", "back-btn", "folder-btn", "done-btn", "lesson-next", "lesson-more", "lesson-error"].filter(function (id) { return seen($(id)); }),
+            dark: Array.from(document.querySelectorAll("button, a")).filter(function (b) { return seen(b) && getComputedStyle(b).backgroundColor === "rgb(51, 51, 51)"; }).map(function (b) { return b.id; }).join(),
+            links: Array.from(document.querySelectorAll("#lesson-screen button, #lesson-screen a")).filter(function (b) { return seen(b) && !b.matches(".speak"); }).map(function (b) { return b.id; }).join(),
+            wide: document.documentElement.scrollWidth - innerWidth, button: [button.top, button.bottom, button.height, innerHeight],
+            bad: /undefined|NaN|null/.test($("lesson-screen").innerText),
+          };
+          window.scrollTo(0, 99999);
+          const last = Array.from(document.querySelectorAll("#ex-list *")).filter(seen).reduce(function (m, el) { return Math.max(m, el.getBoundingClientRect().bottom); }, 0);
+          const after = $("about-next").getBoundingClientRect();
+          out.end = [last, document.querySelector(".about-bar").getBoundingClientRect().top, after.top];
+          out.hit = document.elementFromPoint(after.left + after.width / 2, after.top + 20) === $("about-next");
+          window.scrollTo(0, 0);
+          return out;
+        });
+        abouts.push([k, see.html]);
+        T.ok(what + ": 自動で説明の画面が出て、一番上から見える", see.y === 0 && see.count === (i + 1) + "/5", J([see.y, see.count]));
+        T.ok(what + ": 上から、書いた字と結果「" + (lit ? want.again : want.good) + "」→ 意味とレベル → 音読み → 訓読み → 例文", see.k === k && see.result === (lit ? want.again : want.good) && see.order.every(function (y, n) { return !n || y > see.order[n - 1]; }) && see.meaning === (lang !== "ja") && see.level === "N5" && see.sentences > 0 && see.speak === see.audio && !see.bad, J([see.k, see.result, see.order, see.meaning, see.level, see.speak]));
+        T.ok(what + ": 書く欄と、ほかの字へのリンクは出ない。押せるのは「← ホーム」と音声とボタンだけ", see.others.length === 0 && see.links === "lesson-back,about-next", J([see.others, see.links]));
+        T.ok(what + ": ボタンは「" + (i < 4 ? want.next : want.finish) + "」。濃いベタはこれだけ", see.next === (i < 4 ? want.next : want.finish) && see.dark === "about-next", J([see.next, see.dark]));
+        T.ok(what + ": ボタンは、いつも画面の下に見える。横にはみ出さない", see.button[1] <= see.button[3] && see.button[1] > see.button[3] - 20 && see.button[2] >= 44 && Math.abs(see.end[2] - see.button[0]) < 1 && see.hit && see.wide <= 0, J([see.button, see.end, see.hit, see.wide]));
+        T.ok(what + ": いちばん下までスクロールすると、例文の最後が、ボタンに隠れない", see.end[0] <= see.end[1], J(see.end));
+        if (process.env.SHOTS) await T.page.screenshot({ path: process.env.SHOTS + "/about_" + name + "_" + width + "_" + lang + "_" + (i + 1) + ".png" });
+        // 音声を鳴らしたまま、次へ
+        await T.page.evaluate(function () { HTMLMediaElement.prototype.play = function () { this.playing = true; return Promise.resolve(); }; HTMLMediaElement.prototype.pause = function () { this.playing = false; }; });
+        if (see.speak) await T.page.locator("#lesson-about .speak").first().click();  // 「入」には、録音がない
+        const playing = await T.page.evaluate(function () { window.sound = player; return !!player && player.playing; });
+        await T.page.click("#about-next");
+        if (see.speak) T.ok(what + ": 音声が流れていれば、「" + see.next + "」で止まる", playing && await T.page.evaluate(function () { return player === null && window.sound.playing === false; }));
+      }
+      T.ok("5字目の「" + want.finish + "」で、終わりの画面", await T.shown("lesson-end") && !(await T.shown("lesson-about")) && !(await T.shown("lesson-write")) && await T.text("lesson-count") === "");
+      if (process.env.SHOTS) await T.page.screenshot({ path: process.env.SHOTS + "/about_" + name + "_" + width + "_" + lang + "_6.png" });
+      const different = [];
+      for (const [k, html] of abouts) {
+        await T.go(k);
+        if (await T.page.evaluate(function () { return $("kanji-screen").contains($("kanji-info")) && $("kanji-screen").contains($("kanji-readings")) ? $("kanji-info").innerHTML + $("kanji-readings").innerHTML : ""; }) !== html) different.push(k);
+      }
+      T.ok("説明は、「漢字を探す」で選んだときと、まったく同じ中身", different.length === 0, different.join());
+      const at = await T.page.evaluate(function () { return ["kanji-info", "tab-write", "frame", "on-title", "kun-title", "ex-title"].map(function (id) { return $(id).getBoundingClientRect().top; }); });
+      T.ok("そのあとの漢字の画面は、今までどおりの並び", at.every(function (y, n) { return !n || y > at[n - 1]; }) && await T.shown("done-btn") && await T.shown("write-controls"), J(at));
+    });
+  }
+  scene("説明の画面で閉じる", { records: { written: ["校"], review: [R1("校", DAY(0), 0, DAY(-1))] } }, async function (T) {
+    await T.tap("#begin-btn"); await T.drawAll(); await T.about();
+    await T.day(0);
+    T.ok("その字は終わったことになる(最初の画面で✓)", await T.five() === "校✓一入九七" && (await reviews(T))["校"].next === DAY(3), await T.five());
+    await T.tap("#begin-btn");
+    T.ok("次に開いたら、次の字から", await T.text("lesson-count") === "2/5" && await T.shown("lesson-write") && !(await T.shown("lesson-about")));
+    await T.study(); await T.write(); await T.page.click("#lesson-next"); await T.write(); await T.back(); await T.page.waitForTimeout(900);
+    T.ok("書き終わってすぐ「戻る」を押しても、説明の画面はあとから出てこない", await T.screen() === "home-screen" && await T.five() === "校✓一✓入✓九七", await T.five());
+    await T.tap("#begin-btn"); await T.study(); await T.write(); await T.page.click("#lesson-next"); await T.write(); await T.about();
+    await T.page.reload();
+    T.ok("5字目の説明の画面で開き直すと、終わりの画面", await T.shown("lesson-end"));
+    await T.back(); await T.go("today"); await T.tap("#lesson-more"); await T.write(); await T.page.click("#lesson-next"); await T.write(); await T.about();
+    T.ok("「もう5字やる」でも、説明の画面が出る", await T.text("about-kanji") === "十" && await T.text("lesson-count") === "1/5");
+    await T.go("水");
+    T.ok("説明の画面から、URL で別の字の画面へ行っても、正しく出る", await T.screen() === "kanji-screen:水" && (await T.text("kanji-info")).includes("みず") && await T.shown("on-list"));
+  });
+  scene("説明の画面、全部の字", { lang: "es" }, async function (T) {
+    await T.go("today");
+    const bad = await T.page.evaluate(function () {
+      const out = [];
+      for (const l of ["ja", "en", "es"]) for (const x of KANJI) {
+        lang = l;
+        lesson = { k: x.k, review: false, step: "hide", guide: false, lit: false };
+        showAbout();
+        const last = $("ex-list").getBoundingClientRect().bottom + scrollY, end = document.documentElement.scrollHeight - document.querySelector(".about-bar").offsetHeight;
+        if (/undefined|NaN/.test($("lesson-screen").innerText) || document.documentElement.scrollWidth > innerWidth || last > end || !$("lesson-about").innerText.includes(x.k)) out.push(x.k + l);
+      }
+      return out;
+    });
+    T.ok("442字 × 3つの言語で、はみ出さず、最後まで隠れない", bad.length === 0, bad.join(" "));
+  });
+  if (name === "chromium") scene("ホームバーのある iPhone", { lang: "ja" }, async function (T) {
+    const cdp = await T.context.newCDPSession(T.page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 47, bottom: 34, left: 0, right: 0 } });
+    await T.go("today"); await T.write(); await T.page.click("#lesson-next"); await T.write(); await T.about();
+    const at = await T.page.evaluate(function () {
+      window.scrollTo(0, 99999);
+      const b = $("about-next").getBoundingClientRect(), bar = document.querySelector(".about-bar").getBoundingClientRect(), last = $("ex-list").getBoundingClientRect();
+      return { bottom: innerHeight - b.bottom, bar: innerHeight - bar.bottom, gap: bar.top - last.bottom };
+    });
+    T.ok("ボタンが下のバー(34px)と重ならず、例文も隠れない", at.bottom >= 34 + 8 && at.bar === 0 && at.gap >= 0, J(at));
+    if (process.env.SHOTS) await T.page.screenshot({ path: process.env.SHOTS + "/about_safe_area.png" });
+  });
   scene("終わりの画面", {}, async function (T) {
     await T.studyAll();
     T.ok("書いた5字、「今日はここまで!」、明日の復習の数が出る", await T.shown("lesson-end") && await T.text("lesson-finish") === "今日はここまで!" && (await T.text("lesson-five")).replace(/\s/g, "") === "一入九七十" && await T.text("lesson-tomorrow") === "明日の復習: 4字", await T.text("lesson-end"));
@@ -372,7 +490,9 @@ for (const name of names) {
     await T.page.evaluate(function () { Storage.prototype.setItem = function () { throw new DOMException("full", "QuotaExceededError"); }; });
     await T.go("today"); await T.write();
     T.ok("赤い文字で知らせる。前の記録は変わらない", await T.shown("lesson-error") && J(await T.get("review")) === J([R1("水", DAY(0))]) && await T.page.evaluate(function () { return written.size + reviews.get("水").next; }) === "1" + DAY(0));
-    await T.page.click("#lesson-next");
+    await T.about();
+    T.ok("説明の画面でも、赤い文字が出ている", await T.shown("lesson-error"));
+    await T.page.click("#about-next");
     T.ok("それでも、次の字へ進める", await T.text("lesson-count") === "2/5" && !(await T.shown("lesson-error")));
   });
   scene("小さい画面", { lang: "es", width: 320, height: 480, records: { streak: { day: DAY(0), count: 128 } } }, async function (T) {

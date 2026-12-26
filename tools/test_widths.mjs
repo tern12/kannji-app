@@ -37,7 +37,7 @@ function inspect() {
     if (!scrollable(el) && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") found.push((getComputedStyle(el).textOverflow === "ellipsis" ? "「…」で切れる: " : "枠からはみ出す: ") + (el.id || el.textContent.trim().slice(0, 20)));
   });
   // 同じ行のボタンや文字の重なり
-  const items = Array.from(document.querySelectorAll("button, .streak, #streak, .lang-switch, .head-text > div, .folder-info-name, .folder-info-count")).filter(function (el) { return seen(el) && !scrollable(el) && !el.matches("#top-btn"); });
+  const items = Array.from(document.querySelectorAll("button, .streak, #streak, .lang-switch, .head-text > div, .folder-info-name, .folder-info-count")).filter(function (el) { return seen(el) && !scrollable(el) && !el.matches("#top-btn, #about-next"); });  // この2つは、画面に固定したボタン
   for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length && j < i + 12; j++) {
     const a = items[i], b = items[j];
     if (a.contains(b) || b.contains(a) || a.closest(".popup") !== b.closest(".popup") || a.closest(".menu") !== b.closest(".menu")) continue;
@@ -73,9 +73,10 @@ await Promise.all(WIDTHS.map(async function ([width, height]) {
     // 今日の5字: 復習(「行」「食」)と新しい字。復習の日は、今日にしておく
     await page.evaluate(function () { for (const k of written) reviews.set(k, { next: dayKey(0), step: 0, last: null }); saveRecord("review", reviewList()); today5 = null; }); await go("today");
     const write = async function (lit) { await page.evaluate(function (lit) { if (lit) showHint(); while (strokeCount < STROKES[current.k].length) nextStroke(); }, lit); };
-    await see("20復習"); await write(false); await see("20復習できた"); await page.click("#lesson-next"); await write(true); await see("20復習もう一度"); await page.click("#lesson-next"); await write(false); await page.click("#lesson-next");
+    const about = async function (name) { await page.waitForSelector("#lesson-about:not(.hidden)"); await see(name); await page.click("#about-next"); };
+    await see("20復習"); await write(false); await see("20復習できた"); await about("24説明できた"); await write(true); await see("20復習もう一度"); await page.click("#lesson-next"); await write(false); await about("24説明もう一度");
     await see("21新しい字");
-    for (let i = 0; i < 6; i++) { await write(false); await page.click("#lesson-next"); }
+    for (let i = 0; i < 3; i++) { await write(false); await page.click("#lesson-next"); await write(false); await about("24説明新しい字" + (i + 1)); }
     await see("22今日はここまで"); await go(""); await see("23終わったあとの最初の画面"); await go("list"); await see("04一覧");
     await page.click('#folder-tabs [data-id="1"]'); await see("04フォルダ");
     await page.click("#folder-edit"); await see("05フォルダのメニュー");

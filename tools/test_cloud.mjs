@@ -6,7 +6,7 @@
 // 本物の Firebase にはつながず、にせもののログインとクラウド(tools/test_lib.mjs)を使う。
 // 「端末」は、保存するところが別々のブラウザの入れもの。同じクラウドを見る。
 // 結果は tools/reports/test_cloud.md
-import { playwright, startServer, openPage, makeResults, today, cell, writeReport } from "./test_lib.mjs";
+import { playwright, startServer, openPage, makeResults, studyOne, today, cell, writeReport } from "./test_lib.mjs";
 
 const wanted = process.argv.slice(2);
 const names = wanted.length ? wanted : ["chromium", "webkit"];
@@ -291,15 +291,7 @@ for (const name of names) {
   // 今日の5字の、次の1字を、最後まで書く。lit なら、見本を光らせる
   const study = async function (page, lit = false) {
     await page.go("today");
-    return page.evaluate(function (lit) {
-      const k = lesson.k;
-      for (let i = 0; i < 3 && !isDone(k); i++) {
-        if (lit && !lesson.guide) showHint();
-        while (strokeCount < STROKES[current.k].length) nextStroke();
-        $("lesson-next").click();
-      }
-      return k;
-    }, lit);
+    return page.evaluate(studyOne, lit);
   };
   const reviewOf = async function (page, k) { return (await page.get("review")).find(function (r) { return r.k === k; }); };
   scene("復習の日", async function (T) {

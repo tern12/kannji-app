@@ -198,8 +198,8 @@ for (const name of names) {
     await T.go(T.b, "home");
     T.ok("今日の5字: 2つのタブで、同じ字になる", (await T.b.innerText("#five-list")).replace(/\s/g, "") === "駅✓口手山川" && (await T.get("today5")).kanji.join("") === "駅口手山川", await T.b.innerText("#five-list"));
   });
-  // 今の1回を最後まで書いて、「次へ」を押す
-  const finishStep = async function (p) { await p.evaluate(function () { while (strokeCount < STROKES[current.k].length) nextStroke(); }); await p.click("#lesson-next"); };
+  // 今の1回を最後まで書いて、「次へ」か、説明の画面の「次の字へ」を押す
+  const finishStep = async function (p) { await p.evaluate(function () { while (strokeCount < STROKES[current.k].length) nextStroke(); }); await p.click("#lesson-next:visible, #about-next:visible"); };
   await scene("今日の5字を、両方のタブで書く", { written: '["水"]', review: JSON.stringify([{ k: "水", next: DAY(0), step: 1, last: DAY(-3) }]) }, async function (T) {
     await T.go(T.a, "today"); await T.go(T.b, "today");  // どちらも「水」の復習
     await finishStep(T.a); await T.wait();

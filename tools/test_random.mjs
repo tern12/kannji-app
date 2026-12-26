@@ -73,7 +73,7 @@ async function runOne(seed) {
             return true;
           });
           // 漢字の行は多すぎるので軽く、「今日の5字」を進めるボタンと、記録を消すかもしれないボタン(フォルダの編集・消す・はい など)は重くして選ぶ
-          const heavy = "#begin-btn, #lesson-next, #lesson-more, #browse-link, #folder-edit, #folder-menu button, #confirm-yes, #pick-ok, #pick-all, #kanji-folder-done, #kanji-folder-checks label, #folder-tabs button:not([data-id='']), #logout-btn, #account-btn";
+          const heavy = "#begin-btn, #lesson-next, #about-next, #lesson-more, #browse-link, #folder-edit, #folder-menu button, #confirm-yes, #pick-ok, #pick-all, #kanji-folder-done, #kanji-folder-checks label, #folder-tabs button:not([data-id='']), #logout-btn, #account-btn";
           const picking = document.getElementById("pick-screen").getClientRects().length > 0;
           const rows = list.filter(function (el) { return el.closest(".kanji-list"); }).length;
           const weights = list.map(function (el) { return el.closest(".kanji-list") ? (picking ? 12 : 8) / rows : el.matches(heavy) ? 5 : 1; });
