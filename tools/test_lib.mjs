@@ -122,8 +122,9 @@ export const FAKE_AUTH = {
 
 // 新しいブラウザの入れもの(保存しているものは空)を作って、ページを1つ開く用意をする。
 //   lang: はじめから選んである言語("" なら、言語を聞く画面から)、store: はじめから入れておく localStorage、
+//   clock: 端末の時計のはじめの時刻 [年, 月, 日, 時, 分](なければ本物の時刻。下の fakeClock)、
 //   fakeAuth: にせもののログインを使うか、at: はじめに開く画面("" は最初の画面、"list" は「漢字一覧」)。errors に、画面で起きたエラーがたまる
-export async function openPage(browser, url, { width = 375, height = 667, lang = "ja", store = {}, fakeAuth = false, at = "", touch = width < 768, context: options = {} } = {}) {
+export async function openPage(browser, url, { width = 375, height = 667, lang = "ja", store = {}, fakeAuth = false, at = "", touch = width < 768, clock = null, context: options = {} } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch && browser.browserType().name() !== "firefox", ...options });
   const blocked = [];
   await context.route(function (u) { return u.origin !== new URL(url).origin; }, function (route) {
@@ -138,6 +139,7 @@ export async function openPage(browser, url, { width = 375, height = 667, lang =
     sessionStorage.setItem("__ready", "1");
     for (const key in first) localStorage.setItem(key, first[key]);
   }, first);
+  if (clock) await context.addInitScript(fakeClock, clock);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", function (e) { errors.push("エラー: " + e.message); });
@@ -163,6 +165,43 @@ export async function studyOne(lit) {
   for (let i = 0; i < 200 && !isShown("lesson-about"); i++) await new Promise(function (resolve) { setTimeout(resolve, 20); });
   $("about-next").click();
   return k;
+}
+
+// 時計を動かすテストの用意。openPage の clock か、context.addInitScript(fakeClock, はじめの時刻) で入れる。
+// 画面の中の Date だけを、ずらした時刻にする(時間は、ふつうに流れる。アニメやタイマーは変えない)。
+//   __setClock(年, 月, 日, 時, 分, 秒) … 端末の時計を、その時刻(端末のある場所の時間)にする
+//   __setInstant(ミリ秒)            … 端末の時計を、世界で同じ瞬間の数字で決める(時差のテスト用)
+// 開き直しても、同じタブなら、ずれは残る
+export function fakeClock(first) {
+  if (location.protocol === "about:") return;
+  const Real = Date;
+  const local = function (y, m, d, hour = 9, minute = 0, second = 0) { return new Real(y, m - 1, d, hour, minute, second).getTime(); };
+  const saved = sessionStorage.getItem("__shift");
+  let shift = saved !== null ? Number(saved) : first ? local(...first) - Real.now() : 0;
+  const keep = function (ms) { shift = ms - Real.now(); sessionStorage.setItem("__shift", String(shift)); };
+  if (saved === null && first) keep(local(...first));
+  window.Date = class extends Real {
+    constructor(...args) { if (args.length) super(...args); else super(Real.now() + shift); }
+    static now() { return Real.now() + shift; }
+  };
+  window.__setClock = function (...time) { keep(local(...time)); };
+  window.__setInstant = keep;
+}
+
+// 今の字の画を、マウスで1本書く。how: "ok"(見本どおり)か "wrong"(どの画とも合わない、右下から左上への線)
+export async function drawByMouse(page, how = "ok", points = 7) {
+  const line = await page.evaluate(function ([how, n]) {
+    $("frame").scrollIntoView({ block: "nearest" });
+    const m = $("frame").getScreenCTM();
+    const at = function (x, y) { const q = new DOMPoint(x, y).matrixTransform(m); return [q.x, q.y]; };
+    if (how === "wrong") return Array.from({ length: n }, function (_, i) { return at(98 - 88 * i / (n - 1), 100 - 88 * i / (n - 1)); });
+    const model = modelStrokes(current.k)[strokeCount];
+    return Array.from({ length: n }, function (_, i) { return at(...model[Math.round((model.length - 1) * i / (n - 1))]); });
+  }, [how, points]);
+  await page.mouse.move(...line[0]);
+  await page.mouse.down();
+  for (const p of line.slice(1)) await page.mouse.move(...p);
+  await page.mouse.up();
 }
 
 // 漢字一覧の「フォルダ ▾」がしまってあれば、出す
