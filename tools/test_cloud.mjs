@@ -6,7 +6,7 @@
 // 本物の Firebase にはつながず、にせもののログインとクラウド(tools/test_lib.mjs)を使う。
 // 「端末」は、保存するところが別々のブラウザの入れもの。同じクラウドを見る。
 // 結果は tools/reports/test_cloud.md
-import { playwright, startServer, openPage, makeResults, studyOne, today, cell, writeReport } from "./test_lib.mjs";
+import { playwright, startServer, openPage, makeResults, studyOne, today, cell, writeReport, openFolders } from "./test_lib.mjs";
 
 const wanted = process.argv.slice(2);
 const names = wanted.length ? wanted : ["chromium", "webkit"];
@@ -50,8 +50,8 @@ for (const name of names) {
             settle: function () { return page.waitForFunction(function () { return !hasUnsent() && !cloudTimer; }); },
             go: async function (k) { await page.evaluate(function (k) { location.hash = k && encodeURIComponent(k); }, k); await page.waitForTimeout(80); },
             write: async function (k) { await page.go(k); await page.click("#done-btn"); },
-            addFolder: async function (folder) { await page.go("list"); await page.click("#folder-add"); await page.fill("#folder-name", folder); await page.click("#folder-save"); await page.waitForTimeout(80); await page.click("#pick-close"); await page.waitForTimeout(80); },
-            dropFolder: async function (folder) { await page.go("list"); await page.click('#folder-tabs button:text-is("' + folder + '")'); await page.click("#folder-edit"); await page.click('#folder-menu [data-action="delete"]'); await page.click("#confirm-yes"); await page.waitForTimeout(80); },
+            addFolder: async function (folder) { await page.go("list"); await openFolders(page); await page.click("#folder-add"); await page.fill("#folder-name", folder); await page.click("#folder-save"); await page.waitForTimeout(80); await page.click("#pick-close"); await page.waitForTimeout(80); },
+            dropFolder: async function (folder) { await page.go("list"); await openFolders(page); await page.click('#folder-tabs button:text-is("' + folder + '")'); await page.click("#folder-edit"); await page.click('#folder-menu [data-action="delete"]'); await page.click("#confirm-yes"); await page.waitForTimeout(80); },
             check: async function (k, folder) { await page.go(k); await page.click("#folder-btn"); await page.click('#kanji-folder-checks label:has(span:text-is("' + folder + '"))'); await page.click("#kanji-folder-done"); await page.waitForTimeout(80); },
             openLogout: async function () { await page.go(""); await page.click("#account-btn"); await page.click("#logout-btn"); },
             logout: async function () { await page.openLogout(); await page.click("#confirm-yes"); await page.waitForFunction(function () { return !authUser && layers.length === 0; }); },
@@ -96,7 +96,7 @@ for (const name of names) {
   scene("初めてのログイン(両方にある)", async function (T) {
     T.cloud.docs["user-1"] = { version: 3, data: { folders: [{ id: 1, name: "旅行", kanji: ["駅"] }, { id: 7, name: "病院", kanji: ["病", "薬"] }], written: ["水", "山"], streak: { day: DAY(-1), count: 3 }, quizMissed: ["口"] } };
     const a = await T.device({ folders: J([{ id: 1, name: "病院", kanji: ["病", "院"] }, { id: 2, name: "学校", kanji: ["学"] }, { id: 7, name: "家", kanji: ["家"] }]), written: '["水","木"]', streak: J({ day: DAY(0), count: 1 }), quizMissed: '["火"]' });
-    await a.go("list"); await a.click('#folder-tabs [data-id="1"]');  // 「病院」を選んでおく
+    await a.go("list"); await openFolders(a); await a.click('#folder-tabs [data-id="1"]');  // 「病院」を選んでおく
     await a.login(); await a.settle();
     const f = await a.get("folders");
     T.ok("同じ名前のフォルダは1つになり、字が合わさる。ほかのフォルダも全部残る", show(f) === "旅行:駅 病院:病薬院 学校:学 家:家", show(f));
@@ -164,7 +164,7 @@ for (const name of names) {
   scene("使っているフォルダが、ほかの端末で消された", async function (T) {
     const a = await T.device({ folders: J([{ id: 1, name: "病院", kanji: ["病"] }]) }), b = await T.device();
     await a.login(); await a.settle(); await b.login(); await b.settle();
-    await b.go("list"); await b.click("#folder-tabs button >> nth=1"); await b.click("#folder-edit"); await b.click('#folder-menu [data-action="add"]');
+    await b.go("list"); await openFolders(b); await b.click("#folder-tabs button >> nth=1"); await b.click("#folder-edit"); await b.click('#folder-menu [data-action="add"]');
     await a.dropFolder("病院"); await a.settle();
     await b.sync(); await b.waitForTimeout(150);
     T.ok("開いていた画面が閉じて、一覧がふつうに使える", await b.visible("list-screen") && await b.evaluate(function () { return layers.length + "/" + ((history.state && history.state.depth) || 0); }) === "0/0");
@@ -212,7 +212,7 @@ for (const name of names) {
     T.ok("端末の記録が消えて、控えも残らない", sorted(Object.keys(JSON.parse(left))) === sorted(KEYS) && KEYS.every(function (k) { return ["[]", "null"].includes(JSON.parse(left)[k]); }), left);
     const home = await a.visible("login-btn") && !(await a.visible("streak")) && await a.locator("#five-list .done-mark").count() === 0 && (await a.innerText("#progress")).includes(" 0/");
     await a.go("list");
-    T.ok("画面からも消えて、「ログイン」に戻る", home && await a.locator("#folder-tabs button").count() === 1 && await a.locator("#kanji-list .done-mark").count() === 0);
+    T.ok("画面からも消えて、「ログイン」に戻る", home && await a.locator("#folder-tabs button").count() === 1 && await a.locator("#kanji-list .doing-mark, #kanji-list .done-mark").count() === 0);
     T.ok("クラウドの記録は消えない", show(T.doc().folders) === "病院:病" && T.doc().streak.count === 5);
     await a.login(); await a.settle();
     T.ok("もう一度ログインすると、全部戻る", show(await a.get("folders")) === "病院:病" && sorted(await a.get("written")) === sorted(["水", "木"]) && (await a.get("streak")).count === 5 && J(await a.get("quizMissed")) === '["火"]');
