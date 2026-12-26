@@ -8624,6 +8624,12 @@ function toOkurigana(text) {
   return escapeHtml(text).replace(/\[([^\]]+)\]/g, '<span class="oku">$1</span>');
 }
 
+// 日本語の文で、折り返してよい所(「、」「。」のあとと、かぎかっこの前)に印(wbr)を付けて入れる。
+// 言葉の途中で折り返さない設定(CSS の keep-all)のとき、WebKit(iPhone の Safari)は、「、」や「。」でも折り返さず、「漢/字」のように切ってしまうため
+function setSentence(id, text) {
+  $(id).innerHTML = escapeHtml(text).replace(/[、。](?=.)|.(?=[「『])/g, "$&<wbr>");
+}
+
 // 枠の中に線(path)を1本作る
 function makePath(d, className) {
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -8675,8 +8681,9 @@ let listScrollY = 0;       // 一覧のスクロール位置(字の画面から�
 
 function isShown(id) { return !$(id).classList.contains("hidden"); }
 
-// 1つの画面だけを出す
+// 1つの画面だけを出す。「今日の5字」の間は、タブの名前を変える(「漢」と「字」の復習のときに、「漢字アプリ」だと答えが見えてしまうため)
 function showScreen(id) {
+  document.title = id === "lesson-screen" ? "Kanji" : "漢字アプリ";
   if (isShown("list-screen")) listScrollY = window.scrollY;
   stopAnimation();
   for (const name of SCREENS) $(name).classList.toggle("hidden", name !== id);
@@ -8887,7 +8894,7 @@ function renderStates() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  $("state-help").textContent = UI[lang].howToCan;
+  setSentence("state-help", UI[lang].howToCan);
   $("state-help").classList.toggle("hidden", stateFilter !== "can" && stateFilter !== "doing");
 }
 
@@ -10943,7 +10950,7 @@ function renderAboutNote(k, good) {
     else if (stateOf(k) === "doing") text = (timesLeft(k) === 1 ? t.left1 : t.left2) + t.dot + next;
     else text = next;  // 前から「書ける」の字
   }
-  $("about-note").textContent = text;
+  setSentence("about-note", text);
   $("about-note").classList.toggle("good", nowCan);
   $("about-note").classList.toggle("hidden", !text);
 }
@@ -10974,10 +10981,10 @@ function renderLessonEnd() {
   });
   const lost = today5.can.filter(function (k) { return stateOf(k) !== "can"; });
   const n = countOf("can"), doing = countOf("doing"), up = grew.length > lost.length;
-  $("grew-text").textContent = fill(t.canGrew, { from: n - grew.length + lost.length, n: n });
+  setSentence("grew-text", fill(t.canGrew, { from: n - grew.length + lost.length, n: n }));
   $("grew-kanji").textContent = grew.join("");
   $("lesson-grew").classList.toggle("hidden", !up);
-  $("lesson-doing").textContent = fill(t.doingNow, { n: doing });
+  setSentence("lesson-doing", fill(t.doingNow, { n: doing }));
   $("lesson-doing").classList.toggle("hidden", up || doing === 0);
   $("lesson-five").innerHTML = today5.kanji.map(function (k) { return '<span>' + k + '</span>'; }).join("");
   $("lesson-five").classList.toggle("hidden", today5.kanji.length === 0);
