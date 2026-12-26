@@ -20,17 +20,18 @@ for (const name of names) {
   const R = makeResults();
   console.log("=====", name);
 
-  // 2つのタブを、同じ記録で開く。quiet なら「知らせなし」
+  // 2つのタブを、同じ記録で開く。quiet なら「知らせなし」。場面は、ためておいて、最後に4つずつ同時に動かす
+  const scenes = [];
   const scene = async function (title, store, body, modes = [false, true]) {
-    for (const quiet of modes) {
-      const { context, page, errors } = await openPage(browser, url, { store });
+    for (const quiet of modes) scenes.push(async function () {
+      const { context, page, errors } = await openPage(browser, url, { store, at: "list" });
       await context.addInitScript(function (quiet) {
         if (quiet) for (const [target, type] of [[window, "storage"], [document, "visibilitychange"]]) target.addEventListener(type, function (e) { e.stopImmediatePropagation(); });
       }, quiet);
       await page.reload();
       const other = await context.newPage();
       other.on("pageerror", function (e) { errors.push("エラー: " + e.message); });
-      await other.goto(url);
+      await other.goto(url + "#list");
       for (const p of [page, other]) p.setDefaultTimeout(5000);
       // 片方のタブが保存したものが、もう片方で読めるようになるまで待つ(ブラウザの中で、ふつうは 0.02 秒くらいかかる。人がタブを切りかえるより短い)
       const settle = async function () {
@@ -45,13 +46,14 @@ for (const name of names) {
         a: page, b: other, quiet,
         ok: function (what, pass, detail) { R.ok(what + "(" + (quiet ? "知らせなし" : "ふつう") + ")", pass, detail); },
         get: async function (key) { await settle(); return page.evaluate(function (key) { return JSON.parse(localStorage.getItem(key)); }, key); },
-        go: async function (p, k) { await settle(); await p.evaluate(function (k) { location.hash = k && encodeURIComponent(k); }, k); await p.waitForTimeout(100); },
+        // k が "" なら「漢字を探す」、"home" なら最初の画面
+        go: async function (p, k) { k = k === "home" ? "" : k || "list"; await settle(); await p.evaluate(function (k) { location.hash = k && encodeURIComponent(k); }, k); await p.waitForTimeout(100); },
         wait: async function () { await page.waitForTimeout(150); await settle(); },
       };
       try { await body(T); } catch (e) { T.ok(title + ": 最後まで動く", false, e.message.split("\n").slice(0, 2).join(" ")); }
       if (errors.length) T.ok(title + ": エラーが出ない", false, errors.join(" / "));
       await context.close();
-    }
+    });
   };
   const visible = function (p, id) { return p.evaluate(function (id) { return document.getElementById(id).getClientRects().length > 0; }, id); };
   const layerCount = function (p) { return p.evaluate(function () { return layers.length + "/" + ((history.state && history.state.depth) || 0) + "/" + document.documentElement.classList.contains("locked"); }); };
@@ -163,7 +165,7 @@ for (const name of names) {
     });
   }
 
-  // ---------- クイズ・連続記録・今日の1字 ----------
+  // ---------- クイズ・連続記録・今日の5字 ----------
   await scene("クイズ", {}, async function (T) {
     const missed = [];
     for (const p of [T.a, T.b, T.a]) {
@@ -189,11 +191,26 @@ for (const name of names) {
     await finishQuiz(T, T.a);
     T.ok("連続記録: 同じ日に両方のタブでやっても、1日ぶんだけ", (await T.get("streak")).count === 8);
   });
-  await scene("今日の1字", { todayKanji: JSON.stringify({ day: DAY(-1), k: "水" }) }, async function (T) {
+  await scene("今日の5字", { today5: JSON.stringify({ day: DAY(-1), kanji: ["水", "木"], review: [], done: [], at: "", step: "" }) }, async function (T) {
     // 日が変わったあと、タブ1が選んだ字を、タブ2も使う
-    await T.a.evaluate(function (s) { localStorage.setItem("todayKanji", s); }, JSON.stringify({ day: DAY(0), k: "駅" })); await T.wait();
-    await T.go(T.b, "水"); await T.go(T.b, "");
-    T.ok("今日の1字: 2つのタブで、同じ字になる", await T.b.innerText("#today-kanji") === "駅" && (await T.get("todayKanji")).k === "駅");
+    await T.go(T.a, "home");
+    await T.a.evaluate(function (s) { localStorage.setItem("today5", s); }, JSON.stringify({ day: DAY(0), kanji: ["駅", "口", "手", "山", "川"], review: [], done: ["駅"], at: "", step: "" })); await T.wait();
+    await T.go(T.b, "home");
+    T.ok("今日の5字: 2つのタブで、同じ字になる", (await T.b.innerText("#five-list")).replace(/\s/g, "") === "駅✓口手山川" && (await T.get("today5")).kanji.join("") === "駅口手山川", await T.b.innerText("#five-list"));
+  });
+  // 今の1回を最後まで書いて、「次へ」を押す
+  const finishStep = async function (p) { await p.evaluate(function () { while (strokeCount < STROKES[current.k].length) nextStroke(); }); await p.click("#lesson-next"); };
+  await scene("今日の5字を、両方のタブで書く", { written: '["水"]', review: JSON.stringify([{ k: "水", next: DAY(0), step: 1, last: DAY(-3) }]) }, async function (T) {
+    await T.go(T.a, "today"); await T.go(T.b, "today");  // どちらも「水」の復習
+    await finishStep(T.a); await T.wait();
+    await finishStep(T.b); await T.wait();
+    const r = (await T.get("review"))[0];
+    T.ok("今日の5字: 同じ字を両方のタブで書いても、復習は1回ぶんだけ進む", r.step === 2 && r.next === DAY(7), JSON.stringify(r));
+    T.ok("今日の5字: そのあと、どちらのタブも2字目になる", await T.a.innerText("#lesson-count") === "2/5" && await T.b.innerText("#lesson-count") === "2/5");
+    await finishStep(T.a); await finishStep(T.a); await T.wait();
+    await T.b.evaluate(function () { location.hash = encodeURIComponent("木"); }); await T.wait();
+    await T.b.click("#done-btn"); await T.wait();
+    T.ok("今日の5字: タブ1で書いた字と、タブ2で「書けた」にした字が、両方残る。復習の日も付く", (await T.get("written")).join("") === "水一木" && (await T.get("review")).map(function (x) { return x.k + x.next; }).join() === ["水" + DAY(7), "一" + DAY(1), "木" + DAY(1)].join(), JSON.stringify([await T.get("written"), await T.get("review")]));
   });
 
   // ---------- 保存できないとき ----------
@@ -217,10 +234,10 @@ for (const name of names) {
 
   // ---------- でたらめに使う ----------
   // 「書けた」・フォルダを作る・消す・字を入れる/出す を、2つのタブのどちらかで行い、保存されたものが、押したとおりかを毎回くらべる
-  let seed = 11;
-  const random = function (n) { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
   const STEPS = 200, KS = Array.from("水木火山川人学駅");
   await scene("でたらめ", {}, async function (T) {
+    let seed = T.quiet ? 12 : 11;
+    const random = function (n) { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
     const writtenWant = new Set(), folderWant = new Map(), did = {};
     let bad = "", made = 0;
     for (let i = 0; i < STEPS && !bad; i++) {
@@ -262,6 +279,9 @@ for (const name of names) {
     console.log("   した操作:", JSON.stringify(did));
     T.ok("でたらめに、2つのタブで" + STEPS + "回使っても、記録がいつも押したとおり", !bad, bad);
   });
+  scenes.unshift(...scenes.splice(-2));  // 時間のかかる「でたらめ」を、先に始める
+  let next = 0;
+  await Promise.all([1, 2, 3, 4].map(async function () { while (next < scenes.length) await scenes[next++](); }));
   await browser.close();
   everything.push([name, R]);
 }
@@ -269,12 +289,12 @@ server.close();
 
 const bad = everything.reduce(function (n, x) { return n + x[1].failed().length; }, 0);
 const rows = everything[0][1].list.map(function (r) { return "| " + cell(r.name) + " | " + everything.map(function (x) { const s = x[1].list.find(function (y) { return y.name === r.name; }); return !s ? "—" : s.pass ? "○" : "× " + cell(s.detail); }).join(" | ") + " |"; });
-if (!wanted.length) writeReport("test_two_tabs.md", ["# 2つのタブで開いたときのテスト", "", "- 作った時刻: " + today(), "- 作り方: `node tools/test_two_tabs.mjs`", "- 見つかった問題: **" + bad + "**", "",
+if (!wanted.length || process.env.WRITE_REPORT) writeReport("test_two_tabs.md", ["# 2つのタブで開いたときのテスト", "", "- 作った時刻: " + today(), "- 作り方: `node tools/test_two_tabs.mjs`", "- 見つかった問題: **" + bad + "**", "",
   "「ふつう」は、ほかのタブが保存したという知らせが届くとき。「知らせなし」は、知らせも、タブに戻った合図も届かない、いちばん悪いとき。", "",
   "| 確かめたこと | " + names.join(" | ") + " |", "|---|" + names.map(function () { return "---|"; }).join("")].concat(rows).concat(["", "## 直したこと", "",
   "- 前は、アプリを開いたときに記録を1回だけ読み、あとは自分の覚えているものを保存していた。そのため、あとから保存したタブが、もう片方で付けた「書けた」やフォルダを消していた",
   "- 今は、記録を変える前に、いつも最後に保存されたものを読み直す(index.html の `syncRecords`)。タブに戻ってきたときと、ほかのタブが保存したときにも読み直すので、画面もそろう",
-  "- 対象: 書けた・フォルダ・連続記録・今日の1字・クイズで間違えた字。言語・レベル・「見本を隠す」・「始まりの点」は、記録ではなく設定なので、今までどおり、あとから選んだほうが残る",
+  "- 対象: 書けた・復習の日・フォルダ・連続記録・今日の5字・クイズで間違えた字。言語・レベル・「見本を隠す」・「始まりの点」は、記録ではなく設定なので、今までどおり、あとから選んだほうが残る",
   "- 使っているフォルダを、もう片方のタブで消したときは、そのフォルダの画面やポップアップを閉じて、一覧に戻る",
   "- 気をつけること: 直す前のアプリを開いたままのタブは、古い動きのまま。一度、再読み込みする", "",
   "## もう1つ、記録が消えるかもしれない場面(ここでは確かめられない)", "",

@@ -8,7 +8,7 @@
 //   1. エラーが出ていない   2. いつも、画面が1つだけ出ている(真っ白や、2つ重なることがない)
 //   3. ポップアップがないのに、画面が動かせないまま(ロック)になっていない。ポップアップが出ているのに、後ろが押せることもない
 //   4. 記録が勝手に消えない: 「書けた」は「書けた」のボタンだけ、フォルダは「フォルダを消す」だけ、フォルダの中の字は「字を消す」と「フォルダに追加」だけ、
-//      連続記録は減らない。画面が覚えているものと、保存したものが同じ
+//      連続記録は減らない。画面が覚えているものと、保存したものが同じ。「書けた」の字には、かならず復習の日がある
 //      (ログイン・ログアウトで、クラウドの記録と入れかわるとき・端末の記録を消すときは、変わってよい)
 //   5. 操作に、いつも2秒以内に返事がある(止まらない)
 //   6. 最後に開き直しても、記録が同じ。一覧に戻って、ふつうに使える
@@ -33,12 +33,12 @@ function look() {
   const seen = function (id) { return document.getElementById(id).getClientRects().length > 0; };
   const get = function (key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return "こわれている"; } };
   return {
-    screens: ["lang-screen", "list-screen", "kanji-screen", "credits-screen", "quiz-screen", "pick-screen"].filter(seen),
-    popups: ["folders-popup", "name-popup", "confirm-popup", "home-popup"].filter(seen),
+    screens: ["lang-screen", "home-screen", "list-screen", "kanji-screen", "lesson-screen", "credits-screen", "quiz-screen", "pick-screen"].filter(seen),
+    popups: ["folders-popup", "name-popup", "confirm-popup", "level-popup", "home-popup"].filter(seen),
     menus: ["folder-menu", "account-menu"].filter(seen),
     locked: document.documentElement.classList.contains("locked"), layers: layers.slice(), depth: (history.state && history.state.depth) || 0,
-    joined: localStorage.getItem("cloud") !== null, written: get("written") || [], folders: get("folders") || [], streak: get("streak"), missed: get("quizMissed") || [],
-    memory: { written: Array.from(written), folders: JSON.parse(JSON.stringify(folders)) },
+    joined: localStorage.getItem("cloud") !== null, written: get("written") || [], folders: get("folders") || [], review: get("review") || [], streak: get("streak"), missed: get("quizMissed") || [],
+    memory: { written: Array.from(written), folders: JSON.parse(JSON.stringify(folders)), review: reviewList() },
     k: current && current.k, count: strokeCount, hash: decodeURIComponent(location.hash.slice(1)), text: document.body.innerText.length,
     bad: /undefined|NaN|\[object/.test(document.body.innerText),
   };
@@ -49,6 +49,10 @@ async function runOne(seed) {
   const pick = function (list) { return list[Math.floor(random() * list.length)]; };
   const { server, url } = await startServer();  // クラウドが混ざらないように、1回ごとに
   const { context, page, errors } = await openPage(browser, url, { width: 375, height: 667, touch: true, fakeAuth: seed % 2 === 0, lang: seed % 5 === 0 ? "" : pick(["ja", "en", "es"]) });
+  if (seed % 3 === 0) {  // 3回に1回は、復習の日が来た字が10字ある人から始める
+    await page.evaluate(function () { const ks = Array.from("水木火山川人学駅病院"); localStorage.setItem("written", JSON.stringify(ks)); localStorage.setItem("review", JSON.stringify(ks.map(function (k, i) { return { k: k, next: dayKey(-i), step: i % 4, last: null }; }))); localStorage.removeItem("today5"); });
+    await page.reload();
+  }
   page.setDefaultTimeout(2000);
   const log = [], problems = [];
   let slowest = 0;
@@ -68,8 +72,8 @@ async function runOne(seed) {
             if (!r.width || !r.height || el.disabled || el.closest("[inert]") || getComputedStyle(el).visibility === "hidden") return false;
             return true;
           });
-          // 漢字の行は多すぎるので軽く、記録を消すかもしれないボタン(フォルダの編集・消す・はい など)は重くして選ぶ
-          const heavy = "#folder-edit, #folder-menu button, #confirm-yes, #pick-ok, #pick-all, #kanji-folder-done, #kanji-folder-checks label, #folder-tabs button:not([data-id='']), #logout-btn, #account-btn";
+          // 漢字の行は多すぎるので軽く、「今日の5字」を進めるボタンと、記録を消すかもしれないボタン(フォルダの編集・消す・はい など)は重くして選ぶ
+          const heavy = "#begin-btn, #lesson-next, #lesson-more, #browse-link, #folder-edit, #folder-menu button, #confirm-yes, #pick-ok, #pick-all, #kanji-folder-done, #kanji-folder-checks label, #folder-tabs button:not([data-id='']), #logout-btn, #account-btn";
           const picking = document.getElementById("pick-screen").getClientRects().length > 0;
           const rows = list.filter(function (el) { return el.closest(".kanji-list"); }).length;
           const weights = list.map(function (el) { return el.closest(".kanji-list") ? (picking ? 12 : 8) / rows : el.matches(heavy) ? 5 : 1; });
@@ -136,7 +140,8 @@ async function runOne(seed) {
     if (now.locked !== now.popups.length > 0) note(step, "ポップアップと、後ろのロックが合わない(ロック " + now.locked + "、ポップアップ " + now.popups.join() + ")");
     if (now.popups.length > 1) note(step, "ポップアップが2つ出ている");
     if (now.layers.length !== now.depth) note(step, "重なりの数(" + now.layers.join(">") + ")と、履歴の数(" + now.depth + ")が合わない");
-    for (const key of ["written", "folders"]) if (JSON.stringify(now[key]) !== JSON.stringify(now.memory[key])) note(step, key + ": 画面が覚えているものと、保存したものが違う");
+    for (const key of ["written", "folders", "review"]) if (JSON.stringify(now[key]) !== JSON.stringify(now.memory[key])) note(step, key + ": 画面が覚えているものと、保存したものが違う");
+    if (now.review.map(function (r) { return r.k; }).sort().join("") !== now.written.slice().sort().join("")) note(step, "「書けた」の字と、復習の日がある字が違う");
     const pressed = done.startsWith("押す ") ? done.slice(3) : "";
     const lost = before.written.filter(function (k) { return !now.written.includes(k); });
     if (before.joined !== now.joined) {
@@ -161,7 +166,8 @@ async function runOne(seed) {
   await page.reload();
   let end = await page.evaluate(look);
   if (end.screens[0] === "lang-screen") { await page.click('#lang-choices [data-lang="ja"]'); end = await page.evaluate(look); }
-  for (const key of ["written", "folders", "streak", "missed"]) if (end.joined === before.joined && JSON.stringify(end[key]) !== JSON.stringify(before[key])) note("最後", "開き直したら、" + key + " が変わった");
+  for (const key of ["written", "folders", "streak", "missed", "review"]) if (end.joined === before.joined && JSON.stringify(end[key]) !== JSON.stringify(before[key])) note("最後", "開き直したら、" + key + " が変わった");
+  await page.goto(url + "#list");
   await page.fill("#search-input", "みず").catch(function (e) { note("最後", "一覧で検索できない: " + e.message.split("\n")[0]); });
   await context.close();
   server.close();

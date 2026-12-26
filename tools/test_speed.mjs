@@ -30,7 +30,7 @@ for (const who of PEOPLE) {
     const put = function (name, ms) { ((table[name] = table[name] || {})[who + cpu] = ms); };
     const opens = [];
     for (let i = 0; i < 5; i++) { await page.reload(); opens.push(await page.evaluate(function () { return performance.getEntriesByType("navigation")[0].domContentLoadedEventEnd; })); }
-    put("アプリを開く(一覧が出るまで)", middle(opens));
+    put("アプリを開く(最初の画面が出るまで)", middle(opens));
     // 画面の中で1つの操作をして、描き終わるまでを測る
     const measure = async function (name, before, act) {
       const list = [];
@@ -42,17 +42,19 @@ for (const who of PEOPLE) {
       put(name, middle(list));
     };
     const none = "function () {}", hash = 'await new Promise(function (r) { window.addEventListener("hashchange", function () { setTimeout(r, 0); }, { once: true }); location.hash = ';
-    const toList = "async function () { if (location.hash.length > 1) { " + hash + '""; }); } }';
+    const toList = "async function () { if (location.hash !== '#list') { " + hash + '"list"; }); } }';
+    await measure("最初の画面を出す(今日の5字を選び直す)", "function () { today5 = null; }", "function () { showHome(); }");
+    await measure("言語を変える", none, 'function (i) { document.querySelectorAll("#lang-switch button")[(i + 1) % 3].click(); }');
+    await page.evaluate(function () { document.querySelector('#lang-switch [data-lang="ja"]').click(); location.hash = "list"; });
+    await page.waitForTimeout(120);
     await measure("検索で1文字打つ", 'function () { $("search-input").value = ""; renderItems(); }', 'function () { $("search-input").value = "み"; $("search-input").dispatchEvent(new Event("input")); }');
     await measure("検索を消して、全部に戻す", 'function () { $("search-input").value = "みず"; renderItems(); }', 'function () { $("search-clear").click(); }');
     await measure("レベルを選ぶ", 'function (i) { document.querySelector(\'#level-tabs [data-level=""]\').click(); }', 'function (i) { document.querySelectorAll("#level-tabs button")[1 + i % 5].click(); }');
     await measure("レベルを「すべて」に戻す", 'function () { document.querySelectorAll("#level-tabs button")[1].click(); }', 'function () { document.querySelector("#level-tabs button").click(); }');
     await measure("「練習中の字だけ」", 'function () { if ($("learning-only").checked) $("learning-only").click(); }', 'function () { $("learning-only").click(); }');
     await page.evaluate(function () { if ($("learning-only").checked) $("learning-only").click(); });
-    await measure("言語を変える", none, 'function (i) { document.querySelectorAll("#lang-switch button")[(i + 1) % 3].click(); }');
-    await page.evaluate(function () { document.querySelector('#lang-switch [data-lang="ja"]').click(); });
     await measure("字を開く", toList, "async function (i) { " + hash + 'encodeURIComponent(KANJI[i * 37].k); }); }');
-    await measure("字から一覧に戻る", "async function (i) { if (location.hash.length < 2) { " + hash + 'encodeURIComponent(KANJI[i * 41 + 1].k); }); } }', "async function () { " + hash + '""; }); }');
+    await measure("字から一覧に戻る", "async function (i) { if (location.hash === '#list') { " + hash + 'encodeURIComponent(KANJI[i * 41 + 1].k); }); } }', "async function () { " + hash + '"list"; }); }');
     await page.evaluate(function () { location.hash = encodeURIComponent("議鬱行".split("").find(function (k) { return KANJI.some(function (x) { return x.k === k; }); })); });
     await page.waitForTimeout(150);
     await measure("「書けた」を押す", none, 'function () { $("done-btn").click(); }');
@@ -62,7 +64,7 @@ for (const who of PEOPLE) {
     await page.waitForTimeout(80);
     await measure("1画書いて、判定する", 'function () { clearInk(); updateModel(); }', 'function () { const p = modelStrokes(current.k)[0]; const ok = judgeStroke(p, current.k, 0); nextStroke(); return ok; }');
     await measure("クイズを始める", toList + "", "async function () { quiz = null; " + hash + '"quiz"; }); }');
-    await page.evaluate(function () { location.hash = ""; });
+    await page.evaluate(function () { location.hash = "list"; });
     await page.waitForTimeout(120);
     if (who === "たくさん使った") {
       await page.evaluate(function () { document.querySelector('#folder-tabs [data-id="1"]').click(); });
