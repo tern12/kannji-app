@@ -5,7 +5,7 @@
 // 画面の写真は、SHOTS=フォルダ を付けて動かすと、そのフォルダに残る(リポジトリには入れない)。結果は tools/reports/test_widths.md
 import fs from "node:fs";
 import path from "node:path";
-import { playwright, startServer, openPage, today, cell, writeReport } from "./test_lib.mjs";
+import { playwright, startServer, openPage, today, cell, writeReport, openFolders } from "./test_lib.mjs";
 
 const WIDTHS = [[320, 568], [390, 844], [430, 932], [768, 1024], [1024, 768], [1920, 1080]];
 const { server, url } = await startServer();
@@ -78,12 +78,12 @@ await Promise.all(WIDTHS.map(async function ([width, height]) {
     await see("21新しい字");
     for (let i = 0; i < 3; i++) { await write(false); await page.click("#lesson-next"); await write(false); await about("24説明新しい字" + (i + 1)); }
     await see("22今日はここまで"); await go(""); await see("23終わったあとの最初の画面"); await go("list"); await see("04一覧");
-    await page.click('#folder-tabs [data-id="1"]'); await see("04フォルダ");
+    await openFolders(page); await page.click('#folder-tabs [data-id="1"]'); await see("04フォルダ");
     await page.click("#folder-edit"); await see("05フォルダのメニュー");
     await page.click('#folder-menu [data-action="delete"]'); await see("06消す確認"); await page.click("#confirm-no"); await page.waitForTimeout(60);
     await page.click("#folder-edit"); await page.click('#folder-menu [data-action="add"]'); await page.check("#pick-list input"); await see("07字を選ぶ"); await page.click("#pick-close"); await page.waitForTimeout(60);
-    await page.click("#folder-add"); await page.fill("#folder-name", "あ".repeat(21)); await see("08名前の入力"); await page.click("#folder-cancel"); await page.waitForTimeout(60);
-    await page.click('#folder-tabs [data-id=""]');
+    await openFolders(page); await page.click("#folder-add"); await page.fill("#folder-name", "あ".repeat(21)); await see("08名前の入力"); await page.click("#folder-cancel"); await page.waitForTimeout(60);
+    await openFolders(page); await page.click('#folder-tabs [data-id=""]');
     await page.evaluate(function () { window.scrollTo(0, 5000); }); await see("10一覧の下のほう");
     for (const k of ["行", "生", "上", "議", "重"]) { if (await page.evaluate(function (k) { return KANJI.some(function (x) { return x.k === k; }); }, k)) { await go(k); await see("11字_" + k); } }
     await page.click("#folder-btn"); await see("12フォルダに追加"); await page.keyboard.press("Escape"); await page.waitForTimeout(60);

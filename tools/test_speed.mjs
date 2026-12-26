@@ -51,13 +51,13 @@ for (const who of PEOPLE) {
     await measure("検索を消して、全部に戻す", 'function () { $("search-input").value = "みず"; renderItems(); }', 'function () { $("search-clear").click(); }');
     await measure("レベルを選ぶ", 'function (i) { document.querySelector(\'#level-tabs [data-level=""]\').click(); }', 'function (i) { document.querySelectorAll("#level-tabs button")[1 + i % 5].click(); }');
     await measure("レベルを「すべて」に戻す", 'function () { document.querySelectorAll("#level-tabs button")[1].click(); }', 'function () { document.querySelector("#level-tabs button").click(); }');
-    await measure("「練習中の字だけ」", 'function () { if ($("learning-only").checked) $("learning-only").click(); }', 'function () { $("learning-only").click(); }');
-    await page.evaluate(function () { if ($("learning-only").checked) $("learning-only").click(); });
+    await measure("状態「まだ」を選ぶ", 'function () { document.querySelector(\'#state-tabs [data-state="all"]\').click(); }', 'function () { document.querySelector(\'#state-tabs [data-state="new"]\').click(); }');
+    await page.evaluate(function () { document.querySelector('#state-tabs [data-state="all"]').click(); });
     await measure("字を開く", toList, "async function (i) { " + hash + 'encodeURIComponent(KANJI[i * 37].k); }); }');
     await measure("字から一覧に戻る", "async function (i) { if (location.hash === '#list') { " + hash + 'encodeURIComponent(KANJI[i * 41 + 1].k); }); } }', "async function () { " + hash + '"list"; }); }');
     await page.evaluate(function () { location.hash = encodeURIComponent("議鬱行".split("").find(function (k) { return KANJI.some(function (x) { return x.k === k; }); })); });
     await page.waitForTimeout(150);
-    await measure("「書けた」を押す", none, 'function () { $("done-btn").click(); }');
+    await measure("「復習に入れる」を押す", none, 'function () { $("done-btn").click(); }');
     await page.evaluate(function () { if (!written.has(current.k) && written.size > 100) $("done-btn").click(); });
     await measure("「フォルダに追加」を開く", 'function () { if (topLayer()) closeLayer(); }', 'function () { $("folder-btn").click(); }');
     await page.evaluate(function () { if (topLayer()) closeLayer(); });
@@ -67,7 +67,7 @@ for (const who of PEOPLE) {
     await page.evaluate(function () { location.hash = "list"; });
     await page.waitForTimeout(120);
     if (who === "たくさん使った") {
-      await page.evaluate(function () { document.querySelector('#folder-tabs [data-id="1"]').click(); });
+      await page.evaluate(function () { if (!folderOpen) $("folder-toggle").click(); document.querySelector('#folder-tabs [data-id="1"]').click(); });
       await measure("フォルダを選ぶ", 'function () { document.querySelector(\'#folder-tabs [data-id=""]\').click(); }', 'function (i) { document.querySelectorAll("#folder-tabs button")[1 + i * 9].click(); }');
       await measure("「字を追加」を開く(字が多い)", 'function () { if (topLayer()) closeLayer(); folderId = 70; }', 'function () { openPicker(70, true); }');
       await page.evaluate(function () { if (topLayer()) closeLayer(); });

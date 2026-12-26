@@ -84,17 +84,17 @@ for (const name of names) {
 
   // ---------- 1. 最初の画面 ----------
   const WANT = {
-    ja: ["指で書いて、漢字を覚えよう", "今日の5字", "はじめる", "N5 0/79字", "漢字を探す", "クイズ"],
-    en: ["Learn kanji by writing with your finger", "Today's 5 kanji", "Start", "N5 0/79 kanji", "Browse kanji", "Quiz"],
-    es: ["Aprende kanji escribiendo con el dedo", "Los 5 kanji de hoy", "Empezar", "N5 0/79 kanji", "Buscar kanji", "Quiz"],
+    ja: ["指で書いて、漢字を覚えよう", "今日の5字", "はじめる", "N5 0/79字", "書ける漢字 0字", "漢字一覧", "クイズ"],
+    en: ["Learn kanji by writing with your finger", "Today's 5 kanji", "Start", "N5 0/79 kanji", "Kanji I can write: 0", "All kanji", "Quiz"],
+    es: ["Aprende kanji escribiendo con el dedo", "Los 5 kanji de hoy", "Empezar", "N5 0/79 kanji", "Kanji que sé escribir: 0", "Todos los kanji", "Quiz"],
   };
   for (const lang of ["ja", "en", "es"]) {
     scene("最初の画面(" + lang + ")", { lang, height: 553, fakeAuth: true }, async function (T) {  // 553px: 高さ667pxの iPhone の Safari で、上下のバーを引いた高さ
-      const ids = ["tagline", "five-title", "begin-btn", "progress", "browse-link", "quiz-link"];
+      const ids = ["tagline", "five-title", "begin-btn", "progress", "can-link", "list-link", "quiz-link"];
       const texts = [];
       for (const id of ids) texts.push(await T.text(id));
       T.ok("文字が決めたとおり", J(texts) === J(WANT[lang]), J(texts));
-      const order = await T.page.evaluate(function () { return ["login-btn", "tagline", "five-title", "five-list", "begin-btn", "progress-btn", "browse-link", "credits-link"].map(function (id) { return $(id).getBoundingClientRect().top; }); });
+      const order = await T.page.evaluate(function () { return ["login-btn", "tagline", "five-title", "five-list", "begin-btn", "progress-btn", "can-link", "list-link", "quiz-link", "credits-link"].map(function (id) { return $(id).getBoundingClientRect().top; }); });
       T.ok("上から、決めた順番に並ぶ", order.every(function (y, i) { return !i || y > order[i - 1]; }), J(order));
       T.ok("はじめは、N5 の画数の少ない5字", await T.five() === "一入九七十", await T.five());
       const look = await T.page.evaluate(function () {
@@ -104,12 +104,14 @@ for (const name of names) {
       });
       T.ok("濃いベタのボタンは「はじめる」だけ", look.dark === "begin-btn", look.dark);
       T.ok("幅375px・高さ553pxで、「はじめる」までスクロールしないで見える。横にはみ出さない", look.bottom <= look.height && look.wide <= 0 && look.scroll === 0, J(look));
-      T.ok("検索・レベル・フォルダ・一覧・TOPのボタンは、ここには出ない", (await Promise.all(["search-input", "learning-only", "level-tabs", "folder-tabs", "kanji-list", "top-btn"].map(T.shown))).every(function (x) { return !x; }) && await T.page.locator("#home-screen #search-input, #home-screen .kanji-list").count() === 0);
+      T.ok("検索・状態・レベル・フォルダ・一覧・TOPのボタンは、ここには出ない", (await Promise.all(["search-input", "state-tabs", "level-tabs", "folder-toggle", "folder-tabs", "kanji-list", "top-btn"].map(T.shown))).every(function (x) { return !x; }) && await T.page.locator("#home-screen #search-input, #home-screen .kanji-list").count() === 0);
       await T.put({ streak: { day: DAY(-1), count: 128 }, written: Array.from("水木") }); await T.day(0);
       await T.page.evaluate(function () { loginError = "loginError"; renderAccount(); });
       T.ok("連続記録と、ログインのエラーが出ていても、「はじめる」まで見える", (await T.text("progress-btn")).includes("128") && await T.page.evaluate(function () { return $("begin-btn").getBoundingClientRect().bottom <= innerHeight; }));
-      await T.tap("#browse-link");
-      T.ok("「漢字を探す」に、検索・レベル・練習中だけ・フォルダ・一覧がある", (await Promise.all(["search-input", "learning-only", "level-tabs", "folder-tabs", "kanji-list"].map(T.shown))).every(Boolean));
+      await T.tap("#list-link");
+      T.ok("「漢字一覧」に、検索・状態・レベル・フォルダ・一覧がある", (await Promise.all(["search-input", "list-title", "state-tabs", "level-tabs", "folder-toggle", "kanji-list"].map(T.shown))).every(Boolean) && !(await T.shown("folder-bar")));
+      await T.tap("#folder-toggle");
+      T.ok("「フォルダ ▾」を押すと、フォルダの行が出る", await T.shown("folder-tabs") && await T.shown("folder-add"));
     });
   }
   scene("学ぶレベル", {}, async function (T) {
@@ -126,7 +128,7 @@ for (const name of names) {
     await T.go("today"); await T.study(); await T.go("");
     await T.tap("#progress-btn"); await T.tap('#level-choices [data-level="5"]');
     T.ok("途中でレベルを変えると、書き終わった字は残り、まだの字だけが入れかわる", await T.five() === three[0] + "✓一入九七", await T.five());
-    T.ok("「漢字を探す」のレベルの絞り込みは、変わらない", await T.page.evaluate(function () { return levelFilter; }) === "");
+    T.ok("「漢字一覧」のレベルの絞り込みは、変わらない", await T.page.evaluate(function () { return levelFilter; }) === "");
   });
   scene("新しい字がなくなったら", {}, async function (T) {
     const byLevel = await T.page.evaluate(function () { const o = {}; for (const x of sortedKanji()) (o[x.jlpt] = o[x.jlpt] || []).push(x.k); return o; });
@@ -147,9 +149,9 @@ for (const name of names) {
 
   // ---------- 2・4. 復習の日 ----------
   scene("1・3・7・30日後", { records: { written: ["水"], review: [] } }, async function (T) {
-    // 「水」を自分で「書けた」にした日(0日目)から、80日間、毎日開く。出た日は「できた」で書く
+    // 「水」に「復習に入れる」を押した日(0日目)から、80日間、毎日開く。出た日は「できた」で書く
     await T.put({ written: "[]" }); await T.day(0); await T.go("水"); await T.page.click("#done-btn");
-    T.ok("自分で「書けた」を押した字は、1日後から", (await reviews(T))["水"].next === DAY(1));
+    T.ok("「復習に入れる」を押した字は、1日後から", (await reviews(T))["水"].next === DAY(1));
     const days = [];
     for (let d = 0; d <= 80; d++) {
       await T.day(d);
@@ -169,7 +171,7 @@ for (const name of names) {
   scene("新しい字のあと", {}, async function (T) {
     const did = await T.studyAll("入");  // 「入」だけ、見本を光らせる
     const r = await reviews(T);
-    T.ok("5字を書き終わると、全部「書けた」になり、1日後に復習(「もう一度」の字も)", did === "一入九七十" && (await T.get("written")).join("") === did && Array.from(did).every(function (k) { return r[k].next === DAY(1) && r[k].step === 0; }), J([did, r]));
+    T.ok("5字を書き終わると、全部「練習中」になり、1日後に復習(「もう一度」の字も)", did === "一入九七十" && (await T.get("written")).join("") === did && Array.from(did).every(function (k) { return r[k].next === DAY(1) && r[k].step === 0; }), J([did, r]));
     await T.day(1);
     T.ok("次の日は、復習4字と新しい1字(復習は多くても4字)", await T.five() === "????人", await T.five());
     T.ok("復習の順番は、古い順", (await T.get("today5")).review.join("") === "一入九七");
@@ -199,7 +201,7 @@ for (const name of names) {
   };
   scene("前からある記録", { records: OLD }, async function (T) {
     const same = function () { return T.page.evaluate(function (old) { return Object.keys(old).filter(function (k) { return localStorage.getItem(k) !== old[k]; }); }, OLD); };
-    T.ok("開いても、フォルダ・「書けた」・連続記録・間違えた字・設定が、1文字も変わらない", (await same()).length === 0, (await same()).join());
+    T.ok("開いても、フォルダ・前の「書けた」・連続記録・間違えた字・設定が、1文字も変わらない", (await same()).length === 0, (await same()).join());
     const plan = (await T.get("review")).map(function (r) { return r.k + r.next.slice(5); });
     T.ok("復習の日が、書けた順に、明日から1日2字ずつ付く", J(plan) === J(Array.from("水木火山川人学駅病院薬飲食行").map(function (k, i) { return k + DAY(1 + Math.floor(i / 2)).slice(5); })), J(plan));
     T.ok("連続記録が、最初の画面に出る", (await T.text("streak")) === "12日連続");
@@ -208,11 +210,11 @@ for (const name of names) {
     T.ok("別の日に開き直しても、付いた日は変わらない", J(await T.get("review")) === before);
     T.ok("3日休んだあとは、たまった復習が4字まで出る", (await T.get("today5")).review.join("") === "水木火山");
     await T.go("list");
-    T.ok("一覧に、「書けた」の印とフォルダが全部ある", await T.page.evaluate(function () { levelFilter = ""; renderItems(); return document.querySelectorAll("#kanji-list .done-mark").length; }) === 14 && (await T.text("folder-tabs")).includes("旅行 🧳"));
+    T.ok("一覧に、前の「書けた」の字が「練習中」として全部あり、フォルダも全部ある", await T.page.evaluate(function () { levelFilter = ""; renderStates(); renderItems(); return document.querySelectorAll("#kanji-list .doing-mark").length; }) === 14 && await T.page.innerText('#state-tabs [data-state="doing"] .count') === "14" && (await T.text("folder-tabs")).includes("旅行 🧳"));
     await T.now(0); await T.day(0);
     await T.studyAll();
     const written = await T.get("written");
-    T.ok("5字を終えると、前の「書けた」に足されて、連続記録が1日のびる", written.length === 19 && written.slice(0, 14).join("") === "水木火山川人学駅病院薬飲食行" && J(await T.get("streak")) === J({ day: DAY(0), count: 13 }) && await T.page.evaluate(function (old) { return localStorage.getItem("folders") === old; }, OLD.folders), J([written, await T.get("streak")]));
+    T.ok("5字を終えると、前の記録に足されて、連続記録が1日のびる", written.length === 19 && written.slice(0, 14).join("") === "水木火山川人学駅病院薬飲食行" && J(await T.get("streak")) === J({ day: DAY(0), count: 13 }) && await T.page.evaluate(function (old) { return localStorage.getItem("folders") === old; }, OLD.folders), J([written, await T.get("streak")]));
   });
 
   // ---------- 3. 書く画面 ----------
@@ -221,13 +223,13 @@ for (const name of names) {
     T.ok("「はじめる」で、1字ずつ書く画面になり、「1/5」と出る", await T.screen() === "lesson-screen" && await T.text("lesson-count") === "1/5");
     T.ok("読みと例の言葉が出て、1回目は見本と始まりの点がある", (await T.text("lesson-reading")).includes("ひとつ・イチ") && (await T.text("lesson-words")).includes("一") && await T.shown("model") && await T.shown("start-dot"));
     await T.drawAll();
-    T.ok("1回目だけでは、まだ「書けた」にならない", (await T.get("written")) === null && await T.shown("lesson-next"));
+    T.ok("1回目だけでは、まだ「練習中」にならない", (await T.get("written")) === null && await T.shown("lesson-next"));
     await T.page.click("#lesson-next");
     T.ok("2回目は、見本も始まりの点もない", !(await T.shown("model")) && !(await T.shown("start-dot")) && await T.text("lesson-count") === "1/5");
     await T.day(0); await T.tap("#begin-btn");
     T.ok("途中でやめて開き直しても、続き(2回目)から", !(await T.shown("model")) && await T.text("lesson-count") === "1/5");
     await T.drawAll();
-    T.ok("光らずに書けたら「できた!」。自動で「書けた」になる", await T.text("lesson-note") === "できた!" && (await T.get("written")).join("") === "一");
+    T.ok("光らずに書けたら「できた!」。自動で「練習中」になる", await T.text("lesson-note") === "できた!" && (await T.get("written")).join("") === "一");
     await T.about(); await T.page.click("#about-next");
     T.ok("次の字は「2/5」", await T.text("lesson-count") === "2/5" && await T.shown("model"));
     await T.back();
@@ -267,7 +269,7 @@ for (const name of names) {
         const out = [];
         for (const x of KANJI) {
           written.add(x.k); reviews.delete(x.k);
-          today5 = { day: dayKey(0), kanji: [x.k], review: [x.k], done: [], at: "", step: "" };
+          today5 = { day: dayKey(0), kanji: [x.k], review: [x.k], done: [], at: "", step: "", can: [] };
           renderLesson();
           const text = $("lesson-screen").innerText;
           if (text.includes(x.k) || !text.includes("□") || /undefined|NaN/.test(text) || $("model").getClientRects().length || (lang !== "ja" && !$("lesson-meaning").getClientRects().length)) out.push(x.k);
@@ -356,7 +358,7 @@ for (const name of names) {
         await T.go(k);
         if (await T.page.evaluate(function () { return $("kanji-screen").contains($("kanji-info")) && $("kanji-screen").contains($("kanji-readings")) ? $("kanji-info").innerHTML + $("kanji-readings").innerHTML : ""; }) !== html) different.push(k);
       }
-      T.ok("説明は、「漢字を探す」で選んだときと、まったく同じ中身", different.length === 0, different.join());
+      T.ok("説明は、「漢字一覧」で選んだときと、まったく同じ中身", different.length === 0, different.join());
       const at = await T.page.evaluate(function () { return ["kanji-info", "tab-write", "frame", "on-title", "kun-title", "ex-title"].map(function (id) { return $(id).getBoundingClientRect().top; }); });
       T.ok("そのあとの漢字の画面は、今までどおりの並び", at.every(function (y, n) { return !n || y > at[n - 1]; }) && await T.shown("done-btn") && await T.shown("write-controls"), J(at));
     });
@@ -419,13 +421,194 @@ for (const name of names) {
     T.ok("開き直しても、2回目の5字のまま", await T.five() === "人二八下三", await T.five());
   });
 
+  // ---------- 状態(まだ・練習中・書ける) ----------
+  // 今の字を最後まで書いて、説明の画面の1行を読んでから、次の字へ
+  const studyNote = async function (T, lit = false) {
+    const k = await T.page.evaluate(function () { return lesson.k; });
+    await T.page.evaluate(async function (lit) {
+      for (let i = 0; i < 3 && !isDone(lesson.k); i++) {
+        if (lit && !lesson.guide) showHint();
+        while (strokeCount < STROKES[current.k].length) nextStroke();
+        if (!isDone(lesson.k)) $("lesson-next").click();
+      }
+    }, lit);
+    await T.about();
+    const tall = await T.page.evaluate(function () { return $("about-note").getBoundingClientRect().height > parseFloat(getComputedStyle($("about-note")).lineHeight) * 2 + 1; });
+    const note = (await T.shown("about-note") ? await T.text("about-note") : "") + (tall ? "(3行になっている)" : "");
+    await T.page.click("#about-next");
+    return k + " " + note;
+  };
+  const counts = async function (T) { return (await T.page.locator("#state-tabs .count").allInnerTexts()).join("・"); };  // すべて・書ける・練習中・まだ
+  const NOTES = {
+    ja: { two: "あと2回書けたら『書ける』 ・ 次の復習は", one: "あと1回書けたら『書ける』 ・ 次の復習は", next: "次の復習は", tomorrow: "明日", days: "{n}日後", can: "『書ける』になりました!", again: "明日、もう一度書いてみよう",
+          states: ["まだ", "練習中", "書ける"], more: ["あと2回 ・ 次の復習は1月29日", "あと1回 ・ 次の復習は2月1日"],
+          grew: "書ける漢字が 0 → 2字になりました!", doing: "練習中の漢字が 5字になりました。復習で書けたら『書ける漢字』になります", home: "書ける漢字 2字",
+          help: "見本なしで書いて、1日後と3日後の復習でも書けたら「書ける」になります。", begin: "今日の5字をはじめる" },
+    en: { two: 'Write it 2 more times and it becomes "Can write" · Next review: ', one: 'Write it 1 more time and it becomes "Can write" · Next review: ', next: "Next review: ", tomorrow: "tomorrow", days: "in {n} days", can: 'Now it\'s "Can write"!', again: "Try writing it again tomorrow",
+          states: ["Not yet", "Practicing", "Can write"], more: ["2 more times · Next review: January 29", "1 more time · Next review: February 1"],
+          grew: "You can now write 2 kanji!", doing: 'You are now practicing 5 kanji. Write them in your reviews and they become "Can write".', home: "Kanji I can write: 2",
+          help: 'Write it from memory, then again after 1 day and 3 days. Then it becomes "Can write".', begin: "Start today's 5 kanji" },
+    es: { two: "Escríbelo 2 veces más y pasará a «Sé escribir» · Próximo repaso: ", one: "Escríbelo 1 vez más y pasará a «Sé escribir» · Próximo repaso: ", next: "Próximo repaso: ", tomorrow: "mañana", days: "dentro de {n} días", can: "¡Ya está en «Sé escribir»!", again: "Intenta escribirlo otra vez mañana",
+          states: ["Aún no", "Practicando", "Sé escribir"], more: ["Faltan 2 veces · Próximo repaso: 29 de enero", "Falta 1 vez · Próximo repaso: 1 de febrero"],
+          grew: "¡Ya sabes escribir 2 kanji!", doing: "Ahora practicas 5 kanji. Si los escribes en los repasos, pasarán a «Sé escribir».", home: "Kanji que sé escribir: 2",
+          help: "Escríbelo de memoria, y otra vez después de 1 día y de 3 días. Entonces pasará a «Sé escribir».", begin: "Empezar los 5 kanji de hoy" },
+  };
+  for (const lang of ["ja", "en", "es"]) {
+    scene("まだ → 練習中 → 書ける(" + lang + ")", { lang }, async function (T) {
+      const w = NOTES[lang], n = function (d) { return d === 1 ? w.tomorrow : w.days.replace("{n}", d); };
+      // 押せる・読めるか: 文が2行まで、4つのボタンが1行、横にはみ出さない
+      const looks = function (id) { return T.page.evaluate(function (id) { const el = $(id), s = getComputedStyle(el); return el.getBoundingClientRect().height <= parseFloat(s.lineHeight) * 2 + 1 && document.documentElement.scrollWidth <= innerWidth; }, id); };
+      const see = async function (k) { await T.go(k); return [await T.text("state-badge"), await T.shown("review-note") ? await T.text("review-note") : ""]; };
+      // 0日目: 何も書いていない
+      T.ok("はじめは「書ける漢字 0字」", (await T.text("can-link")).replace("0", "2") === w.home);
+      await T.tap("#can-link");
+      T.ok("「書ける」が0字: 説明の文と「今日の5字をはじめる」が出る。空の画面にしない", await T.text("state-help") === w.help && await T.text("list-begin") === w.begin && await T.shown("list-begin") && !(await T.shown("no-result")) && await looks("state-help") && await counts(T) === "442・0・0・442", await counts(T));
+      T.ok("漢字の画面: はじめは「まだ」", J(await see("一")) === J([w.states[0], ""]));
+      await T.go("list"); await T.tap("#list-begin");
+      T.ok("「今日の5字をはじめる」で、書く画面へ", await T.screen() === "lesson-screen" && await T.text("lesson-count") === "1/5");
+      let notes = [];
+      for (let i = 0; i < 5; i++) {
+        notes.push(await studyNote(T));
+        if (i === 0) { await T.day(0); await T.tap("#begin-btn"); }
+      }
+      T.ok("1回目のあと: 「あと2回 ・ 次の復習は明日」(復習は1日4字までなので、5字目は2日後)", J(notes) === J(["一", "入", "九", "七", "十"].map(function (k, i) { return k + " " + w.two + n(i < 4 ? 1 : 2); })), J(notes));
+      T.ok("「書ける」が増えなかった日の終わり: 練習中の数だけを出す", await T.text("lesson-doing") === w.doing && !(await T.shown("lesson-grew")) && await looks("lesson-doing"), await T.text("lesson-doing"));
+      T.ok("漢字の画面: 「練習中」と「あと2回 ・ 次の復習は1月29日」", J(await see("一")) === J([w.states[1], w.more[0]]) && await looks("review-note"), J(await see("一")));
+      // 1日目: 1日後の復習。「七」だけ「もう一度」
+      await T.day(1); await T.go("today"); notes = [];
+      for (const k of "一入九七") notes.push(await studyNote(T, k === "七"));
+      T.ok("1日後の復習のあと: 「あと1回 ・ 次の復習は3日後」。「もう一度」の字は「明日、もう一度」", J(notes) === J(["一 " + w.one + n(3), "入 " + w.one + n(3), "九 " + w.one + n(3), "七 " + w.again]), J(notes));
+      await T.study();
+      T.ok("漢字の画面: 「あと1回 ・ 次の復習は2月1日」", J(await see("一")) === J([w.states[1], w.more[1]]), J(await see("一")));
+      T.ok("「もう一度」の字は、「練習中」のまま、あと2回", (await see("七"))[1].startsWith(w.more[0].split(/ [・·] /)[0]));
+      // 4日目: 3日後の復習。「九」は「もう一度」
+      await T.put({ written: "[]" }); await T.put({ written: ["一", "入", "九"], review: [R1("一", DAY(4), 1, DAY(1)), R1("入", DAY(4), 1, DAY(1)), R1("九", DAY(4), 1, DAY(1))] });
+      await T.day(4); await T.go("today"); notes = [];
+      for (const k of "一入九") notes.push(await studyNote(T, k === "九"));
+      T.ok("3日後の復習のあと: 「『書ける』になりました!」", J(notes) === J(["一 " + w.can, "入 " + w.can, "九 " + w.again]), J(notes));
+      await T.study(); await T.study();
+      T.ok("「書ける」が増えた日の終わり: 前と今の数と、増えた字を大きく出す", await T.text("grew-text") === w.grew && await T.text("grew-kanji") === "一入" && await T.shown("lesson-grew") && !(await T.shown("lesson-doing")) && await looks("grew-text"), await T.text("lesson-end"));
+      await T.tap("#lesson-grew");
+      const list = await T.page.locator("#kanji-list button").evaluateAll(function (bs) { return bs.map(function (b) { return b.dataset.k; }).join(""); });
+      T.ok("それを押すと、「書ける」を選んだ漢字一覧。終わりの画面と、同じ数・同じ字", await T.screen() === "list-screen" && list === "一入" && await counts(T) === "442・2・3・437" && await T.page.locator("#state-tabs .active").getAttribute("data-state") === "can", list + " " + await counts(T));
+      T.ok("漢字の画面: 「書ける」。「あと◯回」は出ない", J(await see("一")) === J([w.states[2], ""]));
+      await T.go("");
+      T.ok("最初の画面の「書ける漢字」と「N5 ◯/79字」も、同じ数", await T.text("can-link") === w.home && (await T.text("progress")).startsWith("N5 2/79"), await T.text("progress"));
+    });
+    scene("漢字一覧の形(" + lang + ")", { lang }, async function (T) {
+      // どの状態の字も多いとき(3けたの数)でも、4つのボタンが1行に収まるか
+      await T.page.evaluate(function () {
+        const ks = KANJI.map(function (x) { return x.k; }).slice(0, 300);
+        localStorage.setItem("written", JSON.stringify(ks)); localStorage.setItem("review", JSON.stringify(ks.map(function (k, i) { return { k, next: dayKey(3), step: i % 2 * 2, last: null }; })));
+      });
+      await T.day(0); await T.tap("#list-link");
+      const at = [];
+      for (const state of ["all", "can", "doing", "new"]) {
+        await T.tap('#state-tabs [data-state="' + state + '"]');
+        at.push(await T.page.evaluate(function () {
+          const boxes = Array.from(document.querySelectorAll("#state-tabs button"));
+          const r = boxes.map(function (b) { return b.getBoundingClientRect(); });
+          const range = document.createRange();
+          const text = boxes.map(function (b) { range.selectNodeContents(b.firstChild); return range.getClientRects(); });
+          const help = $("state-help");
+          return { row: r.every(function (b) { return b.top === r[0].top && b.height >= 44; }), inside: r[0].left >= 0 && r[3].right <= innerWidth && text.every(function (t, i) { return t.length === 1 && t[0].left >= r[i].left - 0.5 && t[0].right <= r[i].right + 0.5; }),
+                   apart: text.every(function (t, i) { return !i || t[0].left - text[i - 1][0].right >= 4; }), help: !help.getClientRects().length || help.getBoundingClientRect().height <= 37, wide: document.documentElement.scrollWidth - innerWidth };
+        }));
+      }
+      T.ok("幅375pxで、4つのボタンが1行に収まり、名前が切れない。説明の文は2行まで", at.every(function (x) { return x.row && x.inside && x.apart && x.help && x.wide <= 0; }) && await counts(T) === "442・150・150・142", J(at));
+    });
+  }
+  scene("状態・レベル・検索・フォルダ", { records: { folders: [{ id: 1, name: "病院", kanji: ["病", "院", "薬", "水"] }], written: ["水", "木", "病", "薬"], review: [R1("水", DAY(5), 2, DAY(-2)), R1("木", DAY(2), 1, DAY(-1)), R1("病", DAY(5), 3, DAY(-2)), R1("薬", DAY(1), 0, DAY(0))] } }, async function (T) {
+    const list = function () { return T.page.locator("#kanji-list button").evaluateAll(function (bs) { return bs.map(function (b) { return b.dataset.k; }).join(""); }); };
+    const state = function (s) { return T.tap('#state-tabs [data-state="' + s + '"]'); }, level = function (n) { return T.tap('#level-tabs [data-level="' + n + '"]'); };
+    await T.tap("#list-link");
+    T.ok("「漢字一覧」は「すべて」から。全部の字が出る", (await list()).length === 442 && await counts(T) === "442・2・2・438", await counts(T));
+    const colors = await T.page.evaluate(function () {
+      const look = function (k) { const b = document.querySelector('#kanji-list [data-k="' + k + '"]'); return { color: getComputedStyle(b.querySelector(".k")).color, y: getComputedStyle(b.querySelector(".y")).color, done: !!b.querySelector(".done-mark"), dot: !!b.querySelector(".doing-mark") }; };
+      return [look("水"), look("木"), look("火")];
+    });
+    T.ok("「書ける」は濃い文字と✓、「練習中」は濃い文字と点、「まだ」は薄い灰色(白の上で 4.5:1 以上)", J(colors.map(function (c) { return [c.color, c.done, c.dot]; })) === J([["rgb(34, 34, 34)", true, false], ["rgb(34, 34, 34)", false, true], ["rgb(118, 118, 118)", false, false]]) && colors[2].y === "rgb(118, 118, 118)", J(colors));
+    await state("can"); T.ok("「書ける」だけ", await list() === "水病", await list());
+    await state("doing"); T.ok("「練習中」だけ", await list() === "木薬", await list());
+    await state("new"); T.ok("「まだ」だけ", (await list()).length === 438 && !(await T.shown("state-help")));
+    await level(5);
+    const five = await counts(T);
+    T.ok("レベルを選ぶと、字数もそのレベルの数になる", five === "79・1・1・77", five);
+    await state("can"); T.ok("状態とレベル", await list() === "水", await list());
+    await level(4); T.ok("ほかのレベルにすると、そのレベルの「書ける」", await list() === "病" && (await counts(T)).split("・")[1] === "1", await list() + await counts(T));
+    await level(3); T.ok("そのレベルに「書ける」がないときは、「今日の5字をはじめる」が出る", await list() === "" && await T.shown("list-begin") && !(await T.shown("no-result")));
+    await level(""); await T.tap("#folder-toggle"); await T.tap('#folder-tabs [data-id="1"]');
+    T.ok("状態とフォルダ", await list() === "水病", await list());
+    await T.page.fill("#search-input", "みず"); T.ok("状態とフォルダと検索", await list() === "水", await list());
+    await level(4); T.ok("4つを全部同時に満たす字だけ(ないときは「見つかりません」)", await list() === "" && await T.shown("no-result") && !(await T.shown("list-begin")));
+    await level(5); T.ok("4つを全部同時に満たす字だけ", await list() === "水", await list());
+    await T.tap('#kanji-list [data-k="水"]');
+    T.ok("戻るリンクは「← 漢字一覧」", await T.text("back-btn") === "← 漢字一覧");
+    await T.tap("#back-btn");
+    T.ok("字から戻っても、4つとも、選んだまま", await list() === "水" && await T.page.inputValue("#search-input") === "みず" && await T.page.evaluate(function () { return stateFilter + levelFilter + folderId; }) === "can51");
+    await T.tap("#folder-toggle");
+    T.ok("「フォルダ」をしまうと、フォルダの絞り込みも外れる(フォルダは消えない)", !(await T.shown("folder-bar")) && await T.page.evaluate(function () { return folderId === null && folders.length === 1; }) && J(await T.get("folders")) === J([{ id: 1, name: "病院", kanji: ["病", "院", "薬", "水"] }]));
+    await T.tap("#list-back"); await T.tap("#can-link");
+    T.ok("「書ける漢字 2字」を押すと、レベルや検索が残っていても、2字とも出る", await list() === "水病" && await T.page.inputValue("#search-input") === "" && await counts(T) === "442・2・2・438", await list());
+    await T.tap("#list-back"); await T.tap("#list-link");
+    T.ok("「漢字一覧」を押すと「すべて」。覚えているレベルは、そのまま", await T.page.evaluate(function () { return stateFilter + levelFilter; }) === "all5" && (await list()).length === 79);
+  });
+  scene("「書ける」が減った日", { records: { written: ["一", "入", "九", "七"], review: [R1("一", DAY(0), 2, DAY(-7)), R1("入", DAY(0), 3, DAY(-30)), R1("九", DAY(0), 1, DAY(-3)), R1("七", DAY(9), 2, DAY(-1))] } }, async function (T) {
+    T.ok("はじめは「書ける漢字 3字」", await T.text("can-link") === "書ける漢字 3字");
+    await T.go("today");
+    const notes = [await studyNote(T, true)];
+    T.ok("「書ける」の字が「もう一度」になったら、「練習中」に戻る", await T.page.evaluate(function () { return stateOf("一") + stateOf("入") + countOf("can"); }) === "doingcan2" && notes[0] === "一 明日、もう一度書いてみよう", notes[0]);
+    notes.push(await studyNote(T), await studyNote(T));
+    T.ok("前から「書ける」の字の復習ができたら、次の復習の日だけを出す", notes[1] === "入 次の復習は30日後" && notes[2] === "九 『書ける』になりました!", J(notes));
+    await T.study(); await T.study();
+    T.ok("1字増えて1字減った日は、練習中の数だけ。減った数は出さない", !(await T.shown("lesson-grew")) && await T.text("lesson-doing") === "練習中の漢字が 3字になりました。復習で書けたら『書ける漢字』になります" && !/減|3 →/.test(await T.text("lesson-end")), await T.text("lesson-end"));
+    await T.put({ written: ["一", "入", "九", "七"], today5: "null", review: [R1("一", DAY(3), 2, DAY(-7)), R1("入", DAY(3), 1, DAY(0)), R1("九", DAY(3), 1, DAY(0)), R1("七", DAY(3), 1, DAY(0))] });
+    await T.day(3); await T.go("today");
+    for (const k of "一入九七") await T.study(k === "一");
+    await T.study();
+    T.ok("3字増えて1字減った日は、朝の数 → 今の数。増えた字だけを出す", await T.text("grew-text") === "書ける漢字が 1 → 3字になりました!" && await T.text("grew-kanji") === "入九七", await T.text("lesson-end"));
+    await T.tap("#lesson-grew");
+    T.ok("漢字一覧の数も同じ", await counts(T) === "442・3・2・437", await counts(T));
+    await T.go("today"); await T.tap("#lesson-more"); await T.studyAll();
+    T.ok("「もう5字やる」のあとも、同じ日の数", await T.text("grew-text") === "書ける漢字が 1 → 3字になりました!", await T.text("lesson-end"));
+  });
+  // 毎日5字を「できた」で書いたとき、説明の画面で言った日に、ほんとうに復習が出るか。毎日、最初の画面・終わりの画面・漢字一覧の数が同じか
+  scene("言った日に、ほんとうに出る", {}, async function (T) {
+    const said = {}, wrong = [], numbers = [];
+    let checked = 0, can = 0;
+    for (let d = 0; d < 16; d++) {
+      await T.day(d);
+      if (await T.text("can-link") !== "書ける漢字 " + can + "字") numbers.push(d + "日目の最初の画面: " + await T.text("can-link"));
+      await T.go("today");
+      for (const k of (await T.get("today5")).review) { checked++; if (said[k] !== d) wrong.push(k + ": " + said[k] + "日目と言って、" + d + "日目"); }
+      let grew = "";
+      for (let i = 0; i < 5; i++) {
+        const [k, ...rest] = (await studyNote(T)).split(" "), note = rest.join(" ");
+        if (note === "『書ける』になりました!") grew += k;
+        const date = await T.page.evaluate(function (k) { return daysToReview(k); }, k);
+        const words = date === 1 ? "明日" : date + "日後";
+        if (note !== "『書ける』になりました!" && !note.endsWith("次の復習は" + words)) wrong.push(k + ": " + note);
+        said[k] = d + date;
+      }
+      const before = can;
+      can += grew.length;
+      const end = await T.shown("lesson-grew") ? await T.text("grew-text") + (await T.text("grew-kanji")) : "";
+      if (end.replace(/[^0-9→]/g, "") !== (grew ? before + "→" + can : "") || (grew && Array.from(end).slice(-grew.length).sort().join() !== Array.from(grew).sort().join())) numbers.push(d + "日目の終わり: " + end + " " + grew);
+      await T.go("list");
+      const now = (await counts(T)).split("・").map(Number);
+      if (now[1] !== can || now[1] + now[2] + now[3] !== 442 || now[1] + now[2] !== (await T.get("written")).length) numbers.push(d + "日目の一覧: " + now.join("・"));
+    }
+    T.ok("16日間の復習が、どれも、言った日に出た", checked > 40 && wrong.length === 0, checked + "回 " + wrong.slice(0, 6).join(" / "));
+    T.ok("16日間、最初の画面・終わりの画面・漢字一覧の「書ける」の数が、いつも同じ", can > 10 && numbers.length === 0, can + "字 " + numbers.slice(0, 4).join(" / "));
+  });
+
   // ---------- その日のうちは同じ5字 ----------
   scene("同じ5字", { records: { written: ["水"], review: [R1("水", DAY(0))] } }, async function (T) {
     const five = await T.five();
     await T.go("入"); await T.page.click("#done-btn"); await T.go(""); await T.day(0);
-    T.ok("5字の中の字を「書けた」にしても、その日は同じ5字のまま", five === "?一入九七" && await T.five() === five, await T.five());
+    T.ok("5字の中の字を「復習に入れる」にしても、その日は同じ5字のまま", five === "?一入九七" && await T.five() === five, await T.five());
     await T.go("水"); await T.page.click("#done-btn"); await T.go("");
-    T.ok("復習の字の「書けた」を外すと、復習(?)ではなくなり、復習の日も消える", await T.five() === "水一入九七" && !(await reviews(T))["水"], await T.five());
+    T.ok("復習の字の「復習に入れる」を外すと、復習(?)ではなくなり、復習の日も消える", await T.five() === "水一入九七" && !(await reviews(T))["水"], await T.five());
     await T.now(0, 23); await T.go("today"); await T.study();
     await T.now(1, 0);
     await T.study();
@@ -443,18 +626,18 @@ for (const name of names) {
     await open("#" + encodeURIComponent("水"));
     T.ok("漢字の URL を直接開くと、その字の画面", await T.screen() === "kanji-screen:水");
     await T.tap("#back-btn");
-    T.ok("そこから「← 一覧」で、漢字を探す画面", await T.screen() === "list-screen");
+    T.ok("そこから「← 漢字一覧」で、漢字一覧の画面", await T.screen() === "list-screen");
     await T.tap("#list-back");
     T.ok("そこから「← ホーム」で、最初の画面", await T.screen() === "home-screen");
     await T.back(); await T.back();
     T.ok("スマホの「戻る」では、来た順番に戻る", await T.screen() === "kanji-screen:水");
     await T.tap("#back-btn"); await T.tap("#list-back");
-    T.ok("「戻る」で来た字の画面からも、「← 一覧」「← ホーム」で正しい画面へ", await T.screen() === "home-screen");
+    T.ok("「戻る」で来た字の画面からも、「← 漢字一覧」「← ホーム」で正しい画面へ", await T.screen() === "home-screen");
 
     await open("");
     const start = await T.page.evaluate(function () { return history.length; });
-    await T.tap("#browse-link"); await T.tap('#kanji-list [data-k="九"]'); await T.tap("#related-list, #tab-see"); await T.tap("#back-btn");
-    T.ok("ふつうに使うとき: 字 → 「← 一覧」", await T.screen() === "list-screen");
+    await T.tap("#list-link"); await T.tap('#kanji-list [data-k="九"]'); await T.tap("#related-list, #tab-see"); await T.tap("#back-btn");
+    T.ok("ふつうに使うとき: 字 → 「← 漢字一覧」", await T.screen() === "list-screen");
     await T.page.reload(); await T.tap("#list-back");
     T.ok("開き直したあとでも、「← ホーム」で最初の画面。履歴は増えない", await T.screen() === "home-screen" && await T.page.evaluate(function () { return history.length; }) <= start + 2);
     for (const [hash, back] of [["#today", "#lesson-back"], ["#list", "#list-back"], ["#quiz", "#quiz-back"], ["#credits", "#credits-back"]]) {
@@ -466,16 +649,16 @@ for (const name of names) {
       T.ok(hash + " のあと、「はじめる」→「← ホーム」も正しい", await T.screen() === "home-screen");
     }
     await open("#" + encodeURIComponent("水")); await T.go("木"); await T.tap("#back-btn");
-    T.ok("字から字へ進んだあとの「← 一覧」も、一覧へ", await T.screen() === "list-screen");
+    T.ok("字から字へ進んだあとの「← 漢字一覧」も、一覧へ", await T.screen() === "list-screen");
   });
   scene("一覧の位置", {}, async function (T) {
-    await T.tap("#browse-link");
+    await T.tap("#list-link");
     await T.page.evaluate(function () { window.scrollTo(0, 3000); }); await T.page.waitForTimeout(60);
     const k = await T.page.evaluate(function () { return document.elementFromPoint(150, 300).closest("button").dataset.k; });
     await T.tap('#kanji-list [data-k="' + k + '"]'); await T.tap("#back-btn");
     const y = await T.page.evaluate(function () { return scrollY; });
-    T.ok("字から「← 一覧」で戻ると、同じ場所", Math.abs(y - 3000) < 80, y);
-    await T.tap("#list-back"); await T.tap("#browse-link");
+    T.ok("字から「← 漢字一覧」で戻ると、同じ場所", Math.abs(y - 3000) < 80, y);
+    await T.tap("#list-back"); await T.tap("#list-link");
     T.ok("最初の画面から開き直すと、一番上から", await T.page.evaluate(function () { return scrollY; }) === 0);
   });
 
@@ -483,8 +666,8 @@ for (const name of names) {
   scene("オフライン", {}, async function (T) {
     await T.context.setOffline(true);
     T.ok("オフラインで、5字を最後まで書ける", await T.studyAll() === "一入九七十" && await T.shown("lesson-end") && (await T.get("written")).length === 5);
-    await T.tap("#lesson-more"); await T.go(""); await T.tap("#progress-btn"); await T.tap('#level-choices [data-level="4"]'); await T.tap("#browse-link");
-    T.ok("「もう5字やる」・レベル・漢字を探す も使える", await T.screen() === "list-screen");
+    await T.tap("#lesson-more"); await T.go(""); await T.tap("#progress-btn"); await T.tap('#level-choices [data-level="4"]'); await T.tap("#list-link");
+    T.ok("「もう5字やる」・レベル・漢字一覧 も使える", await T.screen() === "list-screen");
   });
   scene("保存できない", { records: { written: ["水"], review: [R1("水", DAY(0))] } }, async function (T) {
     await T.page.evaluate(function () { Storage.prototype.setItem = function () { throw new DOMException("full", "QuotaExceededError"); }; });

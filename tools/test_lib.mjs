@@ -122,7 +122,7 @@ export const FAKE_AUTH = {
 
 // 新しいブラウザの入れもの(保存しているものは空)を作って、ページを1つ開く用意をする。
 //   lang: はじめから選んである言語("" なら、言語を聞く画面から)、store: はじめから入れておく localStorage、
-//   fakeAuth: にせもののログインを使うか、at: はじめに開く画面("" は最初の画面、"list" は「漢字を探す」)。errors に、画面で起きたエラーがたまる
+//   fakeAuth: にせもののログインを使うか、at: はじめに開く画面("" は最初の画面、"list" は「漢字一覧」)。errors に、画面で起きたエラーがたまる
 export async function openPage(browser, url, { width = 375, height = 667, lang = "ja", store = {}, fakeAuth = false, at = "", touch = width < 768, context: options = {} } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch && browser.browserType().name() !== "firefox", ...options });
   const blocked = [];
@@ -163,6 +163,11 @@ export async function studyOne(lit) {
   for (let i = 0; i < 200 && !isShown("lesson-about"); i++) await new Promise(function (resolve) { setTimeout(resolve, 20); });
   $("about-next").click();
   return k;
+}
+
+// 漢字一覧の「フォルダ ▾」がしまってあれば、出す
+export async function openFolders(page) {
+  await page.evaluate(function () { if (isShown("list-screen") && !isShown("folder-bar")) $("folder-toggle").click(); });
 }
 
 // 結果をためて、最後に出す
