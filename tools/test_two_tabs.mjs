@@ -6,7 +6,7 @@
 //   知らせなし     … 知らせも、タブに戻った合図(visibilitychange)も届かない、いちばん悪いとき。画面は古いままでも、記録は消えないはず
 // 最後に、2つのタブをでたらめに使って、記録が「押したとおり」になっているかを、1回ごとに確かめる。
 // 結果は tools/reports/test_two_tabs.md
-import { playwright, startServer, openPage, makeResults, today, cell, writeReport } from "./test_lib.mjs";
+import { playwright, startServer, openPage, makeResults, today, cell, writeReport, openFolders } from "./test_lib.mjs";
 
 const { server, url } = await startServer();
 const wanted = process.argv.slice(2);
@@ -46,7 +46,7 @@ for (const name of names) {
         a: page, b: other, quiet,
         ok: function (what, pass, detail) { R.ok(what + "(" + (quiet ? "知らせなし" : "ふつう") + ")", pass, detail); },
         get: async function (key) { await settle(); return page.evaluate(function (key) { return JSON.parse(localStorage.getItem(key)); }, key); },
-        // k が "" なら「漢字を探す」、"home" なら最初の画面
+        // k が "" なら「漢字一覧」、"home" なら最初の画面
         go: async function (p, k) { k = k === "home" ? "" : k || "list"; await settle(); await p.evaluate(function (k) { location.hash = k && encodeURIComponent(k); }, k); await p.waitForTimeout(100); },
         wait: async function () { await page.waitForTimeout(150); await settle(); },
       };
@@ -85,30 +85,30 @@ for (const name of names) {
   });
   await scene("一覧の印", {}, async function (T) {
     await T.go(T.a, "水"); await T.a.click("#done-btn"); await T.wait();
-    T.ok("一覧: もう片方のタブの一覧にも、すぐに✓の印が付く", await T.b.locator('#kanji-list [data-k="水"] .done-mark').count() === 1);
+    T.ok("一覧: もう片方のタブの一覧にも、すぐに「練習中」の点が付く。字数も変わる", await T.b.innerText('#state-tabs [data-state="doing"] .count') === "1" && await T.b.locator('#kanji-list [data-k="水"] .doing-mark').count() === 1);
   }, [false]);
   await scene("戻ってきたとき", {}, async function (T) {
     await T.b.evaluate(function () { window.addEventListener("storage", function (e) { e.stopImmediatePropagation(); }, true); });
     await T.a.evaluate(function () { localStorage.setItem("written", '["水"]'); });
     await T.b.evaluate(function () { document.dispatchEvent(new Event("visibilitychange")); });
-    T.ok("一覧: タブに戻ってきたときにも、✓の印が付く", await T.b.locator('#kanji-list [data-k="水"] .done-mark').count() === 1);
+    T.ok("一覧: タブに戻ってきたときにも、「練習中」の点が付く", await T.b.locator('#kanji-list [data-k="水"] .doing-mark').count() === 1);
   }, [false]);
 
   // ---------- フォルダ ----------
   await scene("フォルダを作る", {}, async function (T) {
     for (const [p, folder] of [[T.a, "病院"], [T.b, "旅行"]]) {
-      await p.click("#folder-add"); await p.fill("#folder-name", folder); await p.click("#folder-save"); await p.waitForTimeout(80); await p.click("#pick-close"); await p.waitForTimeout(80);
+      await openFolders(p); await p.click("#folder-add"); await p.fill("#folder-name", folder); await p.click("#folder-save"); await p.waitForTimeout(80); await p.click("#pick-close"); await p.waitForTimeout(80);
     }
     const saved = await T.get("folders");
     T.ok("フォルダ: タブ1で「病院」、タブ2で「旅行」を作ると、両方残る", saved.length === 2 && saved[0].id !== saved[1].id, "残ったのは「" + saved.map(function (f) { return f.name; }).join("、") + "」");
   });
   await scene("同じ名前", {}, async function (T) {
-    await T.a.click("#folder-add"); await T.a.fill("#folder-name", "病院"); await T.a.click("#folder-save"); await T.wait();
-    await T.b.click("#folder-add"); await T.b.fill("#folder-name", "病院"); await T.b.click("#folder-save"); await T.wait();
+    await openFolders(T.a); await T.a.click("#folder-add"); await T.a.fill("#folder-name", "病院"); await T.a.click("#folder-save"); await T.wait();
+    await openFolders(T.b); await T.b.click("#folder-add"); await T.b.fill("#folder-name", "病院"); await T.b.click("#folder-save"); await T.wait();
     T.ok("フォルダ: もう片方のタブで作ったのと同じ名前は、作れない", (await T.get("folders")).length === 1 && await visible(T.b, "folder-error"));
   });
   await scene("字を入れる", { folders: FOLDERS }, async function (T) {
-    await T.b.click('#folder-tabs [data-id="1"]'); await T.b.click("#folder-edit"); await T.b.click('#folder-menu [data-action="add"]'); await T.wait();
+    await openFolders(T.b); await T.b.click('#folder-tabs [data-id="1"]'); await T.b.click("#folder-edit"); await T.b.click('#folder-menu [data-action="add"]'); await T.wait();
     await T.go(T.a, "火"); await T.a.click("#folder-btn"); await T.a.click('#kanji-folder-checks [data-id="1"]'); await T.a.click("#kanji-folder-done"); await T.wait();
     await T.b.check('#pick-list input[value="木"]'); await T.b.click("#pick-ok"); await T.wait();
     const f = await folderOf(T, "病院");
@@ -134,11 +134,11 @@ for (const name of names) {
 
   // ---------- フォルダが、もう片方のタブで消されたとき ----------
   const removeInA = async function (T) {  // タブ1で「病院」を消して、新しく「学校」を作る
-    await T.a.click('#folder-tabs [data-id="1"]'); await T.a.click("#folder-edit"); await T.a.click('#folder-menu [data-action="delete"]'); await T.a.click("#confirm-yes"); await T.wait();
-    await T.a.click("#folder-add"); await T.a.fill("#folder-name", "学校"); await T.a.click("#folder-save"); await T.wait();
+    await openFolders(T.a); await T.a.click('#folder-tabs [data-id="1"]'); await T.a.click("#folder-edit"); await T.a.click('#folder-menu [data-action="delete"]'); await T.a.click("#confirm-yes"); await T.wait();
+    await openFolders(T.a); await T.a.click("#folder-add"); await T.a.fill("#folder-name", "学校"); await T.a.click("#folder-save"); await T.wait();
   };
   const cases = [
-    ["一覧で選んでいる", async function (b) {}, async function (b) { await b.click("#folder-add"); await b.fill("#folder-name", "駅"); await b.click("#folder-save"); }],
+    ["一覧で選んでいる", async function (b) {}, async function (b) { await openFolders(b); await b.click("#folder-add"); await b.fill("#folder-name", "駅"); await b.click("#folder-save"); }],
     ["「編集」のメニューを開いている", async function (b) { await b.click("#folder-edit"); }, null],
     ["名前を変える途中の", async function (b) { await b.click("#folder-edit"); await b.click('#folder-menu [data-action="rename"]'); await b.fill("#folder-name", "駅"); }, async function (b) { await b.click("#folder-save"); }],
     ["「消しますか」を出している", async function (b) { await b.click("#folder-edit"); await b.click('#folder-menu [data-action="delete"]'); }, async function (b) { await b.click("#confirm-yes"); }],
@@ -147,7 +147,7 @@ for (const name of names) {
   ];
   for (const [what, prepare, act] of cases) {
     await scene(what, { folders: FOLDERS }, async function (T) {
-      await T.b.click('#folder-tabs [data-id="1"]');
+      await openFolders(T.b); await T.b.click('#folder-tabs [data-id="1"]');
       await prepare(T.b); await T.wait();
       await removeInA(T);
       if (T.quiet && !act) return;  // メニューを開いただけでは、何も保存しない
@@ -158,7 +158,7 @@ for (const name of names) {
       T.ok("タブ2で" + what + "フォルダを、タブ1で消す: 消したフォルダは戻らず、ほかのフォルダも変わらない", saved === want, saved);
       const state = await layerCount(T.b);
       T.ok("タブ2で" + what + "フォルダを、タブ1で消す: 開いていたものが閉じて、一覧がふつうに使える", state === "0/0/false" && await visible(T.b, "list-screen"), state);
-      await T.b.click('#folder-tabs [data-id=""]');  // 新しく作ったフォルダ(まだ空)を選んでいることがあるので、「すべて」にしてから
+      await openFolders(T.b); await T.b.click('#folder-tabs [data-id=""]');  // 新しく作ったフォルダ(まだ空)を選んでいることがあるので、「すべて」にしてから
       await T.b.fill("#search-input", "みず");
       await T.b.click('#kanji-list [data-k="水"]'); await T.wait();
       T.ok("タブ2で" + what + "フォルダを、タブ1で消す: そのあと、字も開ける", await visible(T.b, "kanji-screen"));
@@ -252,7 +252,7 @@ for (const name of names) {
       } else if (dice < 6 && names.length < 6) {
         what = "フォルダを作る";
         const n = "組" + (++made);
-        await T.go(p, ""); await p.click("#folder-add"); await p.fill("#folder-name", n); await p.click("#folder-save"); await p.waitForTimeout(60); await p.click("#pick-close"); await p.waitForTimeout(60);
+        await T.go(p, ""); await openFolders(p); await p.click("#folder-add"); await p.fill("#folder-name", n); await p.click("#folder-save"); await p.waitForTimeout(60); await p.click("#pick-close"); await p.waitForTimeout(60);
         folderWant.set(n, new Set());
       } else if (names.length) {
         const n = names[random(names.length)], onList = dice === 9;
@@ -260,7 +260,7 @@ for (const name of names) {
         if (T.quiet) await p.evaluate(function () { syncRecords(); });  // 知らせなしでは、新しいフォルダがまだ見えないことがあるので、見えるようにしてから選ぶ
         if (onList) {
           what = "フォルダを消す";
-          await p.click('#folder-tabs button:text-is("' + n + '")'); await p.click("#folder-edit"); await p.click('#folder-menu [data-action="delete"]'); await p.click("#confirm-yes"); await p.waitForTimeout(60);
+          await openFolders(p); await p.click('#folder-tabs button:text-is("' + n + '")'); await p.click("#folder-edit"); await p.click('#folder-menu [data-action="delete"]'); await p.click("#confirm-yes"); await p.waitForTimeout(60);
           folderWant.delete(n);
         } else {
           what = "字を入れる・出す";

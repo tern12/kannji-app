@@ -108,17 +108,22 @@
   /* 連続記録と進み具合(「3日連続」「N5 23/79字」): 押すと、学ぶレベルを選ぶ */
   #progress-btn { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; width: 100%; font-size: 14px; }
   #progress::after { content: " ▾"; color: #777; }
-  .home-links { display: flex; justify-content: center; gap: 8px 32px; margin: 12px 0 0; }
-  .home-links a { display: inline-flex; align-items: center; min-height: 44px; color: #2a62c9; }
+  /* 「書ける漢字 ◯字」「漢字一覧」「クイズ」: 1行に1つずつ。右はしに「>」 */
+  .home-links { margin-top: 16px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; }
+  .home-links a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 16px; color: inherit; text-decoration: none; }
+  .home-links a + a { border-top: 1px solid #eee; }
+  .home-links a::after { content: ">"; color: #777; }
   /* 学ぶレベルを選ぶポップアップ: 選んでいるレベルは、太い枠 */
   .level-choices { display: flex; flex-direction: column; gap: 8px; }
   .level-choices button { padding: 8px 14px; border: 1px solid #999; background: none; border-radius: 8px; }
   .level-choices button.active { border-color: #333; box-shadow: inset 0 0 0 1px #333; }
 
-  /* ===== 画面2: 漢字を探す(検索・レベル・フォルダ・一覧) ===== */
+  /* ===== 画面2: 漢字一覧(状態・レベル・検索・フォルダ・一覧) ===== */
 
-  /* 検索欄。「×」は欄の中の右端に重ねる */
-  .search { position: relative; margin-bottom: 10px; }
+  /* いちばん上: 左に「← ホーム」、右に小さい検索欄。「×」は欄の中の右端に重ねる */
+  .list-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .search { position: relative; flex: 0 1 150px; }
+  .list-title { margin: 6px 0; padding: 0; border: 0; font-size: 18px; }
   .search input { width: 100%; min-height: 44px; padding: 10px 40px 10px 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid #999; border-radius: 8px; } /* 16px未満だと、iPhoneは入力時に拡大する */
   .search button { position: absolute; top: 0; right: 0; bottom: 0; width: 40px; padding: 0; border: 0; background: none; font-size: 20px; color: #888; }
   .no-result { margin: 24px 0; text-align: center; color: #888; }
@@ -128,7 +133,17 @@
   .small:disabled { color: #bbb; border-color: #ddd; cursor: default; } /* 押せないときは薄く */
   .error { margin: 0; font-size: 14px; color: #d32f2f; }               /* エラーは赤い文字だけ(枠・背景・アイコンなし) */
 
-  /* フォルダ: 検索欄の下に横一列(多いときは横にスクロール)。選んでいる印は、言語やタブと同じ下線 */
+  /* 状態(すべて・書ける・練習中・まだ): 1行に4つ。上に名前、下に字数。選んでいる印は、言語やタブと同じ下線 */
+  .state-tabs { display: flex; }
+  .state-tabs button { flex: 1 1 auto; min-height: 52px; padding: 6px 2px 4px; border: 0; border-bottom: 3px solid #ddd; background: none; font-size: 14px; line-height: 1.3; color: #666; white-space: nowrap; }
+  .state-tabs button.active { color: #222; font-weight: bold; border-bottom-color: #333; }
+  .state-tabs .count { display: block; font-size: 16px; }
+  .state-help, .about-note, .review-note, .lesson-doing, .grew-text { word-break: keep-all; overflow-wrap: anywhere; }  /* 日本語の文を、言葉の途中で折り返さない */
+  .state-help { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #555; }  /* どうすると「書ける」になるか */
+  #list-begin { display: block; margin: 24px auto; padding: 10px 24px; border: 1px solid #333; border-radius: 8px; background: #333; color: #fff; } /* 「書ける」がまだないとき */
+
+  /* フォルダ: ふだんは、レベルの行の右はしの「フォルダ ▾」だけ。押すと、下に横一列で出る(多いときは横にスクロール) */
+  #folder-toggle { flex: none; padding: 6px 0 6px 8px; border: 0; background: none; font-size: 12px; color: #767676; }
   .folder-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   .folder-bar .small { flex: none; }
   /* フォルダを選んでいるときの1行: 名前と字数、右に「編集」。名前は長ければ「…」で省略し、「編集」は縮めない */
@@ -186,15 +201,17 @@
   .kanji-list .y { color: #555; }
   .kanji-list .n { margin-left: auto; padding-left: 8px; font-size: 12px; color: #888; white-space: nowrap; } /* 画数 */
   .kanji-list li > button { position: relative; }
-  .done-mark { position: absolute; top: 4px; right: 8px; font-size: 12px; line-height: 1; color: #2e7d32; } /* 「書けた」の字の右上に小さく */
+  .kanji-list .state-new, .kanji-list .state-new .y { color: #767676; }  /* 「まだ」の字は薄い灰色(白の上で読める、4.5:1 の濃さ) */
+  .done-mark { position: absolute; top: 4px; right: 8px; font-size: 12px; line-height: 1; color: #2e7d32; } /* 「書ける」の字の右上に小さく */
+  .doing-mark { position: absolute; top: 7px; right: 11px; width: 6px; height: 6px; border-radius: 50%; background: #555; } /* 「練習中」の字の右上に、小さい点 */
 
-  /* 切り替え(チェックボックス): 「練習中の字だけ」「見本を隠す」。押せる高さは44px */
+  /* 切り替え(チェックボックス): 「見本を隠す」「始まりの点」。押せる高さは44px */
   .check-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: #444; cursor: pointer; }
   .check-toggle input { flex: none; width: 18px; height: 18px; margin: 0; }
-  .list-filter { margin: -6px 0 2px; }
 
   /* JLPT のレベルを選ぶボタン: 横一列(入りきらないときは横にスクロール)。選んでいる印は、フォルダやタブと同じ下線 */
-  .level-tabs { display: flex; gap: 2px; margin-bottom: 8px; overflow-x: auto; }
+  .level-bar { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
+  .level-tabs { position: relative; display: flex; gap: 2px; min-width: 0; overflow-x: auto; }
   .level-tabs button { flex: none; padding: 6px 10px; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 13px; color: #777; white-space: nowrap; }
   .level-tabs button.active { color: #222; border-bottom-color: #333; }
 
@@ -253,19 +270,29 @@
   .about-kanji { font-size: 72px; line-height: 1.2; }
   .about-result { font-size: 18px; font-weight: bold; color: #555; }
   .about-result.good { color: #2e7d32; }                  /* 「できた!」 */
+  .about-note { margin: -4px 0 12px; font-size: 14px; line-height: 1.5; color: #555; text-align: center; }  /* あと何回で「書ける」か、次の復習はいつか */
+  .about-note.good { font-weight: bold; color: #2e7d32; } /* 「『書ける』になりました!」 */
   .about-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 5; padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); background: #fafafa; border-top: 1px solid #ddd; } /* iPhone のホームバーの分は空ける */
   #about-next { max-width: 448px; margin: 0 auto; }       /* 上の説明と同じ幅 */
   #lesson-about { padding-bottom: 52px; }                 /* 例文の最後が、固定したボタン(高さ73px)に隠れないように。.screen の下の余白40pxと合わせて92px */
   .lesson-finish { margin: 24px 0 16px; padding: 0; border: 0; font-size: 22px; text-align: center; }
+  /* 終わりの画面: 「書ける」が増えた日は、増えた字を大きく出す(押すと、書ける漢字の一覧へ)。増えなかった日は、練習中の数 */
+  #lesson-grew { display: block; width: 100%; margin: 0 0 16px; padding: 14px 12px; border: 1px solid #2e7d32; background: #fff; border-radius: 8px; line-height: 1.5; }
+  #lesson-grew .grew-text { display: block; font-weight: bold; color: #2e7d32; }
+  #lesson-grew .grew-text::after { content: " >"; font-weight: normal; }
+  #lesson-grew .grew-kanji { display: block; font-size: 64px; line-height: 1.3; }
+  .lesson-doing { margin: 0 0 16px; line-height: 1.6; text-align: center; }
   .lesson-tomorrow { margin: 20px 0; text-align: center; }
 
   /* ===== 画面3: 漢字の画面 ===== */
   .back { border: 0; background: none; padding: 8px 0; color: #2a62c9; }
   .kanji-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .head { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 12px; } /* 「フォルダに追加」と「書けた」を、押し間違えないように離す */
-  .head-text { flex: 1; min-width: 0; }
-  .level-badge { display: inline-block; margin-bottom: 4px; padding: 0 8px; font-size: 12px; line-height: 20px; color: #555; border: 1px solid #bbb; border-radius: 10px; }
-  /* 「書けた」: 枠だけ。書けたときは✓が付いて、緑の色で分かる(濃いベタにはしない) */
+  .head { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 12px; } /* 「フォルダに追加」と「復習に入れる」を、押し間違えないように離す */
+  .head-text { flex: 1; min-width: 0; overflow-wrap: anywhere; } /* とても長い言葉も、右のボタンに重ねない */
+  .level-badge { display: inline-block; margin-bottom: 4px; padding: 0 8px; font-size: 12px; line-height: 20px; color: #555; border: 1px solid #bbb; border-radius: 10px; } /* 「N5」と「練習中」など */
+  .level-badge.can { color: #2e7d32; border-color: #2e7d32; }  /* 「書ける」 */
+  .review-note { margin: -6px 0 10px; font-size: 13px; line-height: 1.5; color: #555; }  /* 「あと2回 ・ 次の復習は1月3日」 */
+  /* 「復習に入れる」: 枠だけ。入っているときは✓が付いて、緑の色で分かる(濃いベタにはしない) */
   #done-btn { flex: none; min-height: 44px; font-size: 14px; white-space: nowrap; }
   #done-btn.on { color: #2e7d32; border-color: #2e7d32; }
   #done-error { margin: -8px 0 10px; }
@@ -400,15 +427,17 @@
   <h2 class="five-title" id="five-title"></h2>
   <!-- 今日の5つの漢字。復習の字は、書き終わるまで「?」 -->
   <div class="five" id="five-list"></div>
-  <p class="five-none hidden" id="five-none"></p>  <!-- 全部の字が「書けた」で、復習の日の字もないとき -->
+  <p class="five-none hidden" id="five-none"></p>  <!-- 「まだ」の字も、復習の日が来た字もないとき -->
   <button type="button" id="begin-btn"></button>
 
   <!-- 連続記録(2日以上続いたときだけ)と、学ぶレベルの進み具合。押すと、レベルを選ぶポップアップ -->
   <button type="button" class="small" id="progress-btn" aria-haspopup="dialog"><span class="hidden" id="streak"></span><span id="progress"></span></button>
-  <p class="home-links">
-    <a href="#list" id="browse-link"></a>
+  <!-- 書ける漢字(「書ける」を選んだ漢字一覧)、漢字一覧、クイズ -->
+  <div class="home-links">
+    <a href="#list" id="can-link"></a>
+    <a href="#list" id="list-link"></a>
     <a href="#quiz" id="quiz-link"></a>
-  </p>
+  </div>
 
   <!-- いちばん下: 出典の画面へ(データの出典は、全部その画面にまとめる)と、「ホーム画面に追加する方法」(ホーム画面から開いているときは出さない) -->
   <p class="credit">
@@ -418,20 +447,32 @@
 </div>
 <div class="backdrop hidden" id="menu-backdrop"></div>  <!-- メニュー(ログイン中・フォルダの「編集」)の外を押したら閉じるための、透明な幕 -->
 
-<!-- ===== 画面2: 漢字を探す ===== -->
+<!-- ===== 画面2: 漢字一覧 ===== -->
 <div id="list-screen" class="screen hidden">
-  <button class="back" id="list-back"></button>
-  <div class="search">
-    <input type="text" id="search-input" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button type="button" id="search-clear" class="hidden">×</button>
+  <div class="list-top">
+    <button class="back" id="list-back"></button>
+    <div class="search">
+      <input type="text" id="search-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" id="search-clear" class="hidden">×</button>
+    </div>
   </div>
-  <!-- 「書けた」にしていない字だけを出す(検索・フォルダと一緒に使える) -->
-  <label class="check-toggle list-filter"><input type="checkbox" id="learning-only"><span id="learning-label"></span></label>
-  <!-- JLPT のレベル: 「すべて」と、アプリに字があるレベルだけ(中身は ② が作る)。多いときは横にスクロール -->
-  <div class="level-tabs" id="level-tabs" role="group" aria-label="JLPT"></div>
+  <h2 class="list-title" id="list-title"></h2>
+  <!-- 状態と、その字数。「書ける」「練習中」を選んだときは、すぐ下に、どうすると「書ける」になるかを出す -->
+  <div class="state-tabs" id="state-tabs" role="group" aria-labelledby="list-title">
+    <button type="button" data-state="all"></button>
+    <button type="button" data-state="can"></button>
+    <button type="button" data-state="doing"></button>
+    <button type="button" data-state="new"></button>
+  </div>
+  <p class="state-help hidden" id="state-help"></p>
+  <!-- JLPT のレベル: 「すべて」と、アプリに字があるレベルだけ(中身は ② が作る)。多いときは横にスクロール。右はしに、フォルダを出すボタン -->
+  <div class="level-bar">
+    <div class="level-tabs" id="level-tabs" role="group" aria-label="JLPT"></div>
+    <button type="button" id="folder-toggle" aria-expanded="false" aria-controls="folder-bar"></button>
+  </div>
 
-  <!-- フォルダ: 「すべて」と作ったフォルダ(中身は ② が作る)、右に「＋」 -->
-  <div class="folder-bar">
+  <!-- フォルダ: 「すべて」と作ったフォルダ(中身は ② が作る)、右に「＋」。「フォルダ ▾」を押すと出る -->
+  <div class="folder-bar hidden" id="folder-bar">
     <div class="folder-tabs" id="folder-tabs"></div>
     <button type="button" class="small" id="folder-add">＋</button>
   </div>
@@ -450,6 +491,7 @@
 
   <ul class="kanji-list" id="kanji-list"></ul>
   <p class="no-result hidden" id="no-result"></p>
+  <button type="button" class="hidden" id="list-begin"></button>  <!-- 「書ける」がまだないとき: 今日の5字をはじめる -->
 
   <!-- 一番上に戻るボタン(右下に浮かせる。画面1つ分くらい下にスクロールしたときだけ出す)。文字は3つの言語で同じ -->
   <button type="button" class="hidden" id="top-btn">↑ TOP</button>
@@ -561,11 +603,15 @@
       <span class="about-kanji" id="about-kanji"></span>
       <span class="about-result" id="about-result"></span>  <!-- 「できた!」か「もう一度」 -->
     </div>
+    <p class="about-note" id="about-note"></p>  <!-- 「あと2回書けたら『書ける』 ・ 次の復習は明日」など -->
     <div id="about-info"></div>  <!-- 説明の部品(#kanji-info と #kanji-readings)は1つだけ。この画面を出すときに、漢字の画面からここへ移す -->
     <div class="about-bar"><button type="button" id="about-next"></button></div>
   </div>
   <div id="lesson-end" class="hidden">
     <h2 class="lesson-finish" id="lesson-finish"></h2>
+    <!-- 「書ける」が増えた日は、数と増えた字。増えなかった日は、練習中の数 -->
+    <button type="button" class="hidden" id="lesson-grew"><span class="grew-text" id="grew-text"></span><span class="grew-kanji" id="grew-kanji"></span></button>
+    <p class="lesson-doing hidden" id="lesson-doing"></p>
     <div class="five" id="lesson-five"></div>
     <p class="lesson-tomorrow" id="lesson-tomorrow"></p>
     <div class="controls"><button type="button" id="lesson-more"></button></div>
@@ -583,12 +629,14 @@
     <!-- 説明の部品の1つ目: レベル・意味・読み(「今日の5字」の説明の画面でも使う) -->
     <div class="head-text" id="kanji-info">
       <span class="level-badge hidden" id="level-badge"></span>  <!-- JLPT のレベル(ない字では出さない) -->
+      <span class="level-badge" id="state-badge"></span>  <!-- 「書ける」「練習中」「まだ」 -->
       <div class="meaning" id="meaning"></div>
       <div class="reading" id="reading"></div>
     </div>
-    <!-- 「書けた」: 押すと✓が付き、もう一度押すと外れる -->
+    <!-- 「復習に入れる」: 押すと✓が付いて「練習中」になり、もう一度押すと外れる -->
     <button type="button" class="small" id="done-btn" aria-pressed="false"></button>
   </div>
+  <p class="review-note hidden" id="review-note"></p>  <!-- 「練習中」の字だけ: 「あと2回 ・ 次の復習は1月3日」 -->
   <p class="error hidden" id="done-error"></p>
 
   <div class="tabs">
@@ -8384,10 +8432,12 @@ const GROUPS = {
 // ボタンなどの文字(言語ごと)
 const UI = {
   ja: {
-    back: "← 一覧", backHome: "← ホーム", see: "お手本", write: "書く",
+    back: "← 漢字一覧", backHome: "← ホーム", see: "お手本", write: "書く",
     stroke: "画", strokes: "画", related: "次はこれ",
-    searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
-    done: "書けた", learningOnly: "練習中の字だけ", levelAll: "すべて",
+    search: "検索", searchHint: "漢字・読み・意味で探す", noResult: "見つかりません",
+    list: "漢字一覧", stateAll: "すべて", stateCan: "書ける", stateDoing: "練習中", stateNew: "まだ", levelAll: "すべて", folders: "フォルダ",
+    howToCan: "見本なしで書いて、1日後と3日後の復習でも書けたら「書ける」になります。", beginFive: "今日の5字をはじめる",
+    toReview: "復習に入れる", more2: "あと2回", more1: "あと1回", dot: " ・ ", reviewOn: "次の復習は{date}",
     folder: "フォルダに追加", folderDone: "保存して閉じる", folderAll: "すべて", folderAdd: "フォルダを作る", folderNew: "＋ 新しいフォルダ", folderTitle: "新しいフォルダ",
     folderName: "フォルダの名前({n}文字まで)", folderSave: "保存", folderCancel: "やめる", folderEdit: "編集", folderCount: "{n}字",
     menuAdd: "字を追加", menuRemove: "字を消す", menuRename: "名前を変える", menuDelete: "フォルダを消す",
@@ -8413,10 +8463,13 @@ const UI = {
     on: "音読み", kun: "訓読み", ex: "例文",
     none: "—", noEx: "例文はこれから入れます", listen: "音声を聞く",
     tagline: "指で書いて、漢字を覚えよう", todayFive: "今日の5字", begin: "はじめる", noneToday: "今日の字はありません。復習の日に、また出ます。",
-    streak: "{n}日連続", progress: "{level} {n}/{total}字", levelTitle: "学ぶレベル", browse: "漢字を探す",
+    streak: "{n}日連続", progress: "{level} {n}/{total}字", levelTitle: "学ぶレベル", canCount: "書ける漢字 {n}字",
     lessonGuide: "見本を見ながら、書きましょう", lessonHide: "見本なしで、書きましょう", lessonReview: "おもいだして、かきましょう",
     lessonGood: "できた!", lessonAgain: "見本を見ながら、もう1回書きましょう",
     lessonFinish: "今日はここまで!", tomorrow: "明日の復習: {n}字", more: "もう5字やる", nextKanji: "次の字へ", finish: "終わる",
+    left2: "あと2回書けたら『書ける』", left1: "あと1回書けたら『書ける』", nextReview: "次の復習は{when}", tomorrowWord: "明日", inDays: "{n}日後",
+    nowCan: "『書ける』になりました!", tryAgain: "{when}、もう一度書いてみよう",
+    canGrew: "書ける漢字が {from} → {n}字になりました!", doingNow: "練習中の漢字が {n}字になりました。復習で書けたら『書ける漢字』になります",
     quiz: "クイズ", quizAskChoice: "この漢字の読みは?", quizAskKanji: "この読みの漢字は?",
     quizRight: "正解です", quizWrong: "正解はこれです", quizResult: "結果を見る",
     quizScore: "{total}問中 {n}問 正解", quizMissed: "間違えた字",
@@ -8435,10 +8488,12 @@ const UI = {
     creditsEx: "例文と、その英語・スペイン語の訳は、AIで作りました。",
   },
   en: {
-    back: "← List", backHome: "← Home", see: "Watch", write: "Write",
+    back: "← All kanji", backHome: "← Home", see: "Watch", write: "Write",
     stroke: " stroke", strokes: " strokes", related: "Next",
-    searchHint: "Search kanji, reading, meaning", noResult: "No results",
-    done: "I can write it", learningOnly: "Still learning", levelAll: "All",
+    search: "Search", searchHint: "Search kanji, reading, meaning", noResult: "No results",
+    list: "All kanji", stateAll: "All", stateCan: "Can write", stateDoing: "Practicing", stateNew: "Not yet", levelAll: "All", folders: "Folders",
+    howToCan: 'Write it from memory, then again after 1 day and 3 days. Then it becomes "Can write".', beginFive: "Start today's 5 kanji",
+    toReview: "Add to review", more2: "2 more times", more1: "1 more time", dot: " · ", reviewOn: "Next review: {date}",
     folder: "Add to folder", folderDone: "Save and close", folderAll: "All", folderAdd: "New folder", folderNew: "＋ New folder", folderTitle: "New folder",
     folderName: "Folder name (up to {n})", folderSave: "Save", folderCancel: "Cancel", folderEdit: "Edit", folderCount: "{n} kanji",
     menuAdd: "Add kanji", menuRemove: "Remove kanji", menuRename: "Rename", menuDelete: "Delete folder",
@@ -8464,10 +8519,13 @@ const UI = {
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Example sentences",
     none: "—", noEx: "Examples coming soon.", listen: "Listen",
     tagline: "Learn kanji by writing with your finger", todayFive: "Today's 5 kanji", begin: "Start", noneToday: "No kanji for today. They will come back on their review day.",
-    streak: "{n}-day streak", progress: "{level} {n}/{total} kanji", levelTitle: "Level to learn", browse: "Browse kanji",
+    streak: "{n}-day streak", progress: "{level} {n}/{total} kanji", levelTitle: "Level to learn", canCount: "Kanji I can write: {n}",
     lessonGuide: "Write it with the guide", lessonHide: "Now write it without the guide", lessonReview: "Write it from memory",
     lessonGood: "You did it!", lessonAgain: "Write it once more with the guide",
     lessonFinish: "That's all for today!", tomorrow: "Reviews tomorrow: {n} kanji", more: "Do 5 more", nextKanji: "Next kanji", finish: "Finish",
+    left2: 'Write it 2 more times and it becomes "Can write"', left1: 'Write it 1 more time and it becomes "Can write"', nextReview: "Next review: {when}", tomorrowWord: "tomorrow", inDays: "in {n} days",
+    nowCan: 'Now it\'s "Can write"!', tryAgain: "Try writing it again {when}",
+    canGrew: "You can now write {n} kanji!", doingNow: 'You are now practicing {n} kanji. Write them in your reviews and they become "Can write".',
     quiz: "Quiz", quizAskChoice: "What does this kanji mean?", quizAskKanji: "Which kanji has this reading?",
     quizRight: "Correct!", quizWrong: "The answer is:", quizResult: "See results",
     quizScore: "{n} out of {total} correct", quizMissed: "Kanji you missed",
@@ -8486,10 +8544,12 @@ const UI = {
     creditsEx: "The example sentences and their English and Spanish translations were made with AI.",
   },
   es: {
-    back: "← Lista", backHome: "← Inicio", see: "Ver", write: "Escribir",
+    back: "← Todos los kanji", backHome: "← Inicio", see: "Ver", write: "Escribir",
     stroke: " trazo", strokes: " trazos", related: "Siguiente",
-    searchHint: "Buscar kanji, lectura, significado", noResult: "Sin resultados",
-    done: "Ya lo escribo", learningOnly: "Aún practicando", levelAll: "Todos",
+    search: "Buscar", searchHint: "Buscar kanji, lectura, significado", noResult: "Sin resultados",
+    list: "Todos los kanji", stateAll: "Todos", stateCan: "Sé escribir", stateDoing: "Practicando", stateNew: "Aún no", levelAll: "Todos", folders: "Carpetas",
+    howToCan: "Escríbelo de memoria, y otra vez después de 1 día y de 3 días. Entonces pasará a «Sé escribir».", beginFive: "Empezar los 5 kanji de hoy",
+    toReview: "Añadir al repaso", more2: "Faltan 2 veces", more1: "Falta 1 vez", dot: " · ", reviewOn: "Próximo repaso: {date}",
     folder: "Añadir a carpeta", folderDone: "Guardar y cerrar", folderAll: "Todos", folderAdd: "Nueva carpeta", folderNew: "＋ Nueva carpeta", folderTitle: "Nueva carpeta",
     folderName: "Nombre (máx. {n})", folderSave: "Guardar", folderCancel: "Cancelar", folderEdit: "Editar", folderCount: "{n} kanji",
     menuAdd: "Añadir kanji", menuRemove: "Quitar kanji", menuRename: "Cambiar nombre", menuDelete: "Eliminar carpeta",
@@ -8515,10 +8575,13 @@ const UI = {
     on: "On'yomi (音読み)", kun: "Kun'yomi (訓読み)", ex: "Oraciones de ejemplo",
     none: "—", noEx: "Pronto habrá ejemplos.", listen: "Escuchar",
     tagline: "Aprende kanji escribiendo con el dedo", todayFive: "Los 5 kanji de hoy", begin: "Empezar", noneToday: "Hoy no hay kanji. Volverán el día de su repaso.",
-    streak: "{n} días seguidos", progress: "{level} {n}/{total} kanji", levelTitle: "Nivel para estudiar", browse: "Buscar kanji",
+    streak: "{n} días seguidos", progress: "{level} {n}/{total} kanji", levelTitle: "Nivel para estudiar", canCount: "Kanji que sé escribir: {n}",
     lessonGuide: "Escríbelo con la guía", lessonHide: "Ahora escríbelo sin la guía", lessonReview: "Escríbelo de memoria",
     lessonGood: "¡Lo lograste!", lessonAgain: "Escríbelo una vez más con la guía",
     lessonFinish: "¡Eso es todo por hoy!", tomorrow: "Repaso de mañana: {n} kanji", more: "Hacer 5 más", nextKanji: "Siguiente kanji", finish: "Terminar",
+    left2: "Escríbelo 2 veces más y pasará a «Sé escribir»", left1: "Escríbelo 1 vez más y pasará a «Sé escribir»", nextReview: "Próximo repaso: {when}", tomorrowWord: "mañana", inDays: "dentro de {n} días",
+    nowCan: "¡Ya está en «Sé escribir»!", tryAgain: "Intenta escribirlo otra vez {when}",
+    canGrew: "¡Ya sabes escribir {n} kanji!", doingNow: "Ahora practicas {n} kanji. Si los escribes en los repasos, pasarán a «Sé escribir».",
     quiz: "Quiz", quizAskChoice: "¿Qué significa este kanji?", quizAskKanji: "¿Qué kanji se lee así?",
     quizRight: "¡Correcto!", quizWrong: "La respuesta es:", quizResult: "Ver resultado",
     quizScore: "Aciertos: {n} de {total}", quizMissed: "Kanji que fallaste",
@@ -8606,7 +8669,7 @@ function setLang(newLang) {
 
 // ---------- 画面の切り替え ----------
 // URLの # で、出す画面が決まる(スマホの「戻る」でも、前の画面に戻れる):
-//   なし … 最初の画面、#list … 漢字を探す、#行 … その字の画面、#today … 今日の5字を書く、#quiz … クイズ、#credits … 出典
+//   なし … 最初の画面、#list … 漢字一覧、#行 … その字の画面、#today … 今日の5字を書く、#quiz … クイズ、#credits … 出典
 const SCREENS = ["lang-screen", "home-screen", "list-screen", "kanji-screen", "lesson-screen", "quiz-screen", "credits-screen"];
 let listScrollY = 0;       // 一覧のスクロール位置(字の画面から戻ったときに元の位置へ)
 
@@ -8648,7 +8711,7 @@ function onHashChange(e) {
   route();
 }
 
-// 「← 一覧」「← ホーム」: その画面(hash)から開いたなら、履歴を1つ戻る。URL を直接開いたときなどは、その画面へ進む
+// 「← 漢字一覧」「← ホーム」: その画面(hash)から開いたなら、履歴を1つ戻る。URL を直接開いたときなどは、その画面へ進む
 function goBack(hash) {
   if (history.state && history.state.from === hash) history.back();
   else location.hash = hash;
@@ -8681,7 +8744,7 @@ function meaningOf(item) {
 function showHome() {
   // 言語をまだ選んでいないときは、代わりに言語を聞く画面を出す
   showScreen(langChosen ? "home-screen" : "lang-screen");
-  listScrollY = 0;  // 次に「漢字を探す」を開いたら、一番上から
+  listScrollY = 0;  // 次に「漢字一覧」を開いたら、一番上から
   quiz = null;      // 最初の画面に戻ったら、クイズは終わり
   if (langChosen) renderHome();
 }
@@ -8709,7 +8772,8 @@ function renderHome() {
 
   renderStreak();
   $("progress").textContent = progressText(studyLevel);
-  $("browse-link").textContent = t.browse;
+  $("can-link").textContent = fill(t.canCount, { n: countOf("can") });
+  $("list-link").textContent = t.list;
   $("quiz-link").textContent = t.quiz;
   $("credits-link").textContent = t.credits;
   $("home-link").textContent = t.home;
@@ -8717,7 +8781,67 @@ function renderHome() {
 }
 
 
-// ---------- 画面2: 漢字を探す ----------
+// ---------- 漢字の状態(書ける・練習中・まだ) ----------
+// 状態は保存しない。復習の記録(下の「復習に入っている字」と「復習の日」)から、いつも計算する:
+//   "new"   まだ   … 復習に入っていない字
+//   "doing" 練習中 … 復習に入っているけれど、まだ「書ける」になっていない字。「もう一度」になった字も(step が 0 に戻るので)ここ
+//   "can"   書ける … 1日後と3日後の復習が、続けて「できた」になった字。step は、その2回で 0 → 1 → 2 と進む
+const CAN_STEP = 2;
+
+function stateOf(k) {
+  if (!written.has(k)) return "new";
+  return reviews.has(k) && reviews.get(k).step >= CAN_STEP ? "can" : "doing";
+}
+
+// その状態の字の数。items を渡さなければ、アプリの全部の字で数える
+function countOf(state, items) {
+  return (items || KANJI).filter(function (x) { return stateOf(x.k) === state; }).length;
+}
+
+// 「練習中」の字が、あと何回「できた」になったら「書ける」になるか(1 か 2)
+function timesLeft(k) { return CAN_STEP - reviews.get(k).step; }
+
+// 復習に入っている字が、「今日の5字」に出るのは、今日から何日後か(0 は今日)。「次の復習は◯◯」の文は、いつもこれで出す。
+// 復習は1日に4字までなので、待っている字が多いときは、復習の日(next)より後になる。文と、ほんとうに出る日がずれないように、
+// 今日の残りと、明日からの毎日の5字を、全部「できた」で書いたとして、k が出る日まで順に数える(字の選び方は pickFive と同じ)
+function daysToReview(k) {
+  const today = dayKey(0), five = today5 && today5.day === today ? today5 : pickFive(false);
+  const waiting = reviewList().filter(function (r) { return findKanji(r.k); });
+  let unused = newKanji().length;  // まだ出していない新しい字の数
+  for (let days = 0; days < 400; days++) {
+    const day = dayKey(days);
+    const due = days === 0 ? waiting.filter(function (r) { return five.review.includes(r.k) && !five.done.includes(r.k) && r.last !== today; })
+      : waiting.filter(function (r) { return r.next <= day; }).sort(function (a, b) { return a.next < b.next ? -1 : a.next > b.next ? 1 : 0; }).slice(0, MAX_REVIEWS);
+    if (due.some(function (r) { return r.k === k; })) return days;
+    for (const r of due) {
+      r.step = Math.min(r.step + 1, REVIEW_DAYS.length - 1);
+      r.next = dayKey(days + REVIEW_DAYS[r.step]);
+    }
+    const fresh = Math.min(unused, days === 0 ? five.kanji.filter(function (x) { return stateOf(x) === "new"; }).length : FIVE - due.length);
+    for (let i = 0; i < fresh; i++) waiting.push({ k: "", next: dayKey(days + 1), step: 0 });
+    unused -= fresh;
+  }
+  return 400;  // 記録の日付がおかしいときだけ
+}
+
+
+// ---------- 画面2: 漢字一覧 ----------
+// 状態のボタンの名前(UI のキー)
+const STATE_NAMES = { all: "stateAll", can: "stateCan", doing: "stateDoing", new: "stateNew" };
+let stateFilter = "all";  // 選んでいる状態
+let folderOpen = false;   // 「フォルダ ▾」を押して、フォルダの行を出しているか
+
+// 漢字一覧を、状態を選んだところから開く(最初の画面と、「今日の5字」の終わりの画面から)。前の検索とフォルダは外す。
+// 「書ける」は、書ける漢字の数と同じ字が出るように、レベルも「すべて」にする(覚えているレベルは、そのまま)
+function openList(state) {
+  stateFilter = state;
+  levelFilter = state === "can" ? "" : loadLevel();
+  folderId = null;
+  $("search-input").value = "";
+  listScrollY = 0;
+  location.hash = "list";
+}
+
 // 画数の少ない順(画数は STROKES の画の数)。同じ画数は KANJI の並びのまま
 function sortedKanji() {
   return KANJI.slice().sort(function (a, b) { return STROKES[a.k].length - STROKES[b.k].length; });
@@ -8739,14 +8863,32 @@ function showList() {
 
 function renderList() {
   $("list-back").textContent = UI[lang].backHome;
-  $("search-input").placeholder = UI[lang].searchHint;
+  $("list-title").textContent = UI[lang].list;
+  $("search-input").placeholder = UI[lang].search;
   $("search-input").setAttribute("aria-label", UI[lang].searchHint);
   $("search-clear").setAttribute("aria-label", UI[lang].clear);
-  $("learning-label").textContent = UI[lang].learningOnly;
+  $("list-begin").textContent = UI[lang].beginFive;
   renderLevels();
+  renderStates();
   renderFolders();
   renderItems();
   $("top-btn").setAttribute("aria-label", UI[lang].toTop);
+}
+
+// 選んでいるレベルの字か。レベルがない字は、「すべて」のときだけ
+function inLevel(x) { return !levelFilter || String(x.jlpt) === levelFilter; }
+
+// 状態のボタン: 名前と、選んでいるレベルでの字数。「書ける」と「練習中」のときは、どうすると「書ける」になるかも出す
+function renderStates() {
+  const items = KANJI.filter(inLevel);
+  $("state-tabs").querySelectorAll("button").forEach(function (button) {
+    const state = button.dataset.state, active = state === stateFilter;
+    button.innerHTML = UI[lang][STATE_NAMES[state]] + ' <span class="count">' + (state === "all" ? items.length : countOf(state, items)) + '</span>';
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  $("state-help").textContent = UI[lang].howToCan;
+  $("state-help").classList.toggle("hidden", stateFilter !== "can" && stateFilter !== "doing");
 }
 
 // 一番上に戻るボタン: 画面1つ分くらい下にいるときだけ出す。メニューやポップアップが開いている間は消す
@@ -8776,42 +8918,51 @@ function scrollToTop() {
 
 function stopScrollToTop() { cancelAnimationFrame(topFrame); }
 
-// 漢字のリスト(左に漢字と読み、右に画数)。選んだフォルダと、検索欄の文字の両方で絞り込む
+// 漢字のリスト(左に漢字と読み、右に画数。右上に、「書ける」は✓、「練習中」は点。「まだ」は薄い灰色の文字)。
+// 状態・レベル・検索・フォルダの、全部を同時に満たす字だけを出す
 function renderItems() {
   // ローマ字で日本語を打っている途中の英字(「がk」の k)は外して探す
   const query = normalizeText($("search-input").value).trim()
     .replace(/([ぁ-ゖー々一-龯])[a-z]{1,3}$/, "$1");
   const folder = selectedFolder();  // 「すべて」のときは undefined
-  const learningOnly = $("learning-only").checked;  // 「練習中の字だけ」
-  // 検索・フォルダ・「練習中の字だけ」・レベルの、全部を満たす字だけ
   const items = sortedKanji().filter(function (item) {
     if (folder && !folder.kanji.includes(item.k)) return false;
-    if (learningOnly && written.has(item.k)) return false;
-    if (levelFilter && String(item.jlpt) !== levelFilter) return false;  // レベルがない字は「すべて」のときだけ
+    if (stateFilter !== "all" && stateOf(item.k) !== stateFilter) return false;
+    if (!inLevel(item)) return false;
     return query === "" || searchTargets(item).some(function (text) { return text.includes(query); });
   });
 
+  const t = UI[lang];
+  const marks = {
+    can: '<span class="done-mark" role="img" aria-label="' + t.stateCan + '">✓</span>',
+    doing: '<span class="doing-mark" role="img" aria-label="' + t.stateDoing + '"></span>',
+    new: '',
+  };
   let html = "";
   for (const item of items) {
-    html += '<li><button data-k="' + item.k + '">' +
+    const state = stateOf(item.k);
+    html += '<li><button data-k="' + item.k + '" class="state-' + state + '">' +
               '<span class="k">' + item.k + '</span>' +
               '<span class="y">' + escapeHtml(item.yomi) + '</span>' +
               '<span class="n">' + strokesText(item.k) + '</span>' +
-              (written.has(item.k) ? '<span class="done-mark">✓</span>' : '') +  // 「書けた」の印
+              marks[state] +
             '</button></li>';
   }
   // 中身が同じときは作り直さない(タップの途中でボタンが入れ替わらないように)
   const list = $("kanji-list");
   if (list.innerHTML !== html) list.innerHTML = html;
   list.classList.toggle("hidden", items.length === 0);
-  $("no-result").textContent = folder && folder.kanji.length === 0 ? UI[lang].folderEmpty : UI[lang].noResult;
-  $("no-result").classList.toggle("hidden", items.length > 0);
+  // 「書ける」「練習中」の字がまだ1つもないときは、「今日の5字をはじめる」を出す(上に、どうすると「書ける」になるかも出ている)
+  const none = (stateFilter === "can" || stateFilter === "doing") && countOf(stateFilter, KANJI.filter(inLevel)) === 0;
+  $("list-begin").classList.toggle("hidden", !none);
+  $("no-result").textContent = folder && folder.kanji.length === 0 ? t.folderEmpty : t.noResult;
+  $("no-result").classList.toggle("hidden", items.length > 0 || none);
   $("search-clear").classList.toggle("hidden", $("search-input").value === "");
 }
 
 
 // ---------- 記録の読み書き ----------
-// 記録(今日の5字・連続記録・フォルダ・書けた・復習の日・クイズで間違えた字)は、このブラウザの localStorage に保存する。
+// 記録(今日の5字・連続記録・フォルダ・復習に入っている字・復習の日・クイズで間違えた字)は、このブラウザの localStorage に保存する。
 // アプリを2つ以上のタブで開くと、どのタブも同じ所に保存する。ほかのタブの記録を上書きして消さないように、
 // 記録を変える前には、いつも syncRecords() で、最後に保存されたものを読み直す
 const lastText = {};  // 記録の名前 → このタブが最後に読んだか保存した文字
@@ -8892,10 +9043,11 @@ function syncRecords() {
 
   if (isShown("home-screen")) renderHome();
   if (isShown("list-screen")) {
+    renderStates();
     renderFolders();
     renderItems();
   }
-  if (isShown("kanji-screen")) renderDone();
+  if (isShown("kanji-screen")) renderReview();
   if (layers.includes("folders")) renderKanjiFolders();
 }
 
@@ -8909,9 +9061,10 @@ function dayKey(offset) {
 
 
 // ---------- 今日の5字: 字の選び方 ----------
-// 復習の日が来た字を、古い順に最大4字。残りは、まだ「書けた」にしていない字から。
+// 復習の日が来た字を、古い順に最大4字。残りは、「まだ」の字から。
 // その日のうちは同じ5字にするので、選んだ字と、どこまで書いたかを、端末の "today5" に保存する(クラウドには送らない):
-//   { day: 選んだ日, kanji: 5つの字, review: その中の、復習で選んだ字, done: 書き終わった字, at: 途中の字, step: 途中の字の次の1回 }
+//   { day: 選んだ日, kanji: 5つの字, review: その中の、復習で選んだ字, done: 書き終わった字, at: 途中の字, step: 途中の字の次の1回,
+//     can: 今日の復習の字のうち、書く前に「書ける」だった字(終わりの画面で、「書ける」が何字から何字になったかを数えるため) }
 //   step … "hide"(見本なしで1回)・"again"(光ったので、見本ありでもう1回)・""(はじめの1回)
 const FIVE = 5, MAX_REVIEWS = 4;
 let today5 = loadToday5();        // まだ選んでいなければ null
@@ -8922,7 +9075,7 @@ function loadToday5() {
     const saved = readRecord("today5");
     if (saved && typeof saved.day === "string" && [saved.kanji, saved.review, saved.done].every(Array.isArray)) {
       return { day: saved.day, kanji: saved.kanji.filter(findKanji), review: cleanKanji(saved.review), done: cleanKanji(saved.done),
-               at: String(saved.at || ""), step: String(saved.step || "") };
+               at: String(saved.at || ""), step: String(saved.step || ""), can: cleanKanji(saved.can) };
     }
   } catch (e) { /* 読めないときは、選び直す */ }
   return null;
@@ -8950,7 +9103,8 @@ function pickFive(more) {
   const done = more ? [] : doneToday.slice(0, FIVE);
   const review = dueKanji(day).slice(0, Math.max(0, MAX_REVIEWS - doneToday.length));
   const fresh = newKanji().slice(0, FIVE - done.length - review.length);
-  return { day: day, kanji: done.concat(review, fresh), review: review, done: done, at: "", step: "" };
+  const can = (today5 && today5.day === day ? today5.can : []).concat(review.filter(function (k) { return stateOf(k) === "can"; }));
+  return { day: day, kanji: done.concat(review, fresh), review: review, done: done, at: "", step: "", can: can };
 }
 
 // day までに復習の日が来る字を、古い順に
@@ -8960,12 +9114,12 @@ function dueKanji(day) {
     .sort(function (a, b) { return reviews.get(a).next < reviews.get(b).next ? -1 : reviews.get(a).next > reviews.get(b).next ? 1 : 0; });
 }
 
-// まだ「書けた」にしていない字を、出す順に。選んだレベル → 次のレベル(N5 → N4 → … → N1) → 残りのレベル → レベルのない字。
+// 「まだ」の字を、出す順に。選んだレベル → 次のレベル(N5 → N4 → … → N1) → 残りのレベル → レベルのない字。
 // 同じレベルの中は、画数の少ない順
 function newKanji() {
   const order = function (x) { return !x.jlpt ? 10 : (studyLevel - x.jlpt + 5) % 5 + (x.jlpt > studyLevel ? 5 : 0); };
   return sortedKanji()
-    .filter(function (x) { return !written.has(x.k); })
+    .filter(function (x) { return stateOf(x.k) === "new"; })
     .sort(function (a, b) { return order(a) - order(b); })
     .map(function (x) { return x.k; });
 }
@@ -8979,7 +9133,7 @@ function isDone(k) {
   return reviews.has(k) && reviews.get(k).last === today5.day && stepOf(k) !== "again";
 }
 
-// 復習として出す字か。選んだあとで「書けた」を外した字は、復習ではなく、新しい字として出す
+// 復習として出す字か。選んだあとで「復習に入れる」を外した字は、復習ではなく、新しい字として出す
 function isReview(k) { return today5.review.includes(k) && written.has(k); }
 
 // 次に書く字。全部書いていたら undefined
@@ -8994,11 +9148,10 @@ function loadStudyLevel() {
   } catch (e) { return 5; }
 }
 
-// 「N5 23/79字」: そのレベルの字のうち、「書けた」にした数
+// 「N5 23/79字」: そのレベルの字のうち、「書ける」の数
 function progressText(level) {
   const items = KANJI.filter(function (x) { return x.jlpt === level; });
-  const n = items.filter(function (x) { return written.has(x.k); }).length;
-  return fill(UI[lang].progress, { level: "N" + level, n: n, total: items.length });
+  return fill(UI[lang].progress, { level: "N" + level, n: countOf("can", items), total: items.length });
 }
 
 function openLevels() {
@@ -9132,10 +9285,14 @@ function showError(id, key) {
   $(id).classList.toggle("hidden", !key);
 }
 
-// 一覧の上: 「すべて」とフォルダの名前と「＋」、選んでいるときの1行(名前・字数・「編集」)
+// 一覧の上: 「すべて」とフォルダの名前と「＋」、選んでいるときの1行(名前・字数・「編集」)。
+// ふだんは「フォルダ ▾」だけで、押すと出る
 function renderFolders() {
   const t = UI[lang];
   const folder = selectedFolder();
+  $("folder-bar").classList.toggle("hidden", !folderOpen);
+  $("folder-toggle").textContent = t.folders + (folderOpen ? " ▴" : " ▾");
+  $("folder-toggle").setAttribute("aria-expanded", String(folderOpen));
 
   let html = '<button type="button" data-id="">' + t.folderAll + '</button>';
   for (const f of folders) {
@@ -9526,7 +9683,7 @@ function addKanjiChanges(base, mine, cloud) {
   return kept.concat(mine.filter(function (k) { return !base.includes(k) && !kept.includes(k); }));
 }
 
-// 復習の日: 「書けた」の字(written)だけ。片方だけが変えていれば、変えたほう。
+// 復習の日: 復習に入っている字(written)だけ。片方だけが変えていれば、変えたほう。
 // 両方が変えていれば、あとで書いたほう。同じ日に書いていれば、次の復習が早いほう
 function joinReviews(base, mine, cloud, written) {
   const byKanji = function (list) { return new Map(list.map(function (r) { return [r.k, r]; })); };
@@ -9780,7 +9937,7 @@ function storePlan(uid, plan) {
 // 今日の5字を、もう始めているか
 function startedToday() { return !!lesson || (!!today5 && today5.day === dayKey(0) && (today5.done.length > 0 || today5.at !== "")); }
 
-// 「書けた」と復習の日を、くらべられるように並べたもの
+// 復習に入っている字と復習の日を、くらべられるように並べたもの
 function learned(records) { return JSON.stringify([records.written.slice().sort(), records.review.map(function (r) { return JSON.stringify(r); }).sort()]); }
 
 // ログインしたとき(開き直しても続いているときも)
@@ -10003,17 +10160,18 @@ function renderLevels() {
 }
 
 
-// ---------- 書けた(書けるようになった字の記録) ----------
-// フォルダと同じく、このブラウザの localStorage に保存する(ログインしていれば、クラウドにも)
-let written = loadWritten();  // 「書けた」にした字の集まり
+// ---------- 復習に入っている字(「今日の5字」で書いた字と、「復習に入れる」を押した字) ----------
+// フォルダと同じく、このブラウザの localStorage に保存する(ログインしていれば、クラウドにも)。
+// この中の字が「練習中」か「書ける」、ない字が「まだ」(stateOf)。前の「書けた」の記録をそのまま使うので、保存の名前は "written" のまま
+let written = loadWritten();
 
 function loadWritten() {
   try {
     return new Set(CLOUD_RECORDS.written(readRecord("written")));
-  } catch (e) { return new Set(); }  // 読めないときは、何も書けていない状態で始める
+  } catch (e) { return new Set(); }  // 読めないときは、何も書いていない状態で始める
 }
 
-// 「書けた」と復習の日を、一緒に変えて保存する。保存できなければ、どちらも元に戻して false(呼ぶ前に、syncRecords で読み直しておく)
+// 復習に入っている字と復習の日を、一緒に変えて保存する。保存できなければ、どちらも元に戻して false(呼ぶ前に、syncRecords で読み直しておく)
 function changeWritten(change) {
   const before = { written: new Set(written), reviews: new Map(reviews) };
   change();
@@ -10024,12 +10182,12 @@ function changeWritten(change) {
   } catch (e) {
     written = before.written;
     reviews = before.reviews;
-    try { saveRecord("review", reviewList()); } catch (e2) { /* 「書けた」に合わせて、次に開いたときに直る(fixReviews) */ }
+    try { saveRecord("review", reviewList()); } catch (e2) { /* 復習に入っている字に合わせて、次に開いたときに直る(fixReviews) */ }
     return false;
   }
 }
 
-// 「書けた」を付ける・外す。付けたら、1日後から復習。外したら、復習もなくす。保存できなければ false
+// 「復習に入れる」を付ける・外す。付けたら「練習中」になって、1日後から復習。外したら、復習もなくして「まだ」に戻る。保存できなければ false
 function toggleWritten(k) {
   const had = written.has(k);  // 押したときの画面のとおりに、付けるか外すかを決めてから、読み直す
   syncRecords();
@@ -10044,18 +10202,34 @@ function toggleWritten(k) {
   });
 }
 
-// 漢字の画面の「書けた」ボタン: 書けたときは「✓ 書けた」で、緑の枠と文字
-function renderDone() {
-  const on = written.has(current.k);
-  $("done-btn").textContent = (on ? "✓ " : "") + UI[lang].done;
+// 漢字の画面の、復習のところ。「復習に入れる」ボタン(入っているときは「✓」が付いて、緑の枠と文字)と、
+// 今の状態と、「練習中」の字の「あと2回 ・ 次の復習は1月3日」
+function renderReview() {
+  const t = UI[lang], k = current.k, on = written.has(k), doing = stateOf(k) === "doing";
+  $("done-btn").textContent = (on ? "✓ " : "") + t.toReview;
   $("done-btn").classList.toggle("on", on);
   $("done-btn").setAttribute("aria-pressed", String(on));
+  renderStateBadge(k);
+  $("review-note").textContent = doing ? (timesLeft(k) === 1 ? t.more1 : t.more2) + t.dot + fill(t.reviewOn, { date: dateText(daysToReview(k)) }) : "";
+  $("review-note").classList.toggle("hidden", !doing);
+}
+
+// 「書ける」「練習中」「まだ」(レベルの横に小さく)
+function renderStateBadge(k) {
+  $("state-badge").textContent = UI[lang][STATE_NAMES[stateOf(k)]];
+  $("state-badge").classList.toggle("can", stateOf(k) === "can");
+}
+
+// 今日から days 日後の日付を、その言語の書き方で(1月3日 / January 3 / 3 de enero)
+function dateText(days) {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days).toLocaleDateString(lang, { month: "long", day: "numeric" });
 }
 
 
 // ---------- 復習の日 ----------
-// 「書けた」の字を、次にいつ復習するか。「書けた」と同じ所に保存する(ログインしていれば、クラウドにも。形は CLOUD_RECORDS の review)
-const OLD_PER_DAY = 2;        // 前から「書けた」の字に復習の日を付けるときの、1日の数
+// 復習に入っている字を、次にいつ復習するか。復習に入っている字と同じ所に保存する(ログインしていれば、クラウドにも。形は CLOUD_RECORDS の review)
+const OLD_PER_DAY = 2;        // 復習ができる前からの「書けた」の字に復習の日を付けるときの、1日の数
 let reviews = loadReviews();  // 字 → { next, step, last }
 let reviewsFixed = false;     // fixReviews が直して、まだ保存していない
 
@@ -10069,7 +10243,7 @@ function reviewList() {
   return Array.from(reviews).map(function (x) { return { k: x[0], next: x[1].next, step: x[1].step, last: x[1].last }; });
 }
 
-// 「書けた」の字と、復習の日がある字を、同じにする。
+// 復習に入っている字と、復習の日がある字を、同じにする。
 // 復習の日がない字(復習ができる前から「書けた」の字)は、いっぺんに出ないように、明日から1日2字ずつに分ける
 function fixReviews() {
   for (const k of Array.from(reviews.keys())) {
@@ -10116,7 +10290,7 @@ function showKanji(item) {
   const t = UI[lang];
   $("back-btn").textContent = t.back;
   $("folder-btn").textContent = t.folder;
-  renderDone();
+  renderReview();
   showError("done-error", "");
   $("tab-see").textContent = t.see;
   $("tab-write").textContent = t.write;
@@ -10128,16 +10302,17 @@ function showKanji(item) {
   setMode("write");  // すぐ書き始められるように
 }
 
-// その字の説明(レベル・意味・読み、音読み・訓読みと例の言葉、例文)を、説明の部品(#kanji-info と #kanji-readings)に入れる。
+// その字の説明(レベルと状態・意味・読み、音読み・訓読みと例の言葉、例文)を、説明の部品(#kanji-info と #kanji-readings)に入れる。
 // 漢字の画面と、「今日の5字」の説明の画面で、同じものを使う
 function renderKanjiInfo(item) {
   const t = UI[lang];
   $("level-badge").textContent = item.jlpt ? "N" + item.jlpt : "";
   $("level-badge").classList.toggle("hidden", !item.jlpt);
+  renderStateBadge(item.k);
   // 意味は、日本語のときと、意味がないときは出さない。意味も読みも、前に小さい見出しを付ける
   const meaning = meaningOf(item);
   $("meaning").classList.toggle("hidden", lang === "ja" || !meaning);
-  $("meaning").innerHTML = '<span class="tag">' + escapeHtml(t.meaning) + '</span>' + escapeHtml(meaning);
+  $("meaning").innerHTML = '<span class="tag">' + escapeHtml(t.meaning) + '</span><wbr>' + escapeHtml(meaning);  // wbr: 長い言葉は、見出しの次の行に送る
   $("reading").innerHTML = '<span class="tag">' + escapeHtml(t.reading) + '</span>' + escapeHtml(item.yomi);
   renderReadings(item);
   addMeaningSwap(item);
@@ -10633,7 +10808,7 @@ function showRelated() {
 
 // ---------- 画面6: 今日の5字を書く ----------
 // 1字ずつ、書く欄を使って書く。
-//   新しい字 … 見本ありで1回 → 見本なしで1回。書き終わったら「書けた」にして、1日後に復習
+//   新しい字 … 見本ありで1回 → 見本なしで1回。書き終わったら「練習中」にして、1日後に復習
 //   復習の字 … 見本なしで1回。「できた」なら、次の復習を先へのばす
 //   見本なしの回で、見本が光ったら(同じ画を3回間違えたら)「もう一度」: 見本ありで1回書いて、終わり。復習は1日後に戻す
 // 1字が終わったら、その字の説明の画面を出して、「次の字へ」で次の字に進む(5字目は「終わる」で、終わりの画面へ)
@@ -10748,10 +10923,29 @@ function showAbout() {
   $("about-kanji").textContent = lesson.k;
   $("about-result").textContent = good ? t.lessonGood : t.again;
   $("about-result").classList.toggle("good", good);
+  renderAboutNote(lesson.k, good);
   $("about-info").append($("kanji-info"), $("kanji-readings"));  // 説明の部品を、この画面に移す
   renderKanjiInfo(findKanji(lesson.k));
   $("about-next").textContent = nextKanji() ? t.nextKanji : t.finish;
   window.scrollTo(0, 0);
+}
+
+// 「できた!」「もう一度」の下の1行: その字があとどのくらいで「書ける」になるか。いま保存した復習の記録から作る
+function renderAboutNote(k, good) {
+  const t = UI[lang], r = reviews.get(k);  // 保存できなかった新しい字は、記録がないので、何も出さない
+  let text = "";
+  const nowCan = !!r && good && r.step === CAN_STEP;  // 「書ける」になるのは、step が CAN_STEP になったときだけ
+  if (r) {
+    const days = daysToReview(k), when = days === 1 ? t.tomorrowWord : fill(t.inDays, { n: days });
+    const next = fill(t.nextReview, { when: when });
+    if (!good) text = fill(t.tryAgain, { when: when });
+    else if (nowCan) text = t.nowCan;
+    else if (stateOf(k) === "doing") text = (timesLeft(k) === 1 ? t.left1 : t.left2) + t.dot + next;
+    else text = next;  // 前から「書ける」の字
+  }
+  $("about-note").textContent = text;
+  $("about-note").classList.toggle("good", nowCan);
+  $("about-note").classList.toggle("hidden", !text);
 }
 
 function setStep(k, step) {
@@ -10760,7 +10954,7 @@ function setStep(k, step) {
   saveToday5();
 }
 
-// 書けた字を「書けた」にして、次の復習の日を決める。good は、見本が光らずに書けたか。保存できなければ false
+// 書いた字を復習に入れて、次の復習の日を決める。good は、見本が光らずに書けたか。保存できなければ false
 function recordReview(k, good) {
   const before = reviews.get(k);
   const step = lesson.review && good && before ? Math.min(before.step + 1, REVIEW_DAYS.length - 1) : 0;  // 新しい字と「もう一度」は、1日後
@@ -10770,10 +10964,21 @@ function recordReview(k, good) {
   });
 }
 
-// 終わりの画面: 書いた字、明日の復習の数、「もう5字やる」(もう出す字がないときは出さない)
+// 終わりの画面: 「書ける」が増えたか、書いた字、明日の復習の数、「もう5字やる」(もう出す字がないときは出さない)
 function renderLessonEnd() {
   const t = UI[lang];
   $("lesson-finish").textContent = t.lessonFinish;
+  // 今日「書ける」になった字(step が CAN_STEP になるのは、3日後の復習ができた日だけ)と、今日「もう一度」で「書ける」でなくなった字
+  const grew = sortedKanji().map(function (x) { return x.k; }).filter(function (k) {
+    return stateOf(k) === "can" && reviews.get(k).step === CAN_STEP && (reviews.get(k).last || "") >= today5.day;
+  });
+  const lost = today5.can.filter(function (k) { return stateOf(k) !== "can"; });
+  const n = countOf("can"), doing = countOf("doing"), up = grew.length > lost.length;
+  $("grew-text").textContent = fill(t.canGrew, { from: n - grew.length + lost.length, n: n });
+  $("grew-kanji").textContent = grew.join("");
+  $("lesson-grew").classList.toggle("hidden", !up);
+  $("lesson-doing").textContent = fill(t.doingNow, { n: doing });
+  $("lesson-doing").classList.toggle("hidden", up || doing === 0);
   $("lesson-five").innerHTML = today5.kanji.map(function (k) { return '<span>' + k + '</span>'; }).join("");
   $("lesson-five").classList.toggle("hidden", today5.kanji.length === 0);
   $("lesson-tomorrow").textContent = fill(t.tomorrow, { n: Math.min(MAX_REVIEWS, dueKanji(dayKey(1)).length) });
@@ -10914,8 +11119,8 @@ function addMeaningSwap(item) {
 
 
 // ---------- 画面5: クイズ ----------
-// 1回5問、4つから選ぶ。「練習中」の字から3問、「書けた」の字から2問(足りなければ、もう片方から足す)
-const QUIZ_LEARNING = 3, QUIZ_WRITTEN = 2, QUIZ_TOTAL = QUIZ_LEARNING + QUIZ_WRITTEN;
+// 1回5問、4つから選ぶ。「練習中」の字から3問、「書ける」の字から2問(足りなければ、もう片方から。それでも足りなければ、「まだ」の字から足す)
+const QUIZ_DOING = 3, QUIZ_CAN = 2, QUIZ_TOTAL = QUIZ_DOING + QUIZ_CAN;
 let quiz = null;                // { questions: [{ item, askKanji, choices }], at: 何問目か, answered, missed: [間違えた字のデータ], done }
 let quizMissed = loadMissed();  // 前に間違えて、まだ正解していない字。フォルダと同じく localStorage に保存する
 
@@ -10934,16 +11139,17 @@ function shuffle(list) {
   return a;
 }
 
-// 出す字を5つ選ぶ。どちらの組でも、前に間違えた字が先
+// 出す字を5つ選ぶ。どの状態でも、前に間違えた字が先
 function quizItems() {
-  function pool(isWritten) {
-    const items = shuffle(KANJI.filter(function (x) { return written.has(x.k) === isWritten; }));
+  function pool(state) {
+    const items = shuffle(KANJI.filter(function (x) { return stateOf(x.k) === state; }));
     return items.filter(function (x) { return quizMissed.has(x.k); })
       .concat(items.filter(function (x) { return !quizMissed.has(x.k); }));
   }
-  const learning = pool(false), done = pool(true);
-  return shuffle(learning.slice(0, Math.max(QUIZ_LEARNING, QUIZ_TOTAL - done.length))
-    .concat(done.slice(0, Math.max(QUIZ_WRITTEN, QUIZ_TOTAL - learning.length))));
+  const doing = pool("doing"), can = pool("can");
+  const items = doing.slice(0, Math.max(QUIZ_DOING, QUIZ_TOTAL - can.length))
+    .concat(can.slice(0, Math.max(QUIZ_CAN, QUIZ_TOTAL - doing.length)));
+  return shuffle(items.concat(pool("new").slice(0, QUIZ_TOTAL - items.length)));
 }
 
 // 読みをひらがなでくらべる。shown は一覧に出す読み(いく・コウ)、all はその字の読みを全部
@@ -11106,7 +11312,7 @@ function start() {
     const button = e.target.closest("button");
     if (button) setLang(button.dataset.lang);
   });
-  // 「← ホーム」と「← 一覧」。スマホの「戻る」と同じ
+  // 「← ホーム」と「← 漢字一覧」。スマホの「戻る」と同じ
   for (const id of ["list-back", "lesson-back", "quiz-back", "credits-back"]) $(id).addEventListener("click", function () { goBack(""); });
   $("back-btn").addEventListener("click", function () { goBack("list"); });
   // 今日の5字: 「はじめる」で書く画面へ(#today)。「次へ」「もう一度」で次の1回、説明の画面の「次の字へ」「終わる」で次の字か終わりの画面、
@@ -11118,6 +11324,15 @@ function start() {
     renderLesson();
   });
   $("lesson-more").addEventListener("click", startMore);
+  // 漢字一覧を、状態を選んで開く: 最初の画面の「書ける漢字 ◯字」と「漢字一覧」、終わりの画面の「書ける漢字が増えました」
+  for (const [id, state] of [["can-link", "can"], ["list-link", "all"], ["lesson-grew", "can"]]) {
+    $(id).addEventListener("click", function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;  // PC で、新しいタブに開くとき
+      e.preventDefault();
+      openList(state);
+    });
+  }
+  $("list-begin").addEventListener("click", function () { location.hash = "today"; });
   // 学ぶレベル: 連続記録と進み具合を押すとポップアップ。選んだら閉じる
   $("progress-btn").addEventListener("click", openLevels);
   $("level-choices").addEventListener("click", function (e) {
@@ -11137,6 +11352,7 @@ function start() {
     syncRecords();
     keepReviews();
     if (isShown("home-screen")) renderHome();  // 開いたまま日が変わっていたら、新しい5字にする
+    if (isShown("kanji-screen")) renderReview();  // 次の復習の日も
     syncSoon(0);
   });
   window.addEventListener("storage", syncRecords);  // ほかのタブが保存したとき
@@ -11170,7 +11386,14 @@ function start() {
   $("logout-btn").addEventListener("click", openLogout);
   // 検索欄: 入力のたびに絞り込む(日本語入力の変換中も input は起きる)
   $("search-input").addEventListener("input", renderItems);
-  $("learning-only").addEventListener("change", renderItems);  // 「練習中の字だけ」
+  // 状態(すべて・書ける・練習中・まだ)
+  $("state-tabs").addEventListener("click", function (e) {
+    const button = e.target.closest("button");
+    if (!button) return;
+    stateFilter = button.dataset.state;
+    renderStates();
+    renderItems();
+  });
   // JLPT のレベル: 選んだら絞り込んで、覚えておく
   $("level-tabs").addEventListener("click", function (e) {
     const button = e.target.closest("button");
@@ -11178,20 +11401,27 @@ function start() {
     levelFilter = button.dataset.level;
     try { localStorage.setItem("jlpt", levelFilter); } catch (e2) { /* 覚えられなくても、今は絞り込む */ }
     renderLevels();
+    renderStates();
     renderItems();
   });
-  // 「書けた」: 押すたびに付ける・外す
+  // 「復習に入れる」: 押すたびに付ける・外す
   $("done-btn").addEventListener("click", function () {
     const saved = toggleWritten(current.k);
     showError("done-error", saved ? "" : "errSave");
-    renderDone();
+    renderReview();
   });
   $("search-clear").addEventListener("click", function () {
     $("search-input").value = "";
     renderItems();
     $("search-input").focus();
   });
-  // フォルダ(一覧): 選ぶ・作る
+  // フォルダ(一覧): 「フォルダ ▾」で出す・しまう(しまうと、選んでいるフォルダも外れる)、選ぶ、作る
+  $("folder-toggle").addEventListener("click", function () {
+    folderOpen = !folderOpen;
+    if (!folderOpen) folderId = null;
+    renderFolders();
+    renderItems();
+  });
   $("folder-tabs").addEventListener("click", function (e) {
     const button = e.target.closest("button");
     if (!button) return;

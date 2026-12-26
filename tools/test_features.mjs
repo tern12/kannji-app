@@ -3,13 +3,13 @@
 //   node tools/test_features.mjs              Chromium と WebKit(iPhone の Safari に近いもの)の両方で動かす
 //   node tools/test_features.mjs chromium     片方だけ
 //
-// 言語、自動翻訳を止める設定、検索、レベル、フォルダ、「書けた」、連続記録、クイズ、音声、お手本、書く、次はこれ、出典、
+// 言語、自動翻訳を止める設定、検索、レベル、状態、フォルダ、「復習に入れる」、連続記録、クイズ、音声、お手本、書く、次はこれ、出典、
 // ホーム画面の説明、ログイン(にせもの)、保存できないとき・こわれた記録のとき、押せる大きさ を確かめる。
 // 最初の画面と、今日の5字・復習は、tools/test_today.mjs で確かめる。
 // 「開き直す」は、本当にページを再読み込みして確かめる。結果は tools/reports/test_features.md
 import fs from "node:fs";
 import path from "node:path";
-import { playwright, startServer, openPage, makeResults, today, cell, writeReport, ROOT } from "./test_lib.mjs";
+import { playwright, startServer, openPage, makeResults, today, cell, writeReport, ROOT, openFolders } from "./test_lib.mjs";
 
 const { server, url } = await startServer();
 const wanted = process.argv.slice(2);
@@ -83,7 +83,7 @@ for (const name of names) {
       await page.click('#lang-switch [data-lang="' + lang + '"]');
       const home = await page.evaluate(function (l) { return $("credits-link").textContent === UI[l].credits && $("begin-btn").textContent === UI[l].begin && document.querySelector("#lang-switch .active").dataset.lang === l; }, lang);
       await go(page, "list");
-      const ok = home && await page.evaluate(function (l) { return $("search-input").placeholder === UI[l].searchHint && Array.from(document.querySelectorAll("#kanji-list .n")).every(function (n) { const count = parseInt(n.textContent, 10); return n.textContent === count + (count === 1 ? UI[l].stroke : UI[l].strokes); }) && UI[l].stroke !== undefined; }, lang);
+      const ok = home && await page.evaluate(function (l) { return $("search-input").placeholder === UI[l].search && $("list-title").textContent === UI[l].list && Array.from(document.querySelectorAll("#kanji-list .n")).every(function (n) { const count = parseInt(n.textContent, 10); return n.textContent === count + (count === 1 ? UI[l].stroke : UI[l].strokes); }) && UI[l].stroke !== undefined; }, lang);
       R.ok("最初の画面の右上で、言語を切り替えられる。一覧も変わる(" + lang + ")", ok);
       await go(page, "");
     }
@@ -132,7 +132,7 @@ for (const name of names) {
     R.ok("検索したまま字を開いて戻ると、検索の結果が残っている", JSON.stringify(await listed(page)) === JSON.stringify(found) && await page.inputValue("#search-input") === "みず");
   });
 
-  // ---------- レベル・練習中だけ・書けた ----------
+  // ---------- レベル・状態・復習に入れる ----------
   await scene("レベル", { at: "list" }, async function (page) {
     const counts = await page.evaluate(function () { const c = {}; for (const x of KANJI) c[x.jlpt] = (c[x.jlpt] || 0) + 1; return c; });
     for (const n of [5, 4, 3, 2, 1]) {
@@ -150,27 +150,27 @@ for (const name of names) {
     const both = await listed(page);
     R.ok("レベルと検索を、一緒に使える", await page.evaluate(function (ks) { return ks.every(function (k) { return KANJI.find(function (x) { return x.k === k; }).jlpt === 4; }); }, both));
   });
-  await scene("書けた", {}, async function (page) {
+  await scene("復習に入れる", {}, async function (page) {
     for (const k of ["水", "木"]) { await go(page, k); await page.click("#done-btn"); }
-    R.ok("「書けた」: 押すと✓が付く", (await text(page, "done-btn")).startsWith("✓") && await page.getAttribute("#done-btn", "aria-pressed") === "true");
+    R.ok("「復習に入れる」: 押すと✓が付く", (await text(page, "done-btn")).startsWith("✓") && await page.getAttribute("#done-btn", "aria-pressed") === "true");
     await go(page, "list");
-    const marks = function () { return page.evaluate(function () { return Array.from(document.querySelectorAll(".done-mark")).map(function (m) { return m.closest("button").dataset.k; }).sort().join(""); }); };
-    R.ok("「書けた」: 一覧に印が付く", await marks() === ["木", "水"].sort().join(""));
+    const marks = function () { return page.evaluate(function () { return Array.from(document.querySelectorAll("#kanji-list .doing-mark")).map(function (m) { return m.closest("button").dataset.k; }).sort().join(""); }); };
+    R.ok("「復習に入れる」: 一覧に「練習中」の点が付く", await marks() === ["木", "水"].sort().join(""));
     await page.reload();
-    R.ok("「書けた」: 開き直しても残る", await marks() === ["木", "水"].sort().join("") && JSON.parse(await store(page, "written")).length === 2);
-    await page.click("#learning-only");
+    R.ok("「復習に入れる」: 開き直しても残る", await marks() === ["木", "水"].sort().join("") && JSON.parse(await store(page, "written")).length === 2);
+    await page.click('#state-tabs [data-state="new"]');
     const list = await listed(page);
-    R.ok("「練習中の字だけ」: 書けた字が消える", !list.includes("水") && !list.includes("木") && list.length === await page.evaluate(function () { return KANJI.length - 2; }));
-    await page.click("#learning-only");
+    R.ok("状態「まだ」: 練習中の字が消える", !list.includes("水") && !list.includes("木") && list.length === await page.evaluate(function () { return KANJI.length - 2; }));
+    await page.click('#state-tabs [data-state="all"]');
     await go(page, "水");
-    R.ok("「書けた」: 字の画面でも、開き直したあとに残っている", (await text(page, "done-btn")).startsWith("✓"));
+    R.ok("「復習に入れる」: 字の画面でも、開き直したあとに残っている", (await text(page, "done-btn")).startsWith("✓"));
     await page.click("#done-btn");
-    R.ok("「書けた」: もう一度押すと外れる", !(await text(page, "done-btn")).startsWith("✓") && JSON.parse(await store(page, "written")).join("") === "木");
+    R.ok("「復習に入れる」: もう一度押すと外れる", !(await text(page, "done-btn")).startsWith("✓") && JSON.parse(await store(page, "written")).join("") === "木");
   });
 
   // ---------- フォルダ ----------
   await scene("フォルダ", { at: "list" }, async function (page) {
-    await page.click("#folder-add");
+    await openFolders(page); await page.click("#folder-add");
     R.ok("フォルダ: 「＋」で、名前の入力が出る", await shown(page, "name-popup"));
     await page.click("#folder-save");
     R.ok("フォルダ: 空の名前は、エラー", await shown(page, "folder-error"));
@@ -188,7 +188,7 @@ for (const name of names) {
     await page.waitForTimeout(50);
     R.ok("フォルダ: 追加すると、その2字だけの一覧になる", (await listed(page)).sort().join("") === ["病", "院"].sort().join("") && (await text(page, "folder-info-count")).includes("2"));
     await page.reload();
-    await page.click('#folder-tabs button:has-text("病院")');
+    await openFolders(page); await page.click('#folder-tabs button:has-text("病院")');
     R.ok("フォルダ: 開き直しても、名前と中の字が残る", (await listed(page)).length === 2 && await text(page, "folder-info-name") === "病院<b>&\"");
     await page.click("#folder-edit");
     R.ok("フォルダ: 「編集」でメニューが出る", await shown(page, "folder-menu"));
@@ -214,7 +214,7 @@ for (const name of names) {
     await page.waitForTimeout(50);
     R.ok("フォルダ: 「はい」で消える(字そのものは残る)", (await listed(page)).join("") === "院" && await page.evaluate(function () { return KANJI.some(function (x) { return x.k === "病"; }); }));
     // 字の画面から
-    await page.click('#folder-tabs [data-id=""]');
+    await openFolders(page); await page.click('#folder-tabs [data-id=""]');
     await go(page, "薬");
     await page.click("#folder-btn");
     R.ok("フォルダ(字の画面): 一覧が出て、入っていないのでチェックなし", await shown(page, "folders-popup") && !(await page.isChecked('#kanji-folder-checks input')));
@@ -242,7 +242,7 @@ for (const name of names) {
     R.ok("ポップアップ: 暗い背景を押すと閉じる", !(await shown(page, "folders-popup")));
     // 消す
     await go(page, "list");
-    await page.click('#folder-tabs button:has-text("ふたつめ")');
+    await openFolders(page); await page.click('#folder-tabs button:has-text("ふたつめ")');
     await page.click("#folder-edit");
     await page.click('#folder-menu [data-action="delete"]');
     R.ok("フォルダを消す前に、名前つきで確認する", (await text(page, "confirm-text")).includes("ふたつめ"));
@@ -252,14 +252,14 @@ for (const name of names) {
     R.ok("フォルダを消すと、開き直しても出ない。ほかのフォルダは残る", JSON.parse(await store(page, "folders")).map(function (f) { return f.name; }).join() === "くすり" && (await listed(page)).length === await page.evaluate(function () { return KANJI.length; }));
   });
   await scene("フォルダ70個", { at: "list", store: { folders: JSON.stringify(Array.from({ length: 70 }, function (_, i) { return { id: i + 1, name: "フォルダ" + (i + 1), kanji: [] }; })) } }, async function (page) {
-    await page.click("#folder-add");
+    await openFolders(page); await page.click("#folder-add");
     R.ok("フォルダ: 71個目は作れず、エラーが出る", (await text(page, "folder-error")).includes("70"));
     await page.fill("#folder-name", "あ");
     await page.click("#folder-save");
     R.ok("フォルダ: 71個目は、保存を押しても増えない", JSON.parse(await store(page, "folders")).length === 70);
     await page.click("#folder-cancel");
     await page.waitForTimeout(50);
-    await page.click('#folder-tabs [data-id="70"]');
+    await openFolders(page); await page.click('#folder-tabs [data-id="70"]');
     R.ok("フォルダ: 空のフォルダは「字がありません」", await shown(page, "no-result"));
   });
 
@@ -286,14 +286,31 @@ for (const name of names) {
     await page.evaluate(function () { markDay(); });
     R.ok("連続記録: 日があくと、1日目から数え直す", JSON.parse(await store(page, "streak")).count === 1);
   });
-  await scene("全部書けた", { at: "list" }, async function (page) {
-    await page.evaluate(function () { localStorage.setItem("written", JSON.stringify(KANJI.map(function (x) { return x.k; }))); });
+  await scene("全部書ける", { at: "list" }, async function (page) {
+    await page.evaluate(function () {
+      localStorage.setItem("written", JSON.stringify(KANJI.map(function (x) { return x.k; })));
+      localStorage.setItem("review", JSON.stringify(KANJI.map(function (x) { return { k: x.k, next: dayKey(9), step: 2, last: dayKey(-1) }; })));
+    });
     await page.reload();
-    await page.click("#learning-only");
-    R.ok("「練習中の字だけ」: 全部「書けた」なら、0字の画面になる", await shown(page, "no-result"));
-    await page.click("#learning-only");
+    await page.click('#state-tabs [data-state="new"]');
+    R.ok("状態「まだ」: 全部「書ける」なら、0字の画面になる", await shown(page, "no-result") && !(await shown(page, "list-begin")));
     await go(page, "quiz");
-    R.ok("クイズ: 全部「書けた」でも、5問出る", await page.evaluate(function () { return quiz.questions.length; }) === 5);
+    R.ok("クイズ: 全部「書ける」でも、5問出る", await page.evaluate(function () { return quiz.questions.length; }) === 5);
+  });
+  // クイズは「練習中」から3問、「書ける」から2問。足りないときは、もう片方から足す
+  await scene("クイズの字の選び方", {}, async function (page) {
+    const got = await page.evaluate(function () {
+      const ks = KANJI.map(function (x) { return x.k; }), out = [];
+      for (const [doing, can] of [[20, 20], [3, 2], [1, 20], [20, 0], [0, 20], [20, 1], [2, 1], [0, 0]]) {
+        written = new Set(ks.slice(0, doing + can)); reviews = new Map();
+        ks.slice(0, doing + can).forEach(function (k, i) { reviews.set(k, { next: dayKey(5), step: i < doing ? i % 2 : 2 + i % 2, last: null }); });
+        const seen = new Set();
+        for (let n = 0; n < 50; n++) { const items = quizItems(); seen.add(["doing", "can", "new"].map(function (s) { return countOf(s, items); }).join("・") + (new Set(items).size === 5 ? "" : "(同じ字がある)")); }
+        out.push(Array.from(seen).join());
+      }
+      return out.join(" ");
+    });
+    R.ok("クイズ: 「練習中」から3問・「書ける」から2問。足りなければ、もう片方から。それでも足りなければ「まだ」から", got === "3・2・0 3・2・0 1・4・0 5・0・0 0・5・0 4・1・0 2・1・2 0・0・5", got);
   });
 
   // ---------- クイズ ----------
@@ -458,7 +475,7 @@ for (const name of names) {
     await page.waitForFunction(function () { return scrollY === 0; });
     R.ok("「↑ TOP」: 一番上に戻り、ボタンは消える", !(await shown(page, "top-btn")));
     await tap(page, "#list-back");
-    R.ok("漢字を探す: 「ホーム」で、最初の画面へ", await shown(page, "home-screen"));
+    R.ok("漢字一覧: 「ホーム」で、最初の画面へ", await shown(page, "home-screen"));
     await tap(page, "#credits-link");
     R.ok("出典: 開く。文が全部入っている", await shown(page, "credits-screen") && await page.evaluate(function () { return Array.from(document.querySelectorAll("#credits-screen p, #credits-screen h3")).every(function (p) { return p.textContent.trim(); }); }));
     await tap(page, "#credits-back");
@@ -471,8 +488,8 @@ for (const name of names) {
     await page.click("#home-link");
     await page.reload();
     R.ok("ポップアップを開いたまま再読み込みしても、ふつうに使える", await shown(page, "home-screen") && !(await shown(page, "home-popup")));
-    await tap(page, "#browse-link");
-    await page.click("#folder-add");
+    await tap(page, "#list-link");
+    await openFolders(page); await page.click("#folder-add");
     await page.click("#folder-cancel");
     await page.waitForTimeout(50);
     R.ok("そのあとも、ポップアップを開け閉めできる", await shown(page, "list-screen") && !(await shown(page, "name-popup")));
@@ -526,7 +543,7 @@ for (const name of names) {
     await page.click("#confirm-yes");
     await page.waitForTimeout(300);
     R.ok("ログアウト: できると、「ログイン」に戻る", await shown(page, "login-btn") && !(await shown(page, "confirm-popup")));
-    R.ok("ログアウトすると、端末の「書けた」は消える(クラウドに残る。くわしくは test_cloud.mjs)", await store(page, "written") === "[]");
+    R.ok("ログアウトすると、端末の復習の記録は消える(クラウドに残る。くわしくは test_cloud.mjs)", await store(page, "written") === "[]");
   });
   await scene("オフライン", {}, async function (page) {
     await page.waitForFunction(function () { return authStatus === "failed"; });
@@ -540,7 +557,7 @@ for (const name of names) {
     await page.evaluate(function () { Storage.prototype.setItem = function () { throw new DOMException("full", "QuotaExceededError"); }; });
     await go(page, "水");
     await page.click("#done-btn");
-    R.ok("保存できないとき: 「書けた」は付かず、エラーが出る", await shown(page, "done-error") && !(await text(page, "done-btn")).startsWith("✓"));
+    R.ok("保存できないとき: 「復習に入れる」は付かず、エラーが出る", await shown(page, "done-error") && !(await text(page, "done-btn")).startsWith("✓"));
     await page.click("#folder-btn");
     await page.click("#kanji-folder-add");
     await page.fill("#folder-name", "あ");
@@ -560,7 +577,7 @@ for (const name of names) {
       R.ok("記録がこわれていても(" + what + ")、一覧が出る", await shown(page, "list-screen") && (await listed(page)).length > 400);
       await go(page, "水");
       await page.click("#done-btn");
-      R.ok("記録がこわれていても(" + what + ")、「書けた」が使える", (await text(page, "done-btn")).startsWith("✓"));
+      R.ok("記録がこわれていても(" + what + ")、「復習に入れる」が使える", (await text(page, "done-btn")).startsWith("✓"));
       await go(page, "quiz");
       R.ok("記録がこわれていても(" + what + ")、クイズが出る", await shown(page, "quiz-choices"));
     });
@@ -584,10 +601,10 @@ for (const name of names) {
       await page.click("#home-link"); found.push(...await small()); await page.click("#home-close"); await page.waitForTimeout(50);
       await go(page, "today"); await drawAll(page); found.push(...await small());
       await go(page, "list");
-      await page.click('#folder-tabs [data-id="1"]');
+      await openFolders(page); await page.click('#folder-tabs [data-id="1"]');
       found.push(...await small());
       await page.click("#folder-edit"); found.push(...await small()); await page.goBack(); await page.waitForTimeout(80);
-      await page.click("#folder-add"); found.push(...await small()); await page.click("#folder-cancel"); await page.waitForTimeout(50);
+      await openFolders(page); await page.click("#folder-add"); found.push(...await small()); await page.click("#folder-cancel"); await page.waitForTimeout(50);
       await go(page, "行"); found.push(...await small());
       await page.click("#folder-btn"); found.push(...await small()); await page.click("#kanji-folder-done"); await page.waitForTimeout(50);
       await page.click("#tab-see"); found.push(...await small()); await page.click("#tab-write");

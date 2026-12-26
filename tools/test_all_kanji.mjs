@@ -56,7 +56,7 @@ function inspect() {
     return Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1;
   };
   range.selectNodeContents(document.querySelector(".head-text"));
-  if (over({ getBoundingClientRect: function () { return range.getBoundingClientRect(); } }, document.getElementById("done-btn"))) found.push("意味や読みが「書けた」と重なる");
+  if (over({ getBoundingClientRect: function () { return range.getBoundingClientRect(); } }, document.getElementById("done-btn"))) found.push("意味や読みが「復習に入れる」と重なる");
   if (over(document.getElementById("back-btn"), document.getElementById("folder-btn"))) found.push("「一覧」と「フォルダに追加」が重なる");
   // 行の中で、録音のボタンと言葉が重ならないか
   screen.querySelectorAll(".word").forEach(function (w) {
@@ -81,6 +81,9 @@ await Promise.all(LANGS.flatMap(function (lang) {
       return KANJI.map(function (x) { return { k: x.k, count: STROKES[x.k].length, d: STROKES[x.k] }; });
     });
     data = data || all;
+    // どの字も「練習中」にしておく(「✓ 復習に入れる」と「あと2回 ・ 次の復習は…」が出て、いちばん文字が多いとき)
+    await page.evaluate(function () { saveRecord("review", KANJI.map(function (x) { return { k: x.k, next: dayKey(1), step: 0, last: null }; })); saveRecord("written", KANJI.map(function (x) { return x.k; })); });
+    await page.reload();
     // 一覧の画数と、一覧の文字のはみ出し
     const list = await page.evaluate(function () {
       const bad = [];
