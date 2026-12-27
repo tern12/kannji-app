@@ -98,7 +98,7 @@ await Promise.all(LANGS.flatMap(function (lang) {
     if (list.wide > 0) problems.push(["一覧", lang, width, "横に" + list.wide + "px はみ出す"]);
     for (const x of all) {
       const before = errors.length;
-      if (NAME === "webkit" && all.indexOf(x) % 150 === 149) await page.waitForTimeout(11000);  // WebKit は、短い時間に200回より多く URL の # を変えると、変えるのを止める(人の速さでは起きない)
+      if (NAME === "webkit" && all.indexOf(x) % 75 === 74) await page.waitForTimeout(11000);  // WebKit は、10秒くらいに200回より多く履歴を変えると、変えるのを止める。1つの画面で2回変えるので、100画面まで(人の速さでは起きない)
       await page.evaluate(function (k) { location.hash = encodeURIComponent(k); }, x.k);
       await page.waitForFunction(function (k) { return current && current.k === k && !document.getElementById("kanji-screen").classList.contains("hidden"); }, x.k);
       const r = await page.evaluate(inspect);

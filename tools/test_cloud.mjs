@@ -54,7 +54,7 @@ for (const name of names) {
             dropFolder: async function (folder) { await page.go("list"); await openFolders(page); await page.click('#folder-tabs button:text-is("' + folder + '")'); await page.click("#folder-edit"); await page.click('#folder-menu [data-action="delete"]'); await page.click("#confirm-yes"); await page.waitForTimeout(80); },
             check: async function (k, folder) { await page.go(k); await page.click("#folder-btn"); await page.click('#kanji-folder-checks label:has(span:text-is("' + folder + '"))'); await page.click("#kanji-folder-done"); await page.waitForTimeout(80); },
             openLogout: async function () { await page.go(""); await page.click("#account-btn"); await page.click("#logout-btn"); },
-            logout: async function () { await page.openLogout(); await page.click("#confirm-yes"); await page.waitForFunction(function () { return !authUser && layers.length === 0; }); },
+            logout: async function () { await page.openLogout(); await page.click("#confirm-yes"); await page.waitForFunction(function () { return !authUser && layers.length === 0 && !(history.state && history.state.depth); }); },  // 履歴が1つ戻り終わるまで待つ(WebKit では、少しあとになる)
             offline: function (on) { return o.context.setOffline(on); },
             visible: function (id) { return page.evaluate(function (id) { return document.getElementById(id).getClientRects().length > 0; }, id); },
             tab: async function () { const p = await o.context.newPage(); p.on("pageerror", function (e) { o.errors.push("エラー: " + e.message); }); await p.goto(url); await p.waitForFunction(function () { return authStatus !== "loading"; }); return p; },
